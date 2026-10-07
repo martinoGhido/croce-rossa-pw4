@@ -1,0 +1,9 @@
+@use 'variables' as *;
+
+.footer {
+  padding: $space-sm $space-md;
+  font-size: 0.875rem;
+  text-align: center;
+  color: $color-text-muted;
+  border-top: 1px solid $color-border;
+}

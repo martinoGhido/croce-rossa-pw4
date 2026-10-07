@@ -1,0 +1,15 @@
+import { Routes } from '@angular/router';
+
+export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'Home | Gruppo 4 Croce',
+    loadComponent: () => import('@features/home/home').then((m) => m.Home),
+  },
+  {
+    path: '**',
+    title: 'Pagina non trovata | Gruppo 4 Croce',
+    loadComponent: () => import('@features/not-found/not-found').then((m) => m.NotFound),
+  },
+];
