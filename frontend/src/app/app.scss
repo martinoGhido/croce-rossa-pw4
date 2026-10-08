@@ -13,3 +13,8 @@
   margin: 0 auto;
   padding: $space-lg $space-md;
 }
+
+.content.full-screen {
+  max-width: none;
+  padding: 0;
+}

@@ -1,7 +1,11 @@
-<app-header />
+@if (!fullScreen()) {
+  <app-header />
+}
 
-<main class="content">
+<main class="content" [class.full-screen]="fullScreen()">
   <router-outlet />
 </main>
 
-<app-footer />
+@if (!fullScreen()) {
+  <app-footer />
+}

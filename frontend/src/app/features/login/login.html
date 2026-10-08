@@ -1,0 +1,86 @@
+<div class="login-page">
+  <div class="background" aria-hidden="true">
+    <div class="photo"></div>
+    <span class="corner corner-top"></span>
+    <span class="corner corner-bottom"></span>
+    <svg class="watermark" viewBox="-340 -340 680 680">
+      <circle cx="0" cy="0" r="320" />
+      <path d="M -80,-240 H 80 V -80 H 240 V 80 H 80 V 240 H -80 V 80 H -240 V -80 H -80 Z" />
+    </svg>
+  </div>
+
+  <p class="brand-line">
+    <strong>Croce Rossa Italiana</strong>
+    <span class="divider" aria-hidden="true">|</span>
+    <span>Rete Territoriale Legnanese</span>
+  </p>
+
+  <div class="login-area">
+    <section class="card" aria-labelledby="login-title">
+      <img class="logo" src="favicon.png" alt="Logo Croce Rossa Italiana" width="149" height="149" />
+
+      <h1 id="login-title">Accesso al sistema</h1>
+      <p class="subtitle">Rete territoriale Legnanese</p>
+
+      <p class="intro">Inserisci le credenziali per accedere<br />alla piattaforma</p>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <div class="field" [class.invalid]="form.controls.username.invalid && form.controls.username.touched">
+          <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+          </svg>
+          <label class="visually-hidden" for="username">Nome utente</label>
+          <input id="username" type="text" formControlName="username" placeholder="Nome utente" autocomplete="username" />
+        </div>
+
+        <div class="field" [class.invalid]="form.controls.password.invalid && form.controls.password.touched">
+          <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+          <label class="visually-hidden" for="password">Password</label>
+          <input
+            id="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="Password"
+            autocomplete="current-password"
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="togglePassword()"
+            [attr.aria-label]="showPassword() ? 'Nascondi password' : 'Mostra password'"
+            [attr.aria-pressed]="showPassword()"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+              <circle cx="12" cy="12" r="3" />
+              @if (showPassword()) {
+                <path d="M3 3l18 18" />
+              }
+            </svg>
+          </button>
+        </div>
+
+        <button type="submit" class="submit">
+          Accedi
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 17l5-5-5-5" />
+            <path d="M15 12H3" />
+            <path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5" />
+          </svg>
+        </button>
+      </form>
+    </section>
+
+    <p class="notice">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
+        <path d="M9 12l2 2 4-4" />
+      </svg>
+      Accesso garantito solo al personale autorizzato
+    </p>
+  </div>
+</div>

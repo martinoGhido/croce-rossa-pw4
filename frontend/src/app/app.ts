@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { Footer } from '@layout/footer/footer';
 import { Header } from '@layout/header/header';
+import { filter, map } from 'rxjs';
 
 @Component({
   imports: [RouterOutlet, Header, Footer],
@@ -9,4 +11,18 @@ import { Header } from '@layout/header/header';
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
-export class App {}
+export class App {
+  private readonly router = inject(Router);
+
+  protected readonly fullScreen = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => !!this.deepestChild(this.router.routerState.snapshot.root).data['fullScreen']),
+    ),
+    { initialValue: false },
+  );
+
+  private deepestChild(route: ActivatedRouteSnapshot): ActivatedRouteSnapshot {
+    return route.firstChild ? this.deepestChild(route.firstChild) : route;
+  }
+}

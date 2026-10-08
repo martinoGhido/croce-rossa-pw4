@@ -1,0 +1,319 @@
+@use 'variables' as *;
+
+$login-red: #b82020;
+$login-muted: #616161;
+$login-placeholder: #c2c2c2;
+$corner-light: #ff0d0d;
+$corner-dark: #8b0000;
+
+:host {
+  display: block;
+}
+
+.login-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: $space-lg $space-md;
+  overflow: hidden;
+  background: linear-gradient(135deg, #fcfcfc 0%, #f2f4f7 100%);
+}
+
+.background {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.photo {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 53%;
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 73% 100%, 0 100%);
+
+  &::before {
+    position: absolute;
+    inset: -24px;
+    content: '';
+    background: url('/images/login-sportelli-sociali.jpg') 18% center / cover no-repeat;
+    filter: blur(3px);
+  }
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    background: rgba(246, 247, 250, 0.6);
+  }
+}
+
+.corner {
+  position: absolute;
+  left: 0;
+  background: linear-gradient(135deg, $corner-light 0%, $corner-dark 100%);
+}
+
+.corner-top {
+  top: 0;
+  width: clamp(60px, 7.5vw, 120px);
+  aspect-ratio: 1;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.corner-bottom {
+  bottom: 0;
+  width: clamp(160px, 20vw, 320px);
+  height: clamp(120px, 21vh, 230px);
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+.watermark {
+  position: absolute;
+  top: 55%;
+  right: 0;
+  height: 62vh;
+  transform: translate(48%, -50%);
+
+  circle {
+    fill: none;
+    stroke: #9a1e1e;
+    stroke-width: 6;
+    opacity: 0.08;
+  }
+
+  path {
+    fill: #5a1a1a;
+    opacity: 0.05;
+  }
+}
+
+.brand-line {
+  position: relative;
+  align-self: flex-end;
+  margin: 0 $space-lg 0 0;
+  font-size: 0.875rem;
+  color: #999999;
+
+  strong {
+    color: #666666;
+  }
+
+  .divider {
+    margin: 0 0.75rem;
+    color: #b3b3b3;
+  }
+}
+
+.login-area {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 54%;
+  margin-left: auto;
+  padding: $space-lg 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 500px;
+  padding: $space-lg 50px 50px;
+  text-align: center;
+  background: $color-background;
+  border-radius: 12px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+}
+
+.logo {
+  width: 149px;
+  height: 149px;
+  object-fit: contain;
+}
+
+h1 {
+  margin: $space-md 0 0;
+  font-size: 1.5rem;
+  color: #000000;
+}
+
+.subtitle {
+  margin: 0.25rem 0 0;
+  color: $login-muted;
+}
+
+.intro {
+  margin: $space-lg 0;
+  color: $login-muted;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+}
+
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 $space-md 0 13px;
+  background: $color-background;
+  border: 1px solid $color-border;
+  border-radius: 8px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &:focus-within {
+    border-color: $login-red;
+    box-shadow: 0 0 0 3px rgba($login-red, 0.15);
+  }
+
+  &.invalid {
+    border-color: $login-red;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    margin-left: $space-md;
+    font: inherit;
+    color: $color-text;
+    background: transparent;
+    border: none;
+    outline: none;
+
+    &::placeholder {
+      color: $login-placeholder;
+    }
+  }
+}
+
+.field-icon,
+.toggle-password svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: $login-placeholder;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.toggle-password {
+  display: flex;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: none;
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  &:hover svg,
+  &:focus-visible svg {
+    stroke: $login-muted;
+  }
+}
+
+.submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-sm;
+  height: 60px;
+  margin-top: 2px;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: $color-on-primary;
+  cursor: pointer;
+  background: $login-red;
+  border: none;
+  border-radius: 8px;
+  transition: background-color 0.2s, transform 0.1s;
+
+  &:hover {
+    background: #a01b1b;
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgba($login-red, 0.4);
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  margin: $space-lg 0 0;
+  font-size: 0.875rem;
+  color: $login-muted;
+
+  svg {
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: $login-muted;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .photo {
+    display: none;
+  }
+
+  .login-area {
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .brand-line {
+    align-self: center;
+    margin-right: 0;
+    text-align: center;
+  }
+
+  .card {
+    padding: $space-lg $space-md;
+  }
+}

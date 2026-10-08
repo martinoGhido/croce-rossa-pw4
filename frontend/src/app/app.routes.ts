@@ -8,6 +8,12 @@ export const routes: Routes = [
     loadComponent: () => import('@features/home/home').then((m) => m.Home),
   },
   {
+    path: 'login',
+    title: 'Accesso | Gruppo 4 Croce',
+    data: { fullScreen: true },
+    loadComponent: () => import('@features/login/login').then((m) => m.Login),
+  },
+  {
     path: '**',
     title: 'Pagina non trovata | Gruppo 4 Croce',
     loadComponent: () => import('@features/not-found/not-found').then((m) => m.NotFound),
