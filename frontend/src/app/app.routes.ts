@@ -4,6 +4,10 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
+    redirectTo: 'login',
+  },
+  {
+    path: 'home',
     title: 'Home | Gruppo 4 Croce',
     loadComponent: () => import('@features/home/home').then((m) => m.Home),
   },
