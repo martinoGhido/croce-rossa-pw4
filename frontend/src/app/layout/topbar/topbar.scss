@@ -1,0 +1,82 @@
+@use 'variables' as *;
+
+:host {
+  display: block;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  height: 54px;
+  padding: 0 43px;
+  background: $color-background;
+}
+
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bell {
+  position: relative;
+  display: flex;
+  padding: 4px;
+  color: #454545;
+  cursor: pointer;
+  background: none;
+  border: none;
+  border-radius: 50%;
+
+  &:hover {
+    background: #f0f0f0;
+  }
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.dot {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  width: 10px;
+  height: 10px;
+  background: #ff1d1d;
+  border-radius: 50%;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: $color-brand;
+  background: #f0f0f0;
+  border-radius: 50%;
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.user {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: #6b6b6b;
+
+  strong {
+    font-size: 0.875rem;
+    color: #000000;
+  }
+}

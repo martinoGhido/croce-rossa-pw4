@@ -9,6 +9,7 @@ export const routes: Routes = [
   {
     path: 'home',
     title: 'Home | Gruppo 4 Croce',
+    data: { fullScreen: true },
     loadComponent: () => import('@features/home/home').then((m) => m.Home),
   },
   {

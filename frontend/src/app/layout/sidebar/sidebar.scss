@@ -1,0 +1,113 @@
+@use 'variables' as *;
+
+:host {
+  display: block;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  width: 275px;
+  height: 100dvh;
+  padding: 40px 9px 12px;
+  overflow-y: auto;
+  color: $color-on-primary;
+  background: $color-brand;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 28px;
+  font-size: 0.75rem;
+  text-align: center;
+
+  strong {
+    margin-top: 10px;
+    font-size: 1.125rem;
+  }
+}
+
+.emblem {
+  width: 78px;
+  height: 78px;
+  background: #ffffff url('/images/logo-croce.png') center 18% / 118% no-repeat;
+  border-radius: 50%;
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 41px;
+  padding: 0 17px;
+  font: inherit;
+  font-size: 1rem;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: -2px;
+  }
+
+  &.active {
+    font-weight: 600;
+    color: $color-brand;
+    background: #d9d9d9;
+  }
+
+  svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+}
+
+.settings {
+  margin-top: auto;
+}
+
+.legal {
+  margin: 20px 0 0;
+  font-size: 0.5625rem;
+  line-height: 1.4;
+  opacity: 0.9;
+}
+
+@media (max-width: 960px) {
+  .sidebar {
+    position: static;
+    width: 100%;
+    height: auto;
+    padding-top: 16px;
+  }
+
+  .legal {
+    display: none;
+  }
+}
