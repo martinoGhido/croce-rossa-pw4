@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { Auth } from '@core/services/auth';
 import { Sidebar } from '@layout/sidebar/sidebar';
 import { Topbar } from '@layout/topbar/topbar';
 
@@ -30,6 +31,8 @@ interface Movement {
   templateUrl: './home.html',
 })
 export class Home {
+  protected readonly operator = inject(Auth).operator;
+
   protected readonly filters = ['Tutti', 'Prodotti', 'Codice beneficiario'];
   protected readonly activeFilter = signal(this.filters[0]);
 

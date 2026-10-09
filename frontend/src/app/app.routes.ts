@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from '@core/guards/auth';
 
 export const routes: Routes = [
   {
@@ -10,6 +11,7 @@ export const routes: Routes = [
     path: 'home',
     title: 'Home | Gruppo 4 Croce',
     data: { fullScreen: true },
+    canActivate: [authGuard],
     loadComponent: () => import('@features/home/home').then((m) => m.Home),
   },
   {
