@@ -52,6 +52,80 @@ svg {
   border-radius: 50%;
 }
 
+.account {
+  position: relative;
+}
+
+.account-button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 8px 4px 4px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: none;
+  border-radius: 8px;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    background: #f6f6f6;
+  }
+
+  &[aria-expanded='true'] .chevron {
+    transform: rotate(180deg);
+  }
+}
+
+.chevron {
+  width: 12px;
+  height: 7px;
+  color: #888888;
+  stroke-width: 2;
+  transition: transform 0.2s;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 10;
+  min-width: 180px;
+  padding: 6px;
+  background: $color-background;
+  border: 1px solid $line;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    font: inherit;
+    font-size: 0.875rem;
+    color: $color-brand;
+    text-align: left;
+    cursor: pointer;
+    background: none;
+    border: none;
+    border-radius: 6px;
+
+    &:hover,
+    &:focus-visible {
+      background: #fef2f2;
+      outline: none;
+    }
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
 .avatar {
   display: flex;
   align-items: center;

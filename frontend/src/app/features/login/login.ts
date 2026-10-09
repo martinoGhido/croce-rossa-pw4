@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Auth } from '@core/services/auth';
+import { PageTransition } from '@core/services/page-transition';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -14,6 +15,7 @@ export class Login {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
+  private readonly transition = inject(PageTransition);
 
   protected readonly showPassword = signal(false);
   protected readonly loading = signal(false);
@@ -39,7 +41,7 @@ export class Login {
     this.error.set('');
 
     this.auth.login(username.trim(), password).subscribe({
-      next: () => this.router.navigateByUrl('/home'),
+      next: () => this.transition.play(() => this.router.navigateByUrl('/home')),
       error: (response: HttpErrorResponse) => {
         this.loading.set(false);
         this.error.set(this.errorMessage(response.status));

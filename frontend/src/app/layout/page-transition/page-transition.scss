@@ -1,0 +1,189 @@
+@use 'variables' as *;
+
+// Le durate devono restare allineate a core/services/page-transition.ts.
+$slant: 14vw;
+$off: 100vw + $slant * 2;
+$ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+$ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+$ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+}
+
+// Pannelli a taglio diagonale, più larghi dello schermo per coprirlo anche da fermi.
+.layer {
+  position: absolute;
+  inset: 0 (-$slant);
+  clip-path: polygon($slant 0, 100% 0, calc(100% - #{$slant}) 100%, 0 100%);
+  will-change: transform;
+  animation: sweep-in 0.75s $ease-in-out both;
+}
+
+.back {
+  background: #5e1010;
+}
+
+.front {
+  background: radial-gradient(circle at 50% 45%, #b82424 0%, $color-brand 55%, #7d1616 100%);
+  animation-delay: 0.12s;
+}
+
+.logo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.emblem,
+.wordmark {
+  animation: logo-in 0.6s $ease-out both;
+}
+
+.emblem {
+  position: relative;
+  display: flex;
+  animation-delay: 0.32s;
+
+  img {
+    filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.28));
+  }
+}
+
+.wordmark {
+  animation-delay: 0.4s;
+}
+
+// Il disco occupa circa il 78% dell'immagine: l'anello parte dal suo bordo.
+.ring {
+  position: absolute;
+  inset: 11%;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  animation: ring 1.1s $ease-out 0.5s both;
+}
+
+.leave {
+  .layer {
+    animation: sweep-out 0.7s $ease-in-out both;
+  }
+
+  .front {
+    animation-delay: 0s;
+  }
+
+  .back {
+    animation-delay: 0.14s;
+  }
+
+  .emblem,
+  .wordmark {
+    animation: logo-out 0.35s $ease-in both;
+  }
+
+  .wordmark {
+    animation-delay: 0.04s;
+  }
+
+  .ring {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+@keyframes sweep-in {
+  from {
+    transform: translateX($off);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes sweep-out {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-$off);
+  }
+}
+
+@keyframes logo-in {
+  from {
+    opacity: 0;
+    transform: translateX(90px) scale(0.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes logo-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(-140px) scale(0.96);
+  }
+}
+
+@keyframes ring {
+  from {
+    opacity: 1;
+    transform: scale(0.9);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+// Con "riduci movimento" attivo resta solo una dissolvenza.
+@media (prefers-reduced-motion: reduce) {
+  .overlay {
+    animation: fade 0.3s ease both;
+  }
+
+  .overlay.leave {
+    animation: fade 0.3s ease 0.5s reverse both;
+  }
+
+  .layer,
+  .emblem,
+  .wordmark,
+  .leave .layer,
+  .leave .emblem,
+  .leave .wordmark {
+    animation: none;
+  }
+
+  .ring {
+    display: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

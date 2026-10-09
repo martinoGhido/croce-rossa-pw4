@@ -3,10 +3,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { Footer } from '@layout/footer/footer';
 import { Header } from '@layout/header/header';
+import { PageTransition } from '@layout/page-transition/page-transition';
 import { filter, map } from 'rxjs';
 
 @Component({
-  imports: [RouterOutlet, Header, Footer],
+  imports: [RouterOutlet, Header, Footer, PageTransition],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',

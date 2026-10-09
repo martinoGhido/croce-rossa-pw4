@@ -6,15 +6,40 @@
     <span class="dot" aria-hidden="true"></span>
   </button>
 
-  <span class="avatar" aria-hidden="true">
-    <svg viewBox="0 0 24 24">
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
-    </svg>
-  </span>
+  <div class="account">
+    <button
+      type="button"
+      class="account-button"
+      aria-haspopup="menu"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="toggleMenu()"
+    >
+      <span class="avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+        </svg>
+      </span>
 
-  <div class="user">
-    <strong>{{ operator()?.name }} {{ operator()?.surname }}</strong>
-    <span>{{ operator()?.role }}</span>
+      <span class="user">
+        <strong>{{ operator()?.name }} {{ operator()?.surname }}</strong>
+        <span>{{ operator()?.role }}</span>
+      </span>
+
+      <svg class="chevron" viewBox="0 0 12 7" aria-hidden="true">
+        <path d="M11 1 6 6 1 1" />
+      </svg>
+    </button>
+
+    @if (menuOpen()) {
+      <div class="menu" role="menu">
+        <button type="button" role="menuitem" (click)="logout()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+          </svg>
+          Esci
+        </button>
+      </div>
+    }
   </div>
 </header>
