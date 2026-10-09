@@ -1,157 +1,149 @@
-<div class="shell">
-  <app-sidebar />
-
-  <div class="main">
-    <app-topbar />
-
-    <div class="page">
-      <div class="intro">
-        <div>
-          <h1>Ciao, {{ operator()?.name || operator()?.username }}</h1>
-          <p>Ecco una panoramica delle attività e dei prodotti del sistema.</p>
-        </div>
-
-        <section class="card search" aria-labelledby="search-title">
-          <h2 id="search-title">Ricerca prodotti o codice beneficiario</h2>
-          <div class="search-row">
-            <label class="search-input">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" />
-                <path d="M21 21l-4.5-4.5" />
-              </svg>
-              <input type="search" placeholder="Inserisci nome prodotto, codice beneficiario" aria-label="Cerca" />
-            </label>
-            <button type="button" class="search-button">Cerca</button>
-          </div>
-          <div class="chips">
-            @for (filter of filters; track filter) {
-              <button
-                type="button"
-                class="chip"
-                [class.active]="activeFilter() === filter"
-                [attr.aria-pressed]="activeFilter() === filter"
-                (click)="activeFilter.set(filter)"
-              >
-                {{ filter }}
-              </button>
-            }
-          </div>
-        </section>
-      </div>
-
-      <div class="stats">
-        <section class="card stat">
-          <span class="stat-icon red" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8" />
-            </svg>
-          </span>
-          <div>
-            <h2>Totale Prodotti</h2>
-            <p class="value">1.249</p>
-            <p class="hint"><span class="trend">↑ +12</span> rispetto al mese scorso</p>
-          </div>
-        </section>
-
-        <section class="card stat">
-          <span class="stat-icon green" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM8 12l3 3 5-6" />
-            </svg>
-          </span>
-          <div>
-            <h2>Prodotti disponibili</h2>
-            <p class="value">893</p>
-            <p class="hint">71,5 % del totale</p>
-            <div class="progress" role="progressbar" aria-valuenow="71.5" aria-valuemin="0" aria-valuemax="100">
-              <span style="width: 71.5%"></span>
-            </div>
-          </div>
-        </section>
-
-        <section class="card stat">
-          <span class="stat-icon blue" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path
-                d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.1a4 4 0 0 1 0 7.8M22 21c0-3-1.5-5-4-5.7"
-              />
-            </svg>
-          </span>
-          <div>
-            <h2>Persone assistite</h2>
-            <p class="value">214</p>
-            <p class="hint"><span class="trend">↑ +5</span> rispetto al mese scorso</p>
-          </div>
-        </section>
-      </div>
-
-      <div class="middle">
-        <section class="card panel" aria-labelledby="notifications-title">
-          <header>
-            <h2 id="notifications-title">Notifiche Recenti</h2>
-            <button type="button" class="see-all">Vedi tutto <span aria-hidden="true">→</span></button>
-          </header>
-          <ul class="notifications">
-            @for (item of notifications; track $index) {
-              <li>
-                <span class="bullet" [class]="item.tone" aria-hidden="true">!</span>
-                <span class="text">{{ item.kind }}: {{ item.text }}</span>
-                <time>{{ item.time }}</time>
-              </li>
-            }
-          </ul>
-        </section>
-
-        <section class="card panel" aria-labelledby="status-title">
-          <header>
-            <h2 id="status-title">Stato Prodotti</h2>
-            <button type="button" class="see-all">Vedi tutto <span aria-hidden="true">→</span></button>
-          </header>
-          <div class="donut" role="img" aria-label="Disponibili 71,5 %, non disponibili 28,5 %">
-            <div>
-              <strong>1.249</strong>
-              <span>Totale Prodotti</span>
-            </div>
-          </div>
-          <ul class="legend">
-            <li><span class="swatch green"></span>Disponibili: <em>71,5 %</em></li>
-            <li><span class="swatch red"></span>Non Disponibili: <em>28,5 %</em></li>
-          </ul>
-        </section>
-      </div>
-
-      <section class="card panel movements" aria-labelledby="movements-title">
-        <header>
-          <h2 id="movements-title">Movimenti Recenti</h2>
-          <button type="button" class="see-all">Vedi tutto <span aria-hidden="true">→</span></button>
-        </header>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Data e Ora</th>
-                <th>Tipo di Movimento</th>
-                <th>Prodotto</th>
-                <th>Quantità</th>
-                <th>Persona</th>
-                <th>Operatore</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of movements; track $index) {
-                <tr>
-                  <td>{{ row.date }} <span class="time">{{ row.time }}</span></td>
-                  <td><span class="badge" [class]="row.tone">{{ row.type }}</span></td>
-                  <td>{{ row.product }}</td>
-                  <td>{{ row.quantity }}</td>
-                  <td>{{ row.person }}</td>
-                  <td>{{ row.operator }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </section>
+<div class="page">
+  <div class="intro">
+    <div>
+      <h1>Ciao, {{ operator()?.name || operator()?.username }}</h1>
+      <p>Ecco una panoramica delle attività e dei prodotti del sistema.</p>
     </div>
+
+    <section class="card search" aria-labelledby="search-title">
+      <h2 id="search-title">Ricerca prodotti o codice beneficiario</h2>
+      <div class="search-row">
+        <label class="search-input">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.5-4.5" />
+          </svg>
+          <input type="search" placeholder="Inserisci nome prodotto, codice beneficiario" aria-label="Cerca" />
+        </label>
+        <button type="button" class="search-button">Cerca</button>
+      </div>
+      <div class="chips">
+        @for (filter of filters; track filter) {
+          <button
+            type="button"
+            class="chip"
+            [class.active]="activeFilter() === filter"
+            [attr.aria-pressed]="activeFilter() === filter"
+            (click)="activeFilter.set(filter)"
+          >
+            {{ filter }}
+          </button>
+        }
+      </div>
+    </section>
   </div>
+
+  <div class="stats">
+    <section class="card stat">
+      <span class="stat-icon red" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8" />
+        </svg>
+      </span>
+      <div>
+        <h2>Totale Prodotti</h2>
+        <p class="value">1.249</p>
+        <p class="hint"><span class="trend">↑ +12</span> rispetto al mese scorso</p>
+      </div>
+    </section>
+
+    <section class="card stat">
+      <span class="stat-icon green" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM8 12l3 3 5-6" />
+        </svg>
+      </span>
+      <div>
+        <h2>Prodotti disponibili</h2>
+        <p class="value">893</p>
+        <p class="hint">71,5 % del totale</p>
+        <div class="progress" role="progressbar" aria-valuenow="71.5" aria-valuemin="0" aria-valuemax="100">
+          <span style="width: 71.5%"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stat">
+      <span class="stat-icon blue" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.1a4 4 0 0 1 0 7.8M22 21c0-3-1.5-5-4-5.7"
+          />
+        </svg>
+      </span>
+      <div>
+        <h2>Persone assistite</h2>
+        <p class="value">214</p>
+        <p class="hint"><span class="trend">↑ +5</span> rispetto al mese scorso</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="middle">
+    <section class="card panel" aria-labelledby="notifications-title">
+      <header>
+        <h2 id="notifications-title">Notifiche Recenti</h2>
+        <button type="button" class="see-all">Vedi tutto <span aria-hidden="true">→</span></button>
+      </header>
+      <ul class="notifications">
+        @for (item of notifications; track $index) {
+          <li>
+            <span class="bullet" [class]="item.tone" aria-hidden="true">!</span>
+            <span class="text">{{ item.kind }}: {{ item.text }}</span>
+            <time>{{ item.time }}</time>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="card panel" aria-labelledby="status-title">
+      <header>
+        <h2 id="status-title">Stato Prodotti</h2>
+        <button type="button" class="see-all">Vedi tutto <span aria-hidden="true">→</span></button>
+      </header>
+      <div class="donut" role="img" aria-label="Disponibili 71,5 %, non disponibili 28,5 %">
+        <div>
+          <strong>1.249</strong>
+          <span>Totale Prodotti</span>
+        </div>
+      </div>
+      <ul class="legend">
+        <li><span class="swatch green"></span>Disponibili: <em>71,5 %</em></li>
+        <li><span class="swatch red"></span>Non Disponibili: <em>28,5 %</em></li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="card panel movements" aria-labelledby="movements-title">
+    <header>
+      <h2 id="movements-title">Movimenti Recenti</h2>
+      <button type="button" class="see-all">Vedi tutto <span aria-hidden="true">→</span></button>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Data e Ora</th>
+            <th>Tipo di Movimento</th>
+            <th>Prodotto</th>
+            <th>Quantità</th>
+            <th>Persona</th>
+            <th>Operatore</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of movements; track $index) {
+            <tr>
+              <td>{{ row.date }} <span class="time">{{ row.time }}</span></td>
+              <td><span class="badge" [class]="row.tone">{{ row.type }}</span></td>
+              <td>{{ row.product }}</td>
+              <td>{{ row.quantity }}</td>
+              <td>{{ row.person }}</td>
+              <td>{{ row.operator }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
 </div>

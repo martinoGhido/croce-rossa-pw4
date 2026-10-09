@@ -1,10 +1,30 @@
 $color-primary: #cc0000;
 $color-brand: #9a1e1e;
 $color-on-primary: #ffffff;
+$color-accent: #d7191f;
+$color-accent-hover: #be141a;
 $color-text: #1f1f1f;
 $color-text-muted: #666666;
 $color-background: #ffffff;
 $color-border: #e0e0e0;
+
+$ink: #111827;
+$ink-2: #374151;
+$ink-3: #4b5563;
+$ink-muted: #6b7280;
+$ink-faint: #9ca3af;
+$line: #e5e7eb;
+$line-soft: #f0f1f3;
+$line-strong: #d1d5db;
+
+// Toni di stato: sfondo, colore pieno, testo.
+$tones: (
+  'amber': (#fef3c7, #d97706, #92400e),
+  'green': (#dcfce7, #16a34a, #166534),
+  'blue': (#dbeafe, #2563eb, #1e40af),
+  'slate': (#f1f5f9, #64748b, #334155),
+  'red': (#fee2e2, #dc2626, #991b1b),
+);
 
 $space-sm: 0.5rem;
 $space-md: 1rem;

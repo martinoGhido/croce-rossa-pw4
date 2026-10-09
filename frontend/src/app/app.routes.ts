@@ -8,11 +8,22 @@ export const routes: Routes = [
     redirectTo: 'login',
   },
   {
-    path: 'home',
-    title: 'Home | Gruppo 4 Croce',
+    path: '',
     data: { fullScreen: true },
     canActivate: [authGuard],
-    loadComponent: () => import('@features/home/home').then((m) => m.Home),
+    loadComponent: () => import('@layout/shell/shell').then((m) => m.Shell),
+    children: [
+      {
+        path: 'home',
+        title: 'Home | Gruppo 4 Croce',
+        loadComponent: () => import('@features/home/home').then((m) => m.Home),
+      },
+      {
+        path: 'richieste',
+        title: 'Richieste | Gruppo 4 Croce',
+        loadComponent: () => import('@features/requests/requests').then((m) => m.Requests),
+      },
+    ],
   },
   {
     path: 'login',

@@ -1,0 +1,98 @@
+<div class="head">
+  <h2 id="request-list-title">
+    <svg viewBox="0 0 18 18" aria-hidden="true">
+      <path d="M10.5 1.5h-6A1.5 1.5 0 0 0 3 3v12a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 15 15V6zM10.5 1.5V6H15M12 9.75H6M12 12.75H6M7.5 6.75H6" />
+    </svg>
+    Richieste dei negozi
+  </h2>
+
+  <label class="search">
+    <svg viewBox="0 0 14 14" aria-hidden="true">
+      <circle cx="6.4" cy="6.4" r="4.7" />
+      <path d="M12.2 12.2 9.7 9.7" />
+    </svg>
+    <span class="visually-hidden">Cerca negozio o numero richiesta</span>
+    <input type="search" placeholder="Cerca negozio o n. richiesta" />
+  </label>
+
+  <button type="button" class="btn filter">
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M14.7 2H1.3l5.4 6.3v4.4L9.3 14V8.3z" />
+    </svg>
+    Filtri
+  </button>
+</div>
+
+<div class="tabs" role="tablist" aria-label="Filtra per stato">
+  @for (tab of tabs; track tab.label) {
+    <button
+      type="button"
+      class="tab"
+      role="tab"
+      [attr.aria-selected]="activeTab() === tab.label"
+      (click)="activeTab.set(tab.label)"
+    >
+      {{ tab.label }} <span class="count">{{ tab.count }}</span>
+    </button>
+  }
+</div>
+
+<div class="table-wrap">
+  <table aria-labelledby="request-list-title">
+    <thead>
+      <tr>
+        <th scope="col">Richiesta</th>
+        <th scope="col">Negozio</th>
+        <th scope="col">Prodotti</th>
+        <th scope="col">Stato</th>
+        <th scope="col"><span class="visually-hidden">Apri</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of requests; track row.id) {
+        <tr [class.selected]="row.id === selectedId">
+          <td>
+            <strong>{{ row.id }}</strong>
+            <small>{{ row.date }}</small>
+          </td>
+          <td>
+            <span>{{ row.shop }}</span>
+            <small>{{ row.people }} persone assistite</small>
+          </td>
+          <td>
+            <span>{{ row.products }} prodotti</span>
+            <small>{{ row.pieces }} pezzi</small>
+          </td>
+          <td>
+            <span class="pill" [class]="'pill--' + statuses[row.status].tone">{{ statuses[row.status].label }}</span>
+          </td>
+          <td>
+            <button type="button" class="icon-btn go" [attr.aria-label]="'Apri la richiesta ' + row.id">
+              <svg viewBox="0 0 6 10" aria-hidden="true">
+                <path d="M1 9l4-4-4-4" />
+              </svg>
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<div class="foot">
+  <span>1–8 di 11 richieste</span>
+  <nav class="pager" aria-label="Pagine">
+    <button type="button" aria-label="Pagina precedente" disabled>
+      <svg viewBox="0 0 6 10" aria-hidden="true">
+        <path d="M5 9 1 5l4-4" />
+      </svg>
+    </button>
+    <button type="button" aria-current="page" aria-label="Pagina 1">1</button>
+    <button type="button" aria-label="Pagina 2">2</button>
+    <button type="button" aria-label="Pagina successiva">
+      <svg viewBox="0 0 6 10" aria-hidden="true">
+        <path d="M1 9l4-4-4-4" />
+      </svg>
+    </button>
+  </nav>
+</div>

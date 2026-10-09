@@ -1,18 +1,26 @@
 <aside class="sidebar">
-  <div class="brand">
-    <span class="emblem" aria-hidden="true"></span>
-    <strong>Croce Rossa Italiana</strong>
-    <span>Rete Territoriale Legnanese</span>
-  </div>
+  <a class="brand" routerLink="/home" aria-label="Croce Rossa Italiana, pagina iniziale">
+    <img src="/images/cri-emblema.png" width="78" height="78" alt="" />
+    <img src="/images/cri-scritta.png" width="177" height="13" alt="" />
+  </a>
 
   <nav aria-label="Navigazione principale">
     @for (item of items; track item.label) {
-      <button type="button" class="nav-item" [class.active]="item.active" [attr.aria-current]="item.active ? 'page' : null">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path [attr.d]="item.icon" />
-        </svg>
-        {{ item.label }}
-      </button>
+      @if (item.link) {
+        <a class="nav-item" [routerLink]="item.link" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path [attr.d]="item.icon" />
+          </svg>
+          {{ item.label }}
+        </a>
+      } @else {
+        <button type="button" class="nav-item">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path [attr.d]="item.icon" />
+          </svg>
+          {{ item.label }}
+        </button>
+      }
     }
   </nav>
 

@@ -1,0 +1,16 @@
+.shell {
+  display: flex;
+  min-height: 100dvh;
+  background: #f0f0f0;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 960px) {
+  .shell {
+    flex-direction: column;
+  }
+}

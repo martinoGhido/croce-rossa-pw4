@@ -1,7 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
 import { Auth } from '@core/services/auth';
-import { Sidebar } from '@layout/sidebar/sidebar';
-import { Topbar } from '@layout/topbar/topbar';
 
 type Tone = 'green' | 'blue' | 'red';
 
@@ -25,7 +23,6 @@ interface Movement {
 
 // Dati di esempio: verranno sostituiti dalle chiamate a Strapi.
 @Component({
-  imports: [Sidebar, Topbar],
   selector: 'app-home',
   styleUrl: './home.scss',
   templateUrl: './home.html',

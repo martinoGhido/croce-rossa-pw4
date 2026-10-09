@@ -21,21 +21,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 28px;
-  font-size: 0.75rem;
-  text-align: center;
-
-  strong {
-    margin-top: 10px;
-    font-size: 1.125rem;
-  }
-}
-
-.emblem {
-  width: 78px;
-  height: 78px;
-  background: #ffffff url('/images/logo-croce.png') center 18% / 118% no-repeat;
-  border-radius: 50%;
+  gap: 6px;
+  margin-bottom: 40px;
 }
 
 nav {
@@ -55,6 +42,7 @@ nav {
   font-size: 1rem;
   color: inherit;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   background: none;
   border: none;

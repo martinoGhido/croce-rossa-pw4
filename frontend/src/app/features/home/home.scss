@@ -17,17 +17,6 @@ $red: #8d1719;
   color: $red;
 }
 
-.shell {
-  display: flex;
-  min-height: 100dvh;
-  background: #f0f0f0;
-}
-
-.main {
-  flex: 1;
-  min-width: 0;
-}
-
 .page {
   display: flex;
   flex-direction: column;
@@ -162,7 +151,7 @@ button {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 26px;
 }
 
@@ -172,6 +161,11 @@ button {
   gap: 32px;
   min-height: 122px;
   padding: 20px 36px;
+
+  > div {
+    flex: 1;
+    min-width: 0;
+  }
 }
 
 .stat-icon {
@@ -219,7 +213,7 @@ button {
 }
 
 .progress {
-  width: 185px;
+  max-width: 185px;
   height: 8px;
   margin-top: 4px;
   overflow: hidden;
@@ -393,10 +387,6 @@ th {
 }
 
 @media (max-width: 960px) {
-  .shell {
-    flex-direction: column;
-  }
-
   .page {
     padding: 20px 16px;
   }
