@@ -23,6 +23,12 @@
       "relation": "oneToMany",
       "target": "plugin::users-permissions.user",
       "mappedBy": "place"
+    },
+    "operators": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::operator.operator",
+      "mappedBy": "place"
     }
   }
 }
