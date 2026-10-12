@@ -13,18 +13,11 @@ $lift-shadow: 0 12px 26px rgba(17, 24, 39, 0.1);
 
 // Fa entrare in sequenza gli elementi fratelli: ognuno parte $step dopo il precedente.
 // Oltre $count elementi il ritardo non cresce più, così le liste lunghe non fanno aspettare.
+// La posizione tra i fratelli arriva da --ui-index, impostata una volta sola in _animations.scss:
+// così ogni uso costa due righe di CSS invece di una regola per elemento.
 @mixin stagger($count: 8, $step: 70ms, $duration: $motion-enter, $name: ui-rise-in) {
   animation: $name $duration $ease-out backwards;
-
-  @for $i from 2 through $count {
-    &:nth-child(#{$i}) {
-      animation-delay: ($i - 1) * $step;
-    }
-  }
-
-  &:nth-child(n + #{$count + 1}) {
-    animation-delay: $count * $step;
-  }
+  animation-delay: calc(min(var(--ui-index, 0), #{$count}) * #{$step});
 }
 
 // Righe di tabella ed elenchi: stessa sequenza, ma più fitta e veloce.

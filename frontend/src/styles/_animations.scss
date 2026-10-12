@@ -7,6 +7,24 @@
   initial-value: 0;
 }
 
+// Posizione di un elemento tra i suoi fratelli (0 per il primo), usata dalle entrate in sequenza.
+// Non si eredita: ogni elemento ha la propria, e oltre la dodicesima posizione resta ferma.
+@property --ui-index {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@for $i from 1 through 12 {
+  :nth-child(#{$i}) {
+    --ui-index: #{$i - 1};
+  }
+}
+
+:nth-child(n + 13) {
+  --ui-index: 12;
+}
+
 // Animazioni globali: i componenti le richiamano per nome (prefisso "ui-").
 @keyframes ui-rise-in {
   from {
