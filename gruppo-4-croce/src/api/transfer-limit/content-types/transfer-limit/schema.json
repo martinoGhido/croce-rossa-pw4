@@ -1,0 +1,32 @@
+{
+  "kind": "collectionType",
+  "collectionName": "transfer_limits",
+  "info": {
+    "singularName": "transfer-limit",
+    "pluralName": "transfer-limits",
+    "displayName": "transfer_limit"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "max_quantity": {
+      "type": "integer",
+      "required": true,
+      "min": 0
+    },
+    "products": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::product.product",
+      "mappedBy": "transfer_limit"
+    },
+    "places": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::place.place",
+      "inversedBy": "transfer_limits"
+    }
+  }
+}
