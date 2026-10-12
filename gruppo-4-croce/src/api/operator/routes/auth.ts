@@ -34,5 +34,41 @@ export default {
         middlewares: ['global::operator-auth'],
       },
     },
+    {
+      method: 'GET',
+      path: '/warehouse',
+      handler: 'operator.warehouse',
+      config: {
+        auth: false,
+        middlewares: ['global::operator-auth'],
+      },
+    },
+    {
+      method: 'POST',
+      path: '/warehouse/products',
+      handler: 'operator.createWarehouseProduct',
+      config: {
+        auth: false,
+        middlewares: ['global::operator-auth'],
+      },
+    },
+    {
+      method: 'GET',
+      path: '/shop-orders',
+      handler: 'operator.shopOrders',
+      config: {
+        auth: false,
+        middlewares: ['global::operator-auth'],
+      },
+    },
+    {
+      method: 'POST',
+      path: '/shop-orders',
+      handler: 'operator.createShopOrder',
+      config: {
+        auth: false,
+        middlewares: ['global::operator-auth'],
+      },
+    },
   ],
 };

@@ -1,0 +1,129 @@
+<main class="warehouse-page">
+  <header class="page-heading">
+    <div>
+      <h1>Magazzino</h1>
+      <p>Giacenze, categorie e disponibilità per ubicazione.</p>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="button button--quiet" (click)="exportCsv()" [disabled]="loading() || !filteredRows().length">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v4h16v-4" /></svg>
+        Esporta
+      </button>
+      <a class="button button--outline" routerLink="/richieste">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5" /></svg>
+        Nuova richiesta
+      </a>
+      <button type="button" class="button button--primary" (click)="openProductDialog()" [disabled]="!categories().length">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        Nuovo prodotto
+      </button>
+    </div>
+  </header>
+
+  <section class="summary" aria-label="Riepilogo magazzino">
+    <div><span>Prodotti in catalogo</span><strong>{{ products().length.toLocaleString('it-IT') }}</strong></div>
+    <div><span>Unità a magazzino</span><strong>{{ totalUnits().toLocaleString('it-IT') }}</strong></div>
+    <div><span>Categorie</span><strong>{{ categories().length.toLocaleString('it-IT') }}</strong></div>
+  </section>
+
+  <section class="inventory" aria-label="Elenco prodotti">
+    <div class="toolbar">
+      <label class="search-field">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16 16 5 5" /></svg>
+        <input type="search" placeholder="Cerca prodotto o identificativo..." aria-label="Cerca prodotti" [value]="query()" (input)="query.set($any($event.target).value)" />
+      </label>
+      <label class="filter-field">
+        <span class="visually-hidden">Categoria</span>
+        <select aria-label="Filtra per categoria" [value]="categoryFilter()" (change)="categoryFilter.set($any($event.target).value)">
+          <option value="">Tutte le categorie</option>
+          @for (category of categories(); track category.documentId) {
+            <option [value]="category.name">{{ category.name }}</option>
+          }
+        </select>
+      </label>
+      <label class="filter-field">
+        <span class="visually-hidden">Magazzino</span>
+        <select aria-label="Filtra per ubicazione" [value]="locationFilter()" (change)="locationFilter.set($any($event.target).value)">
+          <option value="">Tutte le ubicazioni</option>
+          @for (location of locations(); track location) {
+            <option [value]="location">{{ location }}</option>
+          }
+        </select>
+      </label>
+      <label class="filter-field filter-field--status">
+        <span class="visually-hidden">Stato</span>
+        <select aria-label="Filtra per stato" [value]="statusFilter()" (change)="statusFilter.set($any($event.target).value)">
+          <option value="">Tutti gli stati</option>
+          <option value="available">Disponibile</option>
+          <option value="empty">Esaurito</option>
+        </select>
+      </label>
+      <div class="view-switch" role="group" aria-label="Modalità di visualizzazione">
+        <button type="button" aria-label="Vista elenco" title="Vista elenco" [attr.aria-pressed]="view() === 'list'" [class.active]="view() === 'list'" (click)="view.set('list')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h.01M3 12h.01M3 18h.01" /></svg>
+        </button>
+        <button type="button" aria-label="Vista griglia" title="Vista griglia" [attr.aria-pressed]="view() === 'grid'" [class.active]="view() === 'grid'" (click)="view.set('grid')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="list-heading">
+      <h2>Elenco prodotti</h2>
+      <span>{{ filteredRows().length.toLocaleString('it-IT') }} risultati</span>
+    </div>
+
+    @if (loading()) {
+      <p class="state-message" role="status">Caricamento magazzino...</p>
+    } @else if (error()) {
+      <p class="state-message state-message--error" role="alert">{{ error() }}</p>
+    } @else if (!filteredRows().length) {
+      <p class="state-message">Nessun prodotto corrisponde ai filtri selezionati.</p>
+    } @else if (view() === 'list') {
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>ID prodotto</th><th>Prodotto</th><th>Categoria</th><th>Ubicazione</th><th>Quantità</th><th>Stato</th><th>Ordine</th></tr></thead>
+          <tbody>
+            @for (row of filteredRows(); track row.id) {
+              <tr>
+                <td class="product-id">{{ row.productId.slice(-8).toUpperCase() }}</td>
+                <td class="product-name">{{ row.name }}</td>
+                <td>{{ row.category }}</td>
+                <td>{{ row.location }}</td>
+                <td class="quantity">{{ row.quantity.toLocaleString('it-IT') }}</td>
+                <td><span class="status" [class.status--available]="row.status === 'available'" [class.status--empty]="row.status === 'empty'"><i></i>{{ statusLabel(row.status) }}</span></td>
+                <td>@if (canReserve()) { <button type="button" class="booking-link" [disabled]="!row.bookable" [title]="row.bookable ? 'Prenota questo prodotto' : 'Nessuna giacenza disponibile nel magazzino Metro'" (click)="reserveProduct(row.productId)">{{ row.bookable ? 'Prenota' : 'Non disponibile' }}</button> }</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="product-grid">
+        @for (row of filteredRows(); track row.id) {
+          <article class="product-card">
+            <div class="product-card__top"><span class="product-id">{{ row.productId.slice(-8).toUpperCase() }}</span><span class="status" [class.status--available]="row.status === 'available'" [class.status--empty]="row.status === 'empty'"><i></i>{{ statusLabel(row.status) }}</span></div>
+            <h3>{{ row.name }}</h3>
+            <p>{{ row.category }} · {{ row.location }}</p>
+            <div class="product-card__stock"><span>Disponibilità</span><strong>{{ row.quantity.toLocaleString('it-IT') }}</strong></div>
+            @if (canReserve()) { <button type="button" class="booking-link" [disabled]="!row.bookable" [title]="row.bookable ? 'Prenota questo prodotto' : 'Nessuna giacenza disponibile nel magazzino Metro'" (click)="reserveProduct(row.productId)">{{ row.bookable ? 'Prenota' : 'Non disponibile' }}</button> }
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <dialog #productDialog class="product-dialog" (close)="error.set('')">
+    <form (submit)="createProduct($event)">
+      <header><div><h2>Nuovo prodotto</h2><p>Il prodotto viene aggiunto al catalogo senza giacenza iniziale.</p></div><button type="button" class="close-button" aria-label="Chiudi" (click)="closeProductDialog()">×</button></header>
+      <label>Nome prodotto<input required type="text" [value]="newName()" (input)="newName.set($any($event.target).value)" /></label>
+      <label>Categoria<select required [value]="newCategory()" (change)="newCategory.set($any($event.target).value)">
+        <option value="" disabled>Seleziona una categoria</option>
+        @for (category of categories(); track category.documentId) { <option [value]="category.documentId">{{ category.name }}</option> }
+      </select></label>
+      <label>Unità<input required type="number" min="1" step="1" [value]="newUnit()" (input)="newUnit.set(+$any($event.target).value)" /></label>
+      @if (error()) { <p class="dialog-error" role="alert">{{ error() }}</p> }
+      <footer><button type="button" class="button button--quiet" (click)="closeProductDialog()">Annulla</button><button type="submit" class="button button--primary" [disabled]="saving()">{{ saving() ? 'Salvataggio...' : 'Aggiungi prodotto' }}</button></footer>
+    </form>
+  </dialog>
+</main>
