@@ -1,0 +1,49 @@
+{
+  "kind": "collectionType",
+  "collectionName": "inbounds",
+  "info": {
+    "singularName": "inbound",
+    "pluralName": "inbounds",
+    "displayName": "inbound"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "quantity": {
+      "type": "integer",
+      "required": true,
+      "min": 1
+    },
+    "source": {
+      "type": "string"
+    },
+    "unit_cost": {
+      "type": "decimal",
+      "required": true,
+      "min": 0
+    },
+    "received_at": {
+      "type": "date"
+    },
+    "product": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::product.product",
+      "inversedBy": "inbounds"
+    },
+    "place": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::place.place",
+      "inversedBy": "inbounds"
+    },
+    "operator": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::operator.operator",
+      "inversedBy": "inbounds"
+    }
+  }
+}
