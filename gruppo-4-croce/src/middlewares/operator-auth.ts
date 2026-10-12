@@ -11,6 +11,7 @@ const operatorAuth: Core.MiddlewareFactory = () => async (ctx, next) => {
     return;
   }
 
+  ctx.state.operatorDocumentId = payload.sub;
   await next();
 };
 

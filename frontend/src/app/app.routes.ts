@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth';
+import { shopAdminGuard } from '@core/guards/shop-admin';
 
 export const routes: Routes = [
   {
@@ -19,9 +20,26 @@ export const routes: Routes = [
         loadComponent: () => import('@features/home/home').then((m) => m.Home),
       },
       {
+        path: 'magazzino',
+        title: 'Magazzino | Gruppo 4 Croce',
+        loadComponent: () => import('@features/warehouse/warehouse').then((m) => m.Warehouse),
+      },
+      {
+        path: 'ordinazioni',
+        title: 'Ordinazioni | Gruppo 4 Croce',
+        canActivate: [shopAdminGuard],
+        loadComponent: () => import('@features/orders/orders').then((m) => m.Orders),
+      },
+      {
         path: 'richieste',
         title: 'Richieste | Gruppo 4 Croce',
         loadComponent: () => import('@features/requests/requests').then((m) => m.Requests),
+      },
+      {
+        path: 'beneficiari',
+        title: 'Beneficiari | Gruppo 4 Croce',
+        loadComponent: () =>
+          import('@features/beneficiaries/beneficiaries').then((m) => m.Beneficiaries),
       },
     ],
   },

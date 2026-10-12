@@ -75,9 +75,9 @@ export async function seedDevelopmentData(strapi: Core.Strapi): Promise<void> {
     { name: 'Prima infanzia' },
   ]);
   const statuses = await ensureThree(strapi, uid.status, [
-    { name: 'In attesa' },
-    { name: 'Approvato' },
-    { name: 'Completato' },
+    { name: 'pending' },
+    { name: 'approved' },
+    { name: 'preparing' },
   ]);
   const operators = await ensureThree(strapi, uid.operator, [
     { username: 'demo.operatore1', email: 'operatore1@example.invalid', name: 'Giulia', surname: 'Rossi', place: connect(places[0].documentId) },

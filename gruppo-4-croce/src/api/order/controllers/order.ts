@@ -15,6 +15,19 @@ const TRANSITIONS: Record<string, string[]> = {
   preparing: ['delivered'],
 };
 
+const STATUS_ALIASES: Record<string, string> = {
+  'in attesa': 'pending',
+  approvato: 'approved',
+  approvata: 'approved',
+  'in preparazione': 'preparing',
+  completato: 'delivered',
+  completata: 'delivered',
+  consegnato: 'delivered',
+  consegnata: 'delivered',
+  rifiutato: 'rejected',
+  rifiutata: 'rejected',
+};
+
 // Solo chi gestisce Metro può decidere sulle richieste dei negozi.
 const METRO_ROLES = ['super-admin', 'admin-metro'];
 
@@ -41,6 +54,21 @@ export default factories.createCoreController(UID, ({ strapi }) => {
     typeof documentId === 'string' && documentId
       ? strapi.documents(uid).findOne({ documentId, status: 'published', populate })
       : null;
+
+  const canonicalStatus = (status: unknown): string => {
+    if (typeof status !== 'string' || !status.trim()) return 'pending';
+    const normalized = status.trim().toLocaleLowerCase('it');
+    return STATUS_ALIASES[normalized] ?? normalized;
+  };
+
+  const findOrCreateStatus = async (name: string): Promise<any> => {
+    const statuses = await published('api::status.status');
+    const existing = statuses.find((status) => canonicalStatus(status.name) === name);
+    return existing ?? strapi.documents('api::status.status').create({
+      data: { name },
+      status: 'published',
+    });
+  };
 
   // Il magazzino centrale è la sede degli operatori admin-metro.
   const metroPlace = async (): Promise<any> => {
@@ -97,7 +125,7 @@ export default factories.createCoreController(UID, ({ strapi }) => {
   });
 
   const toRequest = (order: any, code: string | undefined, stock: Map<string, number>) => {
-    const status = order.status_id?.name ?? 'pending';
+    const status = canonicalStatus(order.status_id?.name);
     const decided = status !== 'pending';
     return {
       documentId: order.documentId,
@@ -212,18 +240,17 @@ export default factories.createCoreController(UID, ({ strapi }) => {
         return ctx.badRequest('Modalità non valida');
       }
 
-      const [shop, requested, author, pending] = await Promise.all([
+      const [shop, requested, author] = await Promise.all([
         findPublished('api::place.place', place),
         findPublished('api::product.product', product, { order: true }),
         findPublished('api::operator.operator', operator),
-        published('api::status.status', { filters: { name: 'pending' } }),
       ]);
 
       if (!shop) return ctx.badRequest('Negozio non trovato');
       if (!requested) return ctx.badRequest('Prodotto non trovato');
       if (!author) return ctx.badRequest('Operatore non trovato');
-      if (!pending.length) return ctx.badRequest('Lo stato "pending" non esiste');
       if (requested.order) return ctx.badRequest('Il prodotto è già presente in un\'altra richiesta');
+      const pending = await findOrCreateStatus('pending');
 
       const created = await strapi.documents(UID).create({
         data: {
@@ -234,7 +261,7 @@ export default factories.createCoreController(UID, ({ strapi }) => {
           decidet_at: today(),
           place: shop.documentId,
           operator: author.documentId,
-          status_id: pending[0].documentId,
+          status_id: pending.documentId,
           products: [requested.documentId],
         },
         status: 'published',
@@ -259,7 +286,7 @@ export default factories.createCoreController(UID, ({ strapi }) => {
         return ctx.forbidden('Solo gli amministratori di Metro possono gestire le richieste');
       }
 
-      const current = order.status_id?.name ?? 'pending';
+      const current = canonicalStatus(order.status_id?.name);
       const data: Record<string, unknown> = {};
 
       if (quantity !== undefined) {
@@ -276,8 +303,7 @@ export default factories.createCoreController(UID, ({ strapi }) => {
         if (!TRANSITIONS[current]?.includes(status)) {
           return ctx.badRequest('Cambio di stato non consentito');
         }
-        const [next] = await published('api::status.status', { filters: { name: status } });
-        if (!next) return ctx.badRequest(`Lo stato "${status}" non esiste`);
+        const next = await findOrCreateStatus(status);
         data.status_id = next.documentId;
 
         if (current === 'pending') {

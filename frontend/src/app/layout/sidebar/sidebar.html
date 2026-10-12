@@ -5,7 +5,7 @@
   </a>
 
   <nav aria-label="Navigazione principale">
-    @for (item of items; track item.label) {
+    @for (item of items(); track item.label) {
       @if (item.link) {
         <a class="nav-item" [routerLink]="item.link" routerLinkActive="active" ariaCurrentWhenActive="page">
           <svg viewBox="0 0 24 24" aria-hidden="true">

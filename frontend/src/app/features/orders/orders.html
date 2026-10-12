@@ -1,0 +1,61 @@
+<main class="orders-page">
+  <header class="orders-heading">
+    <div>
+      <a class="back-link" routerLink="/magazzino">← Magazzino</a>
+      <h1>Ordinazioni</h1>
+      <p>{{ shopName() || 'Ordini del tuo negozio' }}</p>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <p class="state-message" role="status">Caricamento ordinazioni...</p>
+  } @else if (error() && !shopName()) {
+    <p class="state-message state-message--error" role="alert">{{ error() }}</p>
+  } @else {
+    <div class="orders-layout">
+      <section class="reservation-panel" aria-labelledby="reserve-title">
+        <div class="panel-heading">
+          <div><span class="eyebrow">Nuovo ordine</span><h2 id="reserve-title">Prenota un prodotto</h2></div>
+          <span class="stock-count">{{ products().length }} disponibili</span>
+        </div>
+        @if (products().length) {
+          <form (submit)="reserve($event)">
+            <label for="reservation-product">Prodotto</label>
+            <select id="reservation-product" required [value]="selectedProductId()" (change)="selectedProductId.set($any($event.target).value); quantity.set(1)">
+              @for (product of products(); track product.documentId) {
+                <option [value]="product.documentId">{{ product.name }} · {{ product.category }} · {{ product.stock }} disponibili</option>
+              }
+            </select>
+            @if (selectedProduct(); as product) {
+              <p class="product-meta">Categoria: {{ product.category }} <span>Disponibilità Metro: <strong>{{ product.stock }}</strong></span></p>
+            }
+            <div class="form-row">
+              <label>Quantità<input type="number" min="1" [max]="selectedProduct()?.stock ?? 1" step="1" [value]="quantity()" (input)="quantity.set(+$any($event.target).value)" /></label>
+              <label>Modalità<select [value]="mode()" (change)="mode.set($any($event.target).value)"><option value="delivered">Consegna al negozio</option><option value="withdrawn">Ritiro in Metro</option></select></label>
+            </div>
+            @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+            <button class="reserve-button" type="submit" [disabled]="saving() || !selectedProduct()">{{ saving() ? 'Invio...' : 'Prenota prodotto' }}</button>
+          </form>
+        } @else {
+          <p class="empty-products">Non ci sono prodotti prenotabili in questo momento.</p>
+        }
+      </section>
+
+      <section class="history-panel" aria-labelledby="history-title">
+        <div class="panel-heading"><div><span class="eyebrow">Attività del negozio</span><h2 id="history-title">Ordini inviati</h2></div><span class="stock-count">{{ orders().length }} ordini</span></div>
+        @if (orders().length) {
+          <div class="order-list">
+            @for (order of orders(); track order.documentId) {
+              <article class="order-row">
+                <div class="order-main"><strong>{{ productNames(order) }}</strong><span>{{ formatDate(order.createdAt) }} · {{ modeLabel(order.mode) }}</span></div>
+                <div class="order-meta"><span>{{ order.quantity }} unità</span><span class="order-status">{{ statusLabel(order.status) }}</span></div>
+              </article>
+            }
+          </div>
+        } @else {
+          <p class="empty-products">Non hai ancora inviato ordinazioni.</p>
+        }
+      </section>
+    </div>
+  }
+</main>
