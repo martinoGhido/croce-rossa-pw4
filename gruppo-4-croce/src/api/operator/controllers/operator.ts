@@ -7,11 +7,29 @@ import { createOperatorToken } from '../../../utils/operator-token';
 
 const UID = 'api::operator.operator';
 const SHOP_ADMIN_ROLE = 'admin-negozio';
+const METRO_ADMIN_ROLE = 'admin-metro';
 type OperatorWithPlace = { place?: { documentId: string; name: string } | null };
 
 const relation = (value: any): any => value?.data ?? value ?? null;
 
-export default factories.createCoreController(UID, ({ strapi }) => ({
+export default factories.createCoreController(UID, ({ strapi }) => {
+  const requireMetroAdmin = async (ctx: any) => {
+    const operatorId = ctx.state.operatorDocumentId;
+    const operator = typeof operatorId === 'string'
+      ? await strapi.documents(UID).findOne({ documentId: operatorId, status: 'published' })
+      : null;
+    if (!operator) {
+      ctx.unauthorized('Sessione operatore non valida');
+      return null;
+    }
+    if (operator.role?.replace(/,+$/, '').trim() !== METRO_ADMIN_ROLE) {
+      ctx.forbidden('Operazione riservata agli amministratori Metro');
+      return null;
+    }
+    return operator;
+  };
+
+  return {
   async login(ctx) {
     const { identifier, password } = ctx.request.body ?? {};
 
@@ -82,19 +100,31 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
   },
 
   async warehouse(ctx) {
-    const [products, categories, metroOperators] = await Promise.all([
+    const [productRecords, allStorages, categories, places, metroOperators] = await Promise.all([
       strapi.documents('api::product.product').findMany({
         status: 'published',
         sort: 'name',
-        populate: { category: true, storages: { populate: { place: true } } },
+        populate: { category: true },
+      }),
+      // Le giacenze si leggono dal lato storage: la relazione inversa sul prodotto può perdersi alla ripubblicazione.
+      strapi.documents('api::storage.storage').findMany({
+        status: 'published',
+        populate: { product: true, place: true },
       }),
       strapi.documents('api::category.category').findMany({ status: 'published', sort: 'name' }),
+      strapi.documents('api::place.place').findMany({ sort: 'name' }),
       strapi.documents(UID).findMany({
         status: 'published',
         filters: { role: { $eq: 'admin-metro,' } },
         populate: { place: true },
       }) as unknown as Promise<OperatorWithPlace[]>,
     ]);
+    const storagesByProduct = new Map<string, any[]>();
+    for (const storage of allStorages) {
+      const productId = relation(storage.product)?.documentId;
+      if (productId) storagesByProduct.set(productId, [...(storagesByProduct.get(productId) ?? []), storage]);
+    }
+    const products = productRecords.map((product) => ({ ...product, storages: storagesByProduct.get(product.documentId) ?? [] }));
     const metro = metroOperators.find((operator) => operator.place)?.place;
     const metroStorages = metro
       ? await strapi.documents('api::storage.storage').findMany({
@@ -116,12 +146,16 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
           reservationStock: metroStock.get(product.documentId) ?? 0,
         })),
         categories,
+        places,
       },
     };
   },
 
   async createWarehouseProduct(ctx) {
-    const { name, unit, category } = ctx.request.body ?? {};
+    const operator = await requireMetroAdmin(ctx);
+    if (!operator) return;
+
+    const { name, unit, unit_value: unitValue, category, quantity = 0, place } = ctx.request.body ?? {};
 
     if (typeof name !== 'string' || !name.trim()) {
       return ctx.badRequest('Il nome del prodotto è obbligatorio');
@@ -129,27 +163,190 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
     if (!Number.isInteger(unit) || unit < 1) {
       return ctx.badRequest('L’unità deve essere un numero intero maggiore di zero');
     }
+    if (typeof unitValue !== 'number' || !Number.isFinite(unitValue) || unitValue < 0) {
+      return ctx.badRequest('Il prezzo originale deve essere un numero uguale o maggiore di zero');
+    }
     if (typeof category !== 'string' || !category) {
       return ctx.badRequest('Seleziona una categoria');
     }
+    if (!Number.isInteger(quantity) || quantity < 0) {
+      return ctx.badRequest('La quantità iniziale deve essere un numero intero uguale o maggiore di zero');
+    }
+    if (quantity > 0 && (typeof place !== 'string' || !place)) {
+      return ctx.badRequest('Seleziona il magazzino della giacenza iniziale');
+    }
 
-    const categoryRecord = await strapi.documents('api::category.category').findOne({
-      documentId: category,
-      status: 'published',
-    });
+    const [categoryRecord, placeRecord] = await Promise.all([
+      strapi.documents('api::category.category').findOne({ documentId: category, status: 'published' }),
+      place ? strapi.documents('api::place.place').findOne({ documentId: place }) : Promise.resolve(null),
+    ]);
     if (!categoryRecord) return ctx.badRequest('Categoria non trovata');
+    if (quantity > 0 && !placeRecord) return ctx.badRequest('Magazzino non trovato');
 
     const product = await strapi.documents('api::product.product').create({
       data: {
         name: name.trim(),
         unit,
+        unit_value: unitValue,
         category: categoryRecord.documentId,
+      },
+      status: 'published',
+    });
+    if (quantity > 0 && placeRecord) {
+      await strapi.documents('api::storage.storage').create({
+        data: { quantity, product: product.documentId, place: placeRecord.documentId },
+        status: 'published',
+      });
+    }
+
+    ctx.status = 201;
+    ctx.body = { data: product };
+  },
+
+  async updateWarehouseProduct(ctx) {
+    const operator = await requireMetroAdmin(ctx);
+    if (!operator) return;
+
+    const { documentId } = ctx.params;
+    const { name, unit, unit_value: unitValue, category, quantity, place, storage: storageId } = ctx.request.body ?? {};
+    const product = await strapi.documents('api::product.product').findOne({
+      documentId,
+      status: 'published',
+      populate: { storages: true },
+    });
+    if (!product) return ctx.notFound('Prodotto non trovato');
+    if (typeof name !== 'string' || !name.trim()) return ctx.badRequest('Il nome del prodotto è obbligatorio');
+    if (!Number.isInteger(unit) || unit < 1) return ctx.badRequest('L’unità deve essere un intero maggiore di zero');
+    if (typeof unitValue !== 'number' || !Number.isFinite(unitValue) || unitValue < 0) return ctx.badRequest('Il prezzo originale deve essere un numero uguale o maggiore di zero');
+    if (typeof category !== 'string' || !category) return ctx.badRequest('Seleziona una categoria');
+    if (!Number.isInteger(quantity) || quantity < 0) return ctx.badRequest('La quantità deve essere un intero uguale o maggiore di zero');
+    if (typeof place !== 'string' || !place) return ctx.badRequest('Seleziona il magazzino');
+
+    const [categoryRecord, placeRecord] = await Promise.all([
+      strapi.documents('api::category.category').findOne({ documentId: category, status: 'published' }),
+      strapi.documents('api::place.place').findOne({ documentId: place }),
+    ]);
+    if (!categoryRecord) return ctx.badRequest('Categoria non trovata');
+    if (!placeRecord) return ctx.badRequest('Magazzino non trovato');
+
+    let existingStorage: any = null;
+    if (storageId) {
+      existingStorage = await strapi.documents('api::storage.storage').findOne({
+        documentId: storageId,
+        status: 'published',
+        populate: { product: true },
+      });
+      if (!existingStorage || relation(existingStorage.product)?.documentId !== documentId) {
+        return ctx.badRequest('Giacenza non associata al prodotto');
+      }
+    }
+
+    const updatedProduct = await strapi.documents('api::product.product').update({
+      documentId,
+      data: { name: name.trim(), unit, unit_value: unitValue, category: categoryRecord.documentId },
+      status: 'published',
+    });
+
+    if (storageId) {
+      await strapi.documents('api::storage.storage').update({
+        documentId: storageId,
+        data: { quantity, place: placeRecord.documentId },
+        status: 'published',
+      });
+    } else if (quantity > 0) {
+      await strapi.documents('api::storage.storage').create({
+        data: { quantity, product: documentId, place: placeRecord.documentId },
+        status: 'published',
+      });
+    }
+
+    const persistedProduct = (await strapi.documents('api::product.product').findOne({
+      documentId,
+      status: 'published',
+    })) ?? updatedProduct;
+    ctx.body = { data: { documentId, unit: persistedProduct?.unit, unit_value: persistedProduct?.unit_value } };
+  },
+
+  async deleteWarehouseProduct(ctx) {
+    const operator = await requireMetroAdmin(ctx);
+    if (!operator) return;
+
+    const { documentId } = ctx.params;
+    const product = await strapi.documents('api::product.product').findOne({
+      documentId,
+      status: 'published',
+    });
+    if (!product) return ctx.notFound('Prodotto non trovato');
+
+    const [orders, inbounds, distributionItems] = await Promise.all([
+      strapi.documents('api::order.order').findMany({ status: 'published', filters: { products: { documentId } } }),
+      strapi.documents('api::inbound.inbound').findMany({ status: 'published', filters: { product: { documentId } } }),
+      strapi.documents('api::distribution-item.distribution-item').findMany({ status: 'published', filters: { product: { documentId } } }),
+    ]);
+    if (orders.length || inbounds.length || distributionItems.length) {
+      return ctx.badRequest('Non puoi eliminare un prodotto già usato in ordini, carichi o distribuzioni');
+    }
+
+    const storages = await strapi.documents('api::storage.storage').findMany({
+      status: 'published',
+      filters: { product: { documentId } },
+    });
+    for (const storage of storages) {
+      await strapi.documents('api::storage.storage').delete({ documentId: storage.documentId });
+    }
+    await strapi.documents('api::product.product').delete({ documentId });
+    ctx.body = { data: { documentId } };
+  },
+
+  async addWarehouseStock(ctx) {
+    const operator = await requireMetroAdmin(ctx);
+    if (!operator) return;
+
+    const { documentId } = ctx.params;
+    const { quantity, place: placeId } = ctx.request.body ?? {};
+    if (!Number.isInteger(quantity) || quantity < 1) return ctx.badRequest('Inserisci una quantità intera maggiore di zero');
+    if (typeof placeId !== 'string' || !placeId) return ctx.badRequest('Seleziona il magazzino');
+
+    const [product, place] = await Promise.all([
+      strapi.documents('api::product.product').findOne({ documentId, status: 'published' }),
+      strapi.documents('api::place.place').findOne({ documentId: placeId }),
+    ]);
+    if (!product) return ctx.notFound('Prodotto non trovato');
+    if (!place) return ctx.badRequest('Magazzino non trovato');
+
+    const storages = await strapi.documents('api::storage.storage').findMany({
+      status: 'published',
+      filters: { product: { documentId }, place: { documentId: placeId } },
+    });
+    const storage = storages[0];
+    if (storage) {
+      await strapi.documents('api::storage.storage').update({
+        documentId: storage.documentId,
+        data: { quantity: (storage.quantity ?? 0) + quantity },
+        status: 'published',
+      });
+    } else {
+      await strapi.documents('api::storage.storage').create({
+        data: { quantity, product: documentId, place: placeId },
+        status: 'published',
+      });
+    }
+
+    await strapi.documents('api::inbound.inbound').create({
+      data: {
+        quantity,
+        unit_cost: 0,
+        source: 'Aggiunta manuale da magazzino',
+        received_at: new Date().toISOString().slice(0, 10),
+        product: documentId,
+        place: placeId,
+        operator: operator.documentId,
       },
       status: 'published',
     });
 
     ctx.status = 201;
-    ctx.body = { data: product };
+    ctx.body = { data: { documentId, quantityAdded: quantity } };
   },
 
   async shopOrders(ctx) {
@@ -287,4 +484,5 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
     ctx.status = 201;
     ctx.body = { data: { documentId: order.documentId } };
   },
-}));
+  };
+});

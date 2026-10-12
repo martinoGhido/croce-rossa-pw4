@@ -13,10 +13,12 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5" /></svg>
         Nuova richiesta
       </a>
-      <button type="button" class="button button--primary" (click)="openProductDialog()" [disabled]="!categories().length">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-        Nuovo prodotto
-      </button>
+      @if (canManageInventory()) {
+        <button type="button" class="button button--primary" (click)="openProductDialog()" [disabled]="!categories().length">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          Nuovo prodotto
+        </button>
+      }
     </div>
   </header>
 
@@ -72,6 +74,7 @@
       <h2>Elenco prodotti</h2>
       <span>{{ filteredRows().length.toLocaleString('it-IT') }} risultati</span>
     </div>
+    @if (actionError()) { <p class="state-message state-message--error" role="alert">{{ actionError() }}</p> }
 
     @if (loading()) {
       <p class="state-message" role="status">Caricamento magazzino...</p>
@@ -82,7 +85,7 @@
     } @else if (view() === 'list') {
       <div class="table-scroll">
         <table>
-          <thead><tr><th>ID prodotto</th><th>Prodotto</th><th>Categoria</th><th>Ubicazione</th><th>Quantità</th><th>Stato</th><th>Ordine</th></tr></thead>
+          <thead><tr><th>ID prodotto</th><th>Prodotto</th><th>Categoria</th><th>Ubicazione</th><th>Quantità</th><th>Stato</th><th>Ordine</th><th>Azioni</th></tr></thead>
           <tbody>
             @for (row of filteredRows(); track row.id) {
               <tr>
@@ -93,6 +96,7 @@
                 <td class="quantity">{{ row.quantity.toLocaleString('it-IT') }}</td>
                 <td><span class="status" [class.status--available]="row.status === 'available'" [class.status--empty]="row.status === 'empty'"><i></i>{{ statusLabel(row.status) }}</span></td>
                 <td>@if (canReserve()) { <button type="button" class="booking-link" [disabled]="!row.bookable" [title]="row.bookable ? 'Prenota questo prodotto' : 'Nessuna giacenza disponibile nel magazzino Metro'" (click)="reserveProduct(row.productId)">{{ row.bookable ? 'Prenota' : 'Non disponibile' }}</button> }</td>
+                <td class="row-actions">@if (canManageInventory()) { <button type="button" (click)="openEditDialog(row)">Modifica</button><button type="button" (click)="openStockDialog(row)">Aggiungi</button> }</td>
               </tr>
             }
           </tbody>
@@ -107,23 +111,42 @@
             <p>{{ row.category }} · {{ row.location }}</p>
             <div class="product-card__stock"><span>Disponibilità</span><strong>{{ row.quantity.toLocaleString('it-IT') }}</strong></div>
             @if (canReserve()) { <button type="button" class="booking-link" [disabled]="!row.bookable" [title]="row.bookable ? 'Prenota questo prodotto' : 'Nessuna giacenza disponibile nel magazzino Metro'" (click)="reserveProduct(row.productId)">{{ row.bookable ? 'Prenota' : 'Non disponibile' }}</button> }
+            @if (canManageInventory()) { <div class="card-actions"><button type="button" (click)="openEditDialog(row)">Modifica</button><button type="button" (click)="openStockDialog(row)">Aggiungi</button></div> }
           </article>
         }
       </div>
     }
   </section>
 
-  <dialog #productDialog class="product-dialog" (close)="error.set('')">
-    <form (submit)="createProduct($event)">
-      <header><div><h2>Nuovo prodotto</h2><p>Il prodotto viene aggiunto al catalogo senza giacenza iniziale.</p></div><button type="button" class="close-button" aria-label="Chiudi" (click)="closeProductDialog()">×</button></header>
+  <dialog #productDialog class="product-dialog" (close)="actionError.set('')">
+    <form (submit)="saveProduct($event)">
+      <header><div><h2>{{ editingRow() ? 'Modifica prodotto' : 'Nuovo prodotto' }}</h2><p>Prodotto e giacenza vengono salvati nella sede selezionata.</p></div><button type="button" class="close-button" aria-label="Chiudi" (click)="closeProductDialog()">×</button></header>
       <label>Nome prodotto<input required type="text" [value]="newName()" (input)="newName.set($any($event.target).value)" /></label>
       <label>Categoria<select required [value]="newCategory()" (change)="newCategory.set($any($event.target).value)">
         <option value="" disabled>Seleziona una categoria</option>
         @for (category of categories(); track category.documentId) { <option [value]="category.documentId">{{ category.name }}</option> }
       </select></label>
-      <label>Unità<input required type="number" min="1" step="1" [value]="newUnit()" (input)="newUnit.set(+$any($event.target).value)" /></label>
-      @if (error()) { <p class="dialog-error" role="alert">{{ error() }}</p> }
-      <footer><button type="button" class="button button--quiet" (click)="closeProductDialog()">Annulla</button><button type="submit" class="button button--primary" [disabled]="saving()">{{ saving() ? 'Salvataggio...' : 'Aggiungi prodotto' }}</button></footer>
+      <label>Unità<input required name="unit" type="number" min="1" step="1" [value]="newUnit()" (input)="newUnit.set(+$any($event.target).value)" /></label>
+      <label>Prezzo originale<input required type="number" min="0" step="0.01" [value]="newOriginalPrice()" (input)="newOriginalPrice.set($any($event.target).value === '' ? null : +$any($event.target).value)" /></label>
+      <label>Magazzino<select required [value]="newPlace()" (change)="newPlace.set($any($event.target).value)">
+        <option value="" disabled>Seleziona un magazzino</option>
+        @for (place of places(); track place.documentId) { <option [value]="place.documentId">{{ place.name }}</option> }
+      </select></label>
+      @if (actionError()) { <p class="dialog-error" role="alert">{{ actionError() }}</p> }
+      <footer>@if (editingRow(); as row) { <button type="button" class="delete-action" (click)="deleteProduct(row)">Elimina</button> }<button type="button" class="button button--quiet" (click)="closeProductDialog()">Annulla</button><button type="submit" class="button button--primary" [disabled]="saving()">{{ saving() ? 'Salvataggio...' : editingRow() ? 'Salva modifiche' : 'Aggiungi prodotto' }}</button></footer>
+    </form>
+  </dialog>
+
+  <dialog #stockDialog class="product-dialog" (close)="actionError.set('')">
+    <form (submit)="addStock($event)">
+      <header><div><h2>Aggiungi giacenza</h2><p>{{ stockRow()?.name }}</p></div><button type="button" class="close-button" aria-label="Chiudi" (click)="closeStockDialog()">×</button></header>
+      <label>Quantità da aggiungere<input required type="number" min="1" step="1" [value]="stockQuantity()" (input)="stockQuantity.set(+$any($event.target).value)" /></label>
+      <label>Magazzino<select required [value]="stockPlace()" (change)="stockPlace.set($any($event.target).value)">
+        <option value="" disabled>Seleziona un magazzino</option>
+        @for (place of places(); track place.documentId) { <option [value]="place.documentId">{{ place.name }}</option> }
+      </select></label>
+      @if (actionError()) { <p class="dialog-error" role="alert">{{ actionError() }}</p> }
+      <footer><button type="button" class="button button--quiet" (click)="closeStockDialog()">Annulla</button><button type="submit" class="button button--primary" [disabled]="saving()">{{ saving() ? 'Salvataggio...' : 'Aggiungi quantità' }}</button></footer>
     </form>
   </dialog>
 </main>

@@ -26,6 +26,7 @@ interface Product {
   documentId: string;
   name: string;
   unit: number;
+  unit_value: number | null;
   reservationStock: number;
   category?: Relation<Category>;
   storages?: RelationList<Storage>;
@@ -35,6 +36,7 @@ interface WarehouseResponse {
   data: {
     products: Product[];
     categories: Category[];
+    places: Place[];
   };
 }
 
@@ -42,8 +44,13 @@ interface WarehouseRow {
   id: string;
   productId: string;
   name: string;
+  unit: number;
+  originalPrice: number | null;
   category: string;
+  categoryId: string;
   location: string;
+  placeId: string;
+  storageId: string | null;
   quantity: number;
   bookable: boolean;
   status: 'available' | 'empty';
@@ -60,12 +67,15 @@ export class Warehouse {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
   private readonly productDialog = viewChild<ElementRef<HTMLDialogElement>>('productDialog');
+  private readonly stockDialog = viewChild<ElementRef<HTMLDialogElement>>('stockDialog');
 
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
   protected readonly error = signal('');
+  protected readonly actionError = signal('');
   protected readonly products = signal<Product[]>([]);
   protected readonly categories = signal<Category[]>([]);
+  protected readonly places = signal<Place[]>([]);
   protected readonly query = signal('');
   protected readonly categoryFilter = signal('');
   protected readonly locationFilter = signal('');
@@ -73,7 +83,15 @@ export class Warehouse {
   protected readonly view = signal<'list' | 'grid'>('list');
   protected readonly newName = signal('');
   protected readonly newUnit = signal(1);
+  protected readonly newOriginalPrice = signal<number | null>(0);
   protected readonly newCategory = signal('');
+  protected readonly newQuantity = signal(0);
+  protected readonly newPlace = signal('');
+  protected readonly editingRow = signal<WarehouseRow | null>(null);
+  protected readonly stockRow = signal<WarehouseRow | null>(null);
+  protected readonly stockQuantity = signal(1);
+  protected readonly stockPlace = signal('');
+  protected readonly canManageInventory = computed(() => this.auth.operator()?.role?.replace(/,+$/, '').trim() === 'admin-metro');
   protected readonly canReserve = computed(() => this.auth.operator()?.role?.replace(/,+$/, '').trim() === 'admin-negozio');
   protected readonly totalUnits = computed(() => this.rows().reduce((sum, row) => sum + row.quantity, 0));
   protected readonly rows = computed(() => this.products().flatMap((product) => {
@@ -87,8 +105,13 @@ export class Warehouse {
         id: `${product.documentId}-${storage?.documentId ?? 'unassigned'}`,
         productId: product.documentId,
         name: product.name,
+        unit: product.unit,
+        originalPrice: product.unit_value,
         category,
+        categoryId: this.relatedOne(product.category)?.documentId ?? '',
         location: this.relatedOne(storage?.place)?.name ?? 'Non assegnato',
+        placeId: this.relatedOne(storage?.place)?.documentId ?? '',
+        storageId: storage?.documentId ?? null,
         quantity,
         bookable: product.reservationStock > 0,
         status: quantity > 0 ? 'available' as const : 'empty' as const,
@@ -116,6 +139,10 @@ export class Warehouse {
       next: ({ data }) => {
         this.products.set(data.products ?? []);
         this.categories.set(data.categories ?? []);
+        this.places.set(data.places ?? []);
+        if (!this.newPlace()) {
+          this.newPlace.set(this.places().find((place) => place.documentId === this.auth.operator()?.place?.documentId)?.documentId ?? this.places()[0]?.documentId ?? '');
+        }
         this.loading.set(false);
         this.error.set('');
       },
@@ -141,38 +168,127 @@ export class Warehouse {
   }
 
   protected openProductDialog(): void {
-    this.error.set('');
+    this.actionError.set('');
+    this.editingRow.set(null);
     this.newName.set('');
     this.newUnit.set(1);
+    this.newOriginalPrice.set(0);
     this.newCategory.set(this.categories()[0]?.documentId ?? '');
+    this.newQuantity.set(0);
+    this.newPlace.set(this.auth.operator()?.place?.documentId ?? this.places()[0]?.documentId ?? '');
+    this.productDialog()?.nativeElement.showModal();
+  }
+
+  protected openEditDialog(row: WarehouseRow): void {
+    this.actionError.set('');
+    this.editingRow.set(row);
+    this.newName.set(row.name);
+    this.newUnit.set(row.unit);
+    this.newOriginalPrice.set(row.originalPrice ?? 0);
+    this.newCategory.set(row.categoryId);
+    this.newQuantity.set(row.quantity);
+    this.newPlace.set(row.placeId || this.places()[0]?.documentId || '');
     this.productDialog()?.nativeElement.showModal();
   }
 
   protected closeProductDialog(): void {
+    this.actionError.set('');
     this.productDialog()?.nativeElement.close();
   }
 
-  protected createProduct(event: SubmitEvent): void {
+  protected openStockDialog(row: WarehouseRow): void {
+    this.actionError.set('');
+    this.stockRow.set(row);
+    this.stockQuantity.set(1);
+    this.stockPlace.set(row.placeId || this.auth.operator()?.place?.documentId || this.places()[0]?.documentId || '');
+    this.stockDialog()?.nativeElement.showModal();
+  }
+
+  protected closeStockDialog(): void {
+    this.actionError.set('');
+    this.stockDialog()?.nativeElement.close();
+  }
+
+  protected addStock(event: SubmitEvent): void {
     event.preventDefault();
-    const name = this.newName().trim();
-    const unit = this.newUnit();
-    const category = this.newCategory();
-    if (!name || !Number.isInteger(unit) || unit < 1 || !category) {
-      this.error.set('Inserisci nome, unità e categoria validi.');
+    const row = this.stockRow();
+    const quantity = this.stockQuantity();
+    const place = this.stockPlace();
+    if (!row || !Number.isInteger(quantity) || quantity < 1 || !place) {
+      this.actionError.set('Inserisci una quantità maggiore di zero e seleziona un magazzino.');
       return;
     }
 
     this.saving.set(true);
-    this.error.set('');
-    this.api.post('warehouse/products', { name, unit, category }).subscribe({
+    this.actionError.set('');
+    this.api.post(`warehouse/products/${row.productId}/stock`, { quantity, place }).subscribe({
       next: () => {
+        this.saving.set(false);
+        this.closeStockDialog();
+        this.load();
+      },
+      error: (response) => {
+        this.saving.set(false);
+        this.actionError.set(response.error?.error?.message ?? 'Non è stato possibile aggiungere la giacenza.');
+      },
+    });
+  }
+
+  protected saveProduct(event: SubmitEvent): void {
+    event.preventDefault();
+    const name = this.newName().trim();
+    const submittedUnit = new FormData(event.currentTarget as HTMLFormElement).get('unit');
+    const unit = Number(submittedUnit);
+    const originalPrice = this.newOriginalPrice();
+    const category = this.newCategory();
+    const quantity = unit;
+    const place = this.newPlace();
+    if (!name || !Number.isInteger(unit) || unit < 1 || originalPrice === null || !Number.isFinite(originalPrice) || originalPrice < 0 || !category || !Number.isInteger(quantity) || quantity < 0 || (quantity > 0 && !place)) {
+      this.actionError.set('Inserisci nome, unità, prezzo, categoria e quantità validi. Se la quantità è maggiore di zero, seleziona anche il magazzino.');
+      return;
+    }
+
+    this.saving.set(true);
+    this.actionError.set('');
+    const row = this.editingRow();
+    const payload = { name, unit, unit_value: originalPrice, category, quantity, place, storage: row?.storageId ?? undefined };
+    const request = row
+      ? this.api.put<{ data: { documentId: string; unit: number; unit_value: number | null } }>(`warehouse/products/${row.productId}`, payload)
+      : this.api.post<{ data: { documentId: string; unit: number; unit_value: number | null } }>('warehouse/products', payload);
+    request.subscribe({
+      next: (response) => {
+        if (row && response.data.unit !== unit) {
+          this.saving.set(false);
+          this.actionError.set(`L'unità non è stata aggiornata: il database ha restituito ${response.data.unit}.`);
+          return;
+        }
+        if (response.data.unit_value == null || Number(response.data.unit_value) !== originalPrice) {
+          this.saving.set(false);
+          this.actionError.set(`Il prezzo originale non è stato aggiornato: il database ha restituito ${response.data.unit_value}.`);
+          return;
+        }
         this.saving.set(false);
         this.closeProductDialog();
         this.load();
       },
       error: (response) => {
         this.saving.set(false);
-        this.error.set(response.error?.error?.message ?? 'Non è stato possibile creare il prodotto.');
+        this.actionError.set(response.error?.error?.message ?? 'Non è stato possibile salvare il prodotto.');
+      },
+    });
+  }
+
+  protected deleteProduct(row: WarehouseRow): void {
+    this.actionError.set('');
+    if (!window.confirm(`Eliminare "${row.name}"? L’operazione non si può annullare.`)) return;
+
+    this.api.delete(`warehouse/products/${row.productId}`).subscribe({
+      next: () => {
+        this.closeProductDialog();
+        this.load();
+      },
+      error: (response) => {
+        this.actionError.set(response.error?.error?.message ?? 'Non è stato possibile eliminare il prodotto.');
       },
     });
   }

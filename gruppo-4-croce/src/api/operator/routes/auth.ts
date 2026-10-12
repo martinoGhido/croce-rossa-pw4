@@ -53,6 +53,33 @@ export default {
       },
     },
     {
+      method: 'PUT',
+      path: '/warehouse/products/:documentId',
+      handler: 'operator.updateWarehouseProduct',
+      config: {
+        auth: false,
+        middlewares: ['global::operator-auth'],
+      },
+    },
+    {
+      method: 'POST',
+      path: '/warehouse/products/:documentId/stock',
+      handler: 'operator.addWarehouseStock',
+      config: {
+        auth: false,
+        middlewares: ['global::operator-auth'],
+      },
+    },
+    {
+      method: 'DELETE',
+      path: '/warehouse/products/:documentId',
+      handler: 'operator.deleteWarehouseProduct',
+      config: {
+        auth: false,
+        middlewares: ['global::operator-auth'],
+      },
+    },
+    {
       method: 'GET',
       path: '/shop-orders',
       handler: 'operator.shopOrders',
