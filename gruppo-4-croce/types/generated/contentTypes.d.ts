@@ -592,7 +592,7 @@ export interface ApiDistributionItemDistributionItem
       'api::distribution-item.distribution-item'
     > &
       Schema.Attribute.Private;
-    product: Schema.Attribute.Relation<'oneToOne', 'api::product.product'>;
+    product: Schema.Attribute.Relation<'manyToOne', 'api::product.product'>;
     publishedAt: Schema.Attribute.DateTime;
     quantity: Schema.Attribute.Integer & Schema.Attribute.Required;
     updatedAt: Schema.Attribute.DateTime;
@@ -844,8 +844,8 @@ export interface ApiProductProduct extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    distribution_item: Schema.Attribute.Relation<
-      'oneToOne',
+    distribution_items: Schema.Attribute.Relation<
+      'oneToMany',
       'api::distribution-item.distribution-item'
     >;
     inbounds: Schema.Attribute.Relation<'oneToMany', 'api::inbound.inbound'>;

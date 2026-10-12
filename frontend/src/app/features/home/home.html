@@ -1,154 +1,198 @@
 <div class="page">
-  <div class="intro">
+  <div class="page-head">
     <div>
       <h1>Ciao, {{ operator()?.name || operator()?.username }}</h1>
-      <p>Ecco una panoramica delle attività e dei prodotti del sistema.</p>
-    </div>
-
-    <section class="card search" aria-labelledby="search-title">
-      <h2 id="search-title">Ricerca prodotti o codice beneficiario</h2>
-      <div class="search-row">
-        <label class="search-input">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M21 21l-4.5-4.5" />
-          </svg>
-          <input
-            type="search"
-            placeholder="Inserisci nome prodotto, codice beneficiario"
-            aria-label="Cerca"
-            [value]="searchTerm()"
-            (input)="searchTerm.set($any($event.target).value)"
-            (keydown.enter)="searchExecuted.set(true)"
-          />
-        </label>
-        <button type="button" class="search-button" (click)="searchExecuted.set(true)">Cerca</button>
-      </div>
-      @if (searchExecuted() && searchTerm().trim()) {
-        <ul class="search-results" aria-live="polite">
-          @for (result of searchResults(); track result.id) {
-            <li><strong>{{ result.label }}</strong><span>{{ result.detail }}</span></li>
-          } @empty {
-            <li>Nessun risultato trovato.</li>
-          }
-        </ul>
-      }
-      <div class="chips">
-        @for (filter of filters; track filter) {
-          <button
-            type="button"
-            class="chip"
-            [class.active]="activeFilter() === filter"
-            [attr.aria-pressed]="activeFilter() === filter"
-            (click)="activeFilter.set(filter)"
-          >
-            {{ filter }}
-          </button>
+      <p>
+        @if (shop(); as shop) {
+          Sportello di <strong>{{ shop.name }}</strong> · {{ today }}
+        } @else {
+          Consultazione beneficiari · {{ today }}
         }
-      </div>
-    </section>
-  </div>
-
-  <div class="stats">
-    <section class="card stat">
-      <span class="stat-icon red" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          <path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8" />
-        </svg>
-      </span>
-      <div>
-        <h2>Totale Prodotti</h2>
-        <p class="value" [appCountUp]="totalProducts()"></p>
-        <p class="hint">Prodotti registrati</p>
-      </div>
-    </section>
-
-    <section class="card stat">
-      <span class="stat-icon green" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          <path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM8 12l3 3 5-6" />
-        </svg>
-      </span>
-      <div>
-        <h2>Prodotti disponibili</h2>
-        <p class="value" [appCountUp]="availableProducts()"></p>
-        <p class="hint">{{ availablePercent() | number: '1.0-1' }} % del totale</p>
-        <div class="progress" role="progressbar" [attr.aria-valuenow]="availablePercent()" aria-valuemin="0" aria-valuemax="100">
-          <span [style.width.%]="availablePercent()"></span>
-        </div>
-      </div>
-    </section>
-
-    <section class="card stat">
-      <span class="stat-icon blue" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          <path
-            d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.1a4 4 0 0 1 0 7.8M22 21c0-3-1.5-5-4-5.7"
-          />
-        </svg>
-      </span>
-      <div>
-        <h2>Persone assistite</h2>
-        <p class="value" [appCountUp]="beneficiaryCount()"></p>
-        <p class="hint">Beneficiari registrati</p>
-      </div>
-    </section>
-  </div>
-
-  <div class="middle">
-    <section class="card panel" aria-labelledby="status-title">
-      <header>
-        <h2 id="status-title">Stato Prodotti</h2>
-        <button type="button" class="see-all">Vedi tutto <span aria-hidden="true">→</span></button>
-      </header>
-      <div class="donut" role="img" [attr.aria-label]="'Disponibili ' + (availablePercent() | number: '1.0-1') + ' %, non disponibili ' + (100 - availablePercent() | number: '1.0-1') + ' %'" [style.--donut]="availablePercent()">
-        <div>
-          <strong [appCountUp]="totalProducts()"></strong>
-          <span>Totale Prodotti</span>
-        </div>
-      </div>
-      <ul class="legend">
-        <li><span class="swatch green"></span>Disponibili: <em>{{ availablePercent() | number: '1.0-1' }} %</em></li>
-        <li><span class="swatch red"></span>Non Disponibili: <em>{{ 100 - availablePercent() | number: '1.0-1' }} %</em></li>
-      </ul>
-    </section>
-  </div>
-
-  <section class="card panel movements" aria-labelledby="movements-title">
-    <header>
-      <h2 id="movements-title">Movimenti Recenti</h2>
-      <button type="button" class="see-all">Vedi tutto <span aria-hidden="true">→</span></button>
-    </header>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Data e Ora</th>
-            <th>Tipo di Movimento</th>
-            <th>Prodotto</th>
-            <th>Quantità</th>
-            <th>Persona</th>
-            <th>Operatore</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of movements(); track row.id) {
-            <tr>
-              <td>{{ row.date }} <span class="time">{{ row.time }}</span></td>
-              <td><span class="badge" [class]="row.tone">{{ row.type }}</span></td>
-              <td>{{ row.product }}</td>
-              <td>{{ row.quantity }}</td>
-              <td>{{ row.person }}</td>
-              <td>{{ row.operator }}</td>
-            </tr>
-          } @empty {
-            <tr><td colspan="6">Nessun movimento disponibile.</td></tr>
-          }
-        </tbody>
-      </table>
+      </p>
     </div>
-  </section>
-  @if (loading()) {
-    <p role="status">Caricamento dati...</p>
+    <div class="actions">
+      @if (overview().places.length) {
+        <label class="place">
+          <span class="visually-hidden">Sede su cui lavorare</span>
+          <select #placeField (change)="choosePlace(placeField.value)">
+            @if (!shop()) {
+              <option value="" selected disabled>Scegli una sede</option>
+            }
+            @for (option of overview().places; track option.documentId) {
+              <option [value]="option.documentId" [selected]="option.documentId === shop()?.documentId">
+                {{ option.name }}
+              </option>
+            }
+          </select>
+        </label>
+      }
+      <a class="btn" routerLink="/beneficiari">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 3.3v9.4M3.4 8h9.2" />
+        </svg>
+        Nuova iscrizione
+      </a>
+    </div>
+  </div>
+
+  @if (shop()) {
+    <section class="stats" aria-label="Attività di oggi">
+      <div class="stat">
+        <span class="stat-icon green" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM8 12l3 3 5-6" />
+          </svg>
+        </span>
+        <div>
+          <h2>Ritiri di oggi</h2>
+          <p class="value" [appCountUp]="overview().today.pickups"></p>
+          <p class="hint">Registrati in questo negozio</p>
+        </div>
+      </div>
+
+      <div class="stat">
+        <span class="stat-icon blue" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.1a4 4 0 0 1 0 7.8M22 21c0-3-1.5-5-4-5.7" />
+          </svg>
+        </span>
+        <div>
+          <h2>Persone servite oggi</h2>
+          <p class="value" [appCountUp]="overview().today.people"></p>
+          <p class="hint">Componenti dei nuclei assistiti</p>
+        </div>
+      </div>
+
+      <div class="stat">
+        <span class="stat-icon amber" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M1.5 4h13v12h-13zM14.5 8h4l3 3.5V16h-7zM5.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />
+          </svg>
+        </span>
+        <div>
+          <h2>Ordini in arrivo</h2>
+          <p class="value" [appCountUp]="arrivals().length"></p>
+          <p class="hint">In partenza da Metro</p>
+        </div>
+      </div>
+
+      <div class="stat">
+        <span class="stat-icon red" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17v.1" />
+          </svg>
+        </span>
+        <div>
+          <h2>Scorte in esaurimento</h2>
+          <p class="value" [appCountUp]="lowStockCount()"></p>
+          <p class="hint">Prodotti con {{ lowStock }} pezzi o meno</p>
+        </div>
+      </div>
+    </section>
+  } @else if (!loading()) {
+    <div class="info" role="note">
+      @if (overview().places.length) {
+        Scegli in alto la sede su cui lavorare: puoi operare su tutte.
+      } @else {
+        Non sei assegnato a nessuna sede: puoi consultare le schede dei beneficiari, ma non registrare
+        ritiri o arrivi della merce.
+      }
+    </div>
   }
+
+  @if (error()) {
+    <div class="alert" role="alert">
+      <span>{{ error() }}</span>
+      <button type="button" class="btn" (click)="load()">Ricarica</button>
+    </div>
+  }
+
+  <div class="workspace" [class.single]="!shop()" [attr.aria-busy]="loading()">
+    <app-beneficiary-desk
+      [stock]="overview().stock"
+      [canServe]="!!shop()"
+      [place]="place()"
+      [shopName]="shop()?.name ?? ''"
+      (registered)="load()"
+    />
+
+    @if (shop()) {
+      <aside class="side">
+        <section class="card" aria-labelledby="arrivals-title">
+          <div class="card-head">
+            <h2 id="arrivals-title">Merce in arrivo da Metro <span class="count">{{ arrivals().length }}</span></h2>
+            <a class="link" routerLink="/richieste">Vedi richieste →</a>
+          </div>
+          <ul class="list">
+            @for (arrival of arrivals(); track arrival.documentId) {
+              <li>
+                <div>
+                  <strong>{{ arrival.products.join(', ') || 'Prodotto non indicato' }}</strong>
+                  <small>
+                    {{ arrival.quantity }} pezzi · {{ modes[arrival.mode] }} · richiesto il
+                    {{ formatDate(arrival.createdDate) }}
+                  </small>
+                </div>
+                @if (arrival.status === 'preparing') {
+                  <button
+                    type="button"
+                    class="btn btn--primary"
+                    [disabled]="receiving() !== null"
+                    (click)="receive(arrival)"
+                  >
+                    {{ receiving() === arrival.documentId ? 'Registrazione…' : 'Segna come arrivato' }}
+                  </button>
+                } @else {
+                  <span class="pill pill--blue">In attesa di Metro</span>
+                }
+              </li>
+            } @empty {
+              <li class="none">Nessun ordine in arrivo.</li>
+            }
+          </ul>
+        </section>
+
+        <section class="card" aria-labelledby="recent-title">
+          <div class="card-head">
+            <h2 id="recent-title">Ultimi ritiri in negozio</h2>
+          </div>
+          <ul class="list">
+            @for (pickup of overview().recent; track pickup.documentId) {
+              <li>
+                <div>
+                  <strong>{{ pickup.beneficiary ?? 'Beneficiario non indicato' }}</strong>
+                  <small>{{ formatDate(pickup.date) }} · {{ piecesOf(pickup) }} pezzi</small>
+                </div>
+                @if (pickup.alert) {
+                  <span class="pill pill--red" [title]="pickup.alert">Segnalato</span>
+                }
+              </li>
+            } @empty {
+              <li class="none">Nessun ritiro registrato.</li>
+            }
+          </ul>
+        </section>
+
+        <section class="card" aria-labelledby="stock-title">
+          <div class="card-head">
+            <h2 id="stock-title">Scorte del negozio</h2>
+            <a class="link" routerLink="/magazzino">Magazzino →</a>
+          </div>
+          <ul class="list stock">
+            @for (row of stock(); track row.documentId) {
+              <li>
+                <div>
+                  <strong>{{ row.name }}</strong>
+                  <small>{{ row.category }}</small>
+                </div>
+                <span class="quantity" [class.low]="row.quantity <= lowStock">{{ row.quantity }}</span>
+              </li>
+            } @empty {
+              <li class="none">Il negozio non ha ancora prodotti in giacenza.</li>
+            }
+          </ul>
+        </section>
+      </aside>
+    }
+  </div>
 </div>

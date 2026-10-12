@@ -1,0 +1,594 @@
+@use 'sass:list';
+@use 'sass:map';
+@use 'motion' as *;
+@use 'variables' as *;
+
+:host {
+  display: block;
+  min-width: 0;
+  padding: 0 18px 18px;
+  background: $color-background;
+  border: 1px solid $line;
+  border-radius: 8px;
+}
+
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.btn:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.muted {
+  color: $ink-muted;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 58px;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1rem;
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+// ---------- Ricerca ----------
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 16px;
+  color: $ink-faint;
+  border: 1px solid $line-strong;
+  border-radius: 8px;
+  @include field;
+
+  &:focus-within {
+    border-color: $color-accent;
+    box-shadow: 0 0 0 3px rgba($color-accent, 0.12);
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: 1rem;
+    color: $ink;
+    background: none;
+    border: none;
+    outline: none;
+
+    &::placeholder {
+      color: $ink-faint;
+    }
+  }
+}
+
+.hint {
+  margin-top: 12px;
+  color: $ink-muted;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+
+  li {
+    @include stagger-rows(6);
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    font: inherit;
+    color: $ink;
+    text-align: left;
+    cursor: pointer;
+    background: #f8f9fb;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    @include press;
+
+    &:hover,
+    &:focus-visible {
+      background: #fef2f2;
+      border-color: #fecaca;
+      outline: none;
+    }
+
+    strong {
+      font-size: 0.9375rem;
+    }
+
+    span:not(.pill) {
+      margin-right: auto;
+      font-size: 0.75rem;
+      color: $ink-muted;
+    }
+  }
+
+  .none {
+    padding: 14px;
+    color: $ink-muted;
+  }
+}
+
+// ---------- Scheda ----------
+
+.profile {
+  animation: ui-rise-in $motion-slow $ease-out backwards;
+}
+
+.identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.code {
+  margin-right: 4px;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+
+  div {
+    padding: 8px 12px;
+    background: #f8f9fb;
+    border-radius: 8px;
+  }
+
+  dt {
+    font-size: 0.6875rem;
+    color: $ink-muted;
+  }
+
+  dd {
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+}
+
+.banner {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 1px solid;
+  border-radius: 8px;
+
+  strong {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 0.875rem;
+  }
+
+  a {
+    color: inherit;
+    font-weight: 600;
+  }
+}
+
+@each $name in ('green', 'amber', 'red') {
+  $tone: map.get($tones, $name);
+
+  .banner--#{$name} {
+    color: list.nth($tone, 3);
+    background: color-mix(in srgb, list.nth($tone, 1) 55%, white);
+    border-color: list.nth($tone, 1);
+  }
+}
+
+h3 {
+  margin-top: 18px;
+  font-size: 0.8125rem;
+}
+
+.last {
+  margin-top: 8px;
+
+  p {
+    color: $ink-2;
+  }
+
+  strong {
+    color: $ink;
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+
+  li {
+    padding: 3px 10px;
+    font-size: 0.75rem;
+    color: $ink-2;
+    background: #f3f4f6;
+    border-radius: 999px;
+  }
+}
+
+.flag {
+  margin-top: 8px;
+  font-size: 0.75rem;
+  color: list.nth(map.get($tones, 'red'), 3) !important;
+}
+
+.history {
+  margin-top: 6px;
+
+  li {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr) 70px 86px;
+    align-items: center;
+    gap: 10px;
+    min-height: 34px;
+    color: $ink-2;
+    border-bottom: 1px solid $line-soft;
+  }
+
+  .pill {
+    justify-self: end;
+  }
+}
+
+.notice {
+  margin-top: 14px;
+  padding: 10px 14px;
+  font-weight: 600;
+  color: list.nth(map.get($tones, 'green'), 3);
+  background: list.nth(map.get($tones, 'green'), 1);
+  border-radius: 8px;
+  animation: ui-rise-in $motion-slow $ease-out backwards;
+}
+
+.error {
+  margin-top: 12px;
+  color: #b91c1c;
+}
+
+// ---------- Ritiro ----------
+
+.pickup {
+  margin-top: 20px;
+  padding-top: 2px;
+  border-top: 1px solid $line;
+
+  > .muted {
+    margin-top: 8px;
+  }
+}
+
+.pickup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  h3 {
+    margin-top: 14px;
+    font-size: 0.9375rem;
+  }
+}
+
+.where {
+  margin-top: 4px;
+  color: $ink-2;
+
+  strong {
+    color: $ink;
+  }
+
+  span {
+    margin-left: 6px;
+    font-size: 0.6875rem;
+    color: $ink-muted;
+  }
+}
+
+// ---------- Consigli ----------
+
+.suggested {
+  margin-top: 12px;
+  padding: 4px 12px 6px;
+  background: color-mix(in srgb, list.nth(map.get($tones, 'blue'), 1) 40%, white);
+  border: 1px solid list.nth(map.get($tones, 'blue'), 1);
+  border-radius: 8px;
+  animation: ui-rise-in $motion-slow $ease-out backwards;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 46px;
+    padding: 6px 0;
+    border-top: 1px solid list.nth(map.get($tones, 'blue'), 1);
+    @include stagger-rows(8);
+  }
+
+  strong,
+  small {
+    display: block;
+  }
+
+  small {
+    font-size: 0.6875rem;
+    color: $ink-3;
+  }
+}
+
+.suggested-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+
+  h4 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 0.8125rem;
+    color: list.nth(map.get($tones, 'blue'), 3);
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .btn {
+    height: 30px;
+    padding: 0 12px;
+  }
+}
+
+.add {
+  height: 28px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: list.nth(map.get($tones, 'blue'), 3);
+  cursor: pointer;
+  background: $color-background;
+  border: 1px solid list.nth(map.get($tones, 'blue'), 2);
+  border-radius: 14px;
+  flex-shrink: 0;
+  @include press;
+
+  &:hover {
+    background: list.nth(map.get($tones, 'blue'), 1);
+  }
+}
+
+.filter input,
+textarea {
+  font: inherit;
+  color: $ink;
+  background: $color-background;
+  border: 1px solid $line-strong;
+  border-radius: 6px;
+  @include field;
+
+  &:focus {
+    border-color: $color-accent;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba($color-accent, 0.12);
+  }
+}
+
+.filter input {
+  width: 190px;
+  height: 32px;
+  margin-top: 10px;
+  padding: 0 10px;
+}
+
+.products {
+  max-height: 318px;
+  margin-top: 10px;
+  overflow-y: auto;
+  border: 1px solid $line;
+  border-radius: 8px;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 12px;
+    border-bottom: 1px solid $line-soft;
+    transition: background-color $motion-fast $ease-standard;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &.chosen {
+      background: #fef2f2;
+    }
+  }
+
+  strong,
+  small {
+    display: block;
+  }
+
+  small {
+    font-size: 0.6875rem;
+    color: $ink-muted;
+  }
+
+  .none {
+    justify-content: center;
+    color: $ink-muted;
+  }
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    color: $ink;
+    cursor: pointer;
+    background: $color-background;
+    border: 1px solid $line-strong;
+    border-radius: 6px;
+    @include press;
+
+    &:hover:not(:disabled) {
+      color: $color-accent;
+      border-color: $color-accent;
+    }
+
+    &:disabled {
+      color: $ink-faint;
+      cursor: default;
+    }
+  }
+
+  input {
+    width: 48px;
+    height: 30px;
+    padding: 0;
+    font: inherit;
+    font-weight: 700;
+    color: $ink;
+    text-align: center;
+    border: 1px solid $line-strong;
+    border-radius: 6px;
+    appearance: textfield;
+    @include field;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      margin: 0;
+      appearance: none;
+    }
+
+    &:focus {
+      border-color: $color-accent;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba($color-accent, 0.12);
+    }
+  }
+}
+
+.report {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  cursor: pointer;
+
+  input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: $color-accent;
+  }
+
+  small {
+    color: $ink-muted;
+  }
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 10px;
+  resize: vertical;
+  animation: ui-fade-in $motion-base $ease-standard backwards;
+}
+
+.pickup-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  color: $ink-2;
+
+  span {
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 720px) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .history li {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+}

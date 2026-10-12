@@ -1,0 +1,330 @@
+<div class="head">
+  <h2 id="desk-title">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M22 11h-6" />
+    </svg>
+    Beneficiario in negozio
+  </h2>
+  @if (selected()) {
+    <button type="button" class="btn" (click)="clear()">Cambia beneficiario</button>
+  }
+</div>
+
+@if (selected(); as person) {
+  <div class="profile">
+    <div class="identity">
+      <strong class="code">{{ person.code }}</strong>
+      @if (!person.verified) {
+        <span class="pill pill--red">Iscrizione da verificare</span>
+      } @else if (person.early) {
+        <span class="pill pill--amber">Da segnalare</span>
+      } @else {
+        <span class="pill pill--green">Può ritirare</span>
+      }
+      @if (person.alerts > 0) {
+        <span class="pill pill--red">
+          {{ person.alerts === 1 ? 'Segnalato 1 volta' : 'Segnalato ' + person.alerts + ' volte' }}
+        </span>
+      }
+    </div>
+
+    <dl class="facts">
+      <div>
+        <dt>Età</dt>
+        <dd>{{ age() === null ? '—' : age() + ' anni' }}</dd>
+      </div>
+      <div>
+        <dt>Nucleo familiare</dt>
+        <dd>{{ person.familySize ?? '—' }}</dd>
+      </div>
+      <div>
+        <dt>Minori</dt>
+        <dd>{{ person.childrenCount ?? '—' }}</dd>
+      </div>
+      <div>
+        <dt>Ritiri totali</dt>
+        <dd>{{ person.pickups }}</dd>
+      </div>
+      <div>
+        <dt>Ultimo ritiro</dt>
+        <dd>{{ daysAgo(person.daysSince) }}</dd>
+      </div>
+    </dl>
+
+    @if (!person.verified) {
+      <div class="banner banner--red" role="status">
+        <strong>Non può ancora ritirare</strong>
+        L'iscrizione è in attesa di verifica: un amministratore deve approvarla dalla pagina
+        <a routerLink="/beneficiari">Beneficiari</a>.
+      </div>
+    } @else if (person.early) {
+      <div class="banner banner--amber" role="status">
+        <strong>Ritiro in anticipo: da segnalare</strong>
+        Ha ritirato {{ daysAgo(person.daysSince) }}, il {{ formatDate(lastPickup()?.date ?? null)
+        }}{{ lastPickup()?.shop ? ' presso ' + lastPickup()?.shop : '' }}. Tra un ritiro e l'altro
+        devono passare {{ person.windowDays }} giorni: potrà ritirare dal
+        {{ formatDate(person.nextDate) }}. Se registri comunque il ritiro, viene creata una
+        segnalazione.
+      </div>
+    } @else {
+      <div class="banner banner--green" role="status">
+        <strong>Può ritirare</strong>
+        @if (person.daysSince === null) {
+          È il suo primo ritiro.
+        } @else {
+          Sono passati {{ person.daysSince }} giorni dall'ultimo ritiro, più dei
+          {{ person.windowDays }} richiesti.
+        }
+      </div>
+    }
+
+    <h3>Ultimo ritiro</h3>
+    @if (lastPickup(); as last) {
+      <div class="last">
+        <p>
+          <strong>{{ formatDate(last.date) }}</strong>
+          @if (last.shop) {
+            · {{ last.shop }}
+          }
+          · {{ piecesOf(last) }} pezzi
+        </p>
+        <ul class="chips">
+          @for (item of last.items; track item.name) {
+            <li>{{ item.quantity }} × {{ item.name }}</li>
+          }
+        </ul>
+        @if (last.alert) {
+          <p class="flag">Segnalato: {{ last.alert }}</p>
+        }
+      </div>
+    } @else {
+      <p class="muted">Non ha ancora ritirato nulla.</p>
+    }
+
+    @if (olderPickups().length) {
+      <h3>Ritiri precedenti</h3>
+      <ul class="history">
+        @for (pickup of olderPickups(); track pickup.documentId) {
+          <li>
+            <span>{{ formatDate(pickup.date) }}</span>
+            <span>{{ pickup.shop ?? '—' }}</span>
+            <span>{{ piecesOf(pickup) }} pezzi</span>
+            @if (pickup.alert) {
+              <span class="pill pill--red" [title]="pickup.alert">Segnalato</span>
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    @if (notice()) {
+      <p class="notice" role="status">{{ notice() }}</p>
+    }
+
+    @if (person.verified && canServe()) {
+      <form class="pickup" (submit)="$event.preventDefault(); submit(person)">
+        <div class="pickup-head">
+          <h3>Cosa ritira oggi</h3>
+          @if (hasStock()) {
+            <label class="filter">
+              <span class="visually-hidden">Filtra i prodotti</span>
+              <input
+                #filter
+                type="search"
+                placeholder="Filtra i prodotti…"
+                [value]="productFilter()"
+                (input)="productFilter.set(filter.value)"
+              />
+            </label>
+          }
+        </div>
+
+        <p class="where">
+          Ritiro di oggi, <strong>{{ today }}</strong
+          >{{ shopName() ? ' · ' : '' }}<strong>{{ shopName() }}</strong>
+          <span>data e sede vengono registrate in automatico</span>
+        </p>
+
+        @if (openSuggestions().length) {
+          <section class="suggested" aria-labelledby="suggested-title">
+            <div class="suggested-head">
+              <h4 id="suggested-title">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"
+                  />
+                </svg>
+                Consigliati per {{ person.code }}
+              </h4>
+              <button type="button" class="btn" (click)="applyAll()">Aggiungi tutti</button>
+            </div>
+            <ul>
+              @for (suggestion of openSuggestions(); track suggestion.product) {
+                <li>
+                  <div>
+                    <strong>{{ suggestion.quantity }} × {{ suggestion.name }}</strong>
+                    <small>{{ suggestion.reasons.join(' · ') }}</small>
+                  </div>
+                  <button
+                    type="button"
+                    class="add"
+                    [attr.aria-label]="'Aggiungi ' + suggestion.quantity + ' ' + suggestion.name"
+                    (click)="apply(suggestion)"
+                  >
+                    Aggiungi
+                  </button>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (hasStock()) {
+          <ul class="products">
+            @for (row of products(); track row.documentId) {
+              <li [class.chosen]="quantities()[row.documentId]">
+                <div>
+                  <strong>{{ row.name }}</strong>
+                  <small>{{ row.category }} · {{ row.quantity }} in negozio</small>
+                </div>
+                <div class="stepper">
+                  <button
+                    type="button"
+                    [attr.aria-label]="'Togli un pezzo di ' + row.name"
+                    [disabled]="!quantities()[row.documentId]"
+                    (click)="setQuantity(row, (quantities()[row.documentId] ?? 0) - 1)"
+                  >
+                    −
+                  </button>
+                  <input
+                    #quantity
+                    type="number"
+                    min="0"
+                    step="1"
+                    [max]="row.quantity"
+                    [attr.aria-label]="'Pezzi di ' + row.name"
+                    [value]="quantities()[row.documentId] ?? 0"
+                    (change)="typeQuantity(row, quantity)"
+                  />
+                  <button
+                    type="button"
+                    [attr.aria-label]="'Aggiungi un pezzo di ' + row.name"
+                    [disabled]="(quantities()[row.documentId] ?? 0) >= row.quantity"
+                    (click)="setQuantity(row, (quantities()[row.documentId] ?? 0) + 1)"
+                  >
+                    +
+                  </button>
+                </div>
+              </li>
+            } @empty {
+              <li class="none">Nessun prodotto corrisponde al filtro.</li>
+            }
+          </ul>
+
+          <label class="report">
+            <input type="checkbox" [checked]="report()" (change)="report.set(!report())" />
+            Segnala questo ritiro
+            @if (person.early) {
+              <small>(aggiunge una nota alla segnalazione automatica)</small>
+            }
+          </label>
+          @if (report()) {
+            <textarea
+              #note
+              rows="2"
+              placeholder="Motivo della segnalazione"
+              aria-label="Motivo della segnalazione"
+              [value]="motivation()"
+              (input)="motivation.set(note.value)"
+            ></textarea>
+          }
+
+          @if (error()) {
+            <p class="error" role="alert">{{ error() }}</p>
+          }
+
+          <div class="pickup-foot">
+            <span>
+              @if (lines().length) {
+                {{ lines().length === 1 ? '1 prodotto' : lines().length + ' prodotti' }} ·
+                {{ pieces() }} pezzi
+              } @else {
+                Scegli i prodotti consegnati
+              }
+            </span>
+            <button
+              type="submit"
+              class="btn btn--primary btn--lg"
+              [disabled]="!lines().length || saving()"
+            >
+              {{
+                saving()
+                  ? 'Registrazione…'
+                  : person.early
+                    ? 'Registra e segnala'
+                    : 'Registra ritiro'
+              }}
+            </button>
+          </div>
+        } @else {
+          <p class="muted">
+            Il negozio non ha prodotti in giacenza: segna l'arrivo di un ordine da Metro per
+            caricarli.
+          </p>
+        }
+      </form>
+    } @else if (person.verified) {
+      <p class="muted">Non hai una sede su cui lavorare: puoi solo consultare la scheda.</p>
+    }
+  </div>
+} @else {
+  <label class="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4-4" />
+    </svg>
+    <span class="visually-hidden">Codice del beneficiario</span>
+    <input
+      #codeField
+      type="search"
+      autofocus
+      placeholder="Scrivi il codice del beneficiario, ad esempio BEN-0007"
+      [value]="query()"
+      (input)="search(codeField.value)"
+      (keydown.enter)="openFirst()"
+    />
+  </label>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (query().trim()) {
+    <ul class="results" aria-live="polite">
+      @for (person of results(); track person.documentId) {
+        <li>
+          <button type="button" (click)="select(person)">
+            <strong>{{ person.code }}</strong>
+            <span>Ultimo ritiro: {{ daysAgo(person.daysSince) }}</span>
+            @if (!person.verified) {
+              <span class="pill pill--red">Da verificare</span>
+            } @else if (person.early) {
+              <span class="pill pill--amber">Da segnalare</span>
+            } @else {
+              <span class="pill pill--green">Può ritirare</span>
+            }
+          </button>
+        </li>
+      } @empty {
+        <li class="none">
+          {{ searching() ? 'Ricerca in corso…' : 'Nessun beneficiario con questo codice.' }}
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="hint">
+      Quando una persona si presenta, cerca il suo codice: vedrai quando ha ritirato l'ultima volta,
+      se è stata segnalata e se oggi può ritirare.
+    </p>
+  }
+}

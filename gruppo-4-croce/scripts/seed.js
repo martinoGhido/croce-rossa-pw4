@@ -133,8 +133,8 @@ const BENEFICIARIES = [
   { code: 'BEN-0012', birth_date: '1990-05-22', family_size: 5, children_count: 3 },
 ];
 
-// Pezzi per pacco. Ogni prodotto può avere una sola riga (distribution_item.product è oneToOne),
-// condivisa da tutte le distribuzioni che lo contengono.
+// Pezzi per pacco. Nel seed ogni prodotto ha una sola riga, condivisa da tutte le
+// distribuzioni che lo contengono; i ritiri registrati dallo sportello hanno righe proprie.
 const PACKS = {
   base: {
     'Pasta di semola 500 g': 4,
