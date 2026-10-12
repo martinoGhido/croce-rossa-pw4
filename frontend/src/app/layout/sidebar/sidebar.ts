@@ -25,6 +25,7 @@ export class Sidebar {
     {
       label: 'Beneficiari',
       icon: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.1a4 4 0 0 1 0 7.8M22 21c0-3-1.5-5-4-5.7',
+      link: '/beneficiari',
     },
     { label: 'Notifiche', icon: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4' },
   ];

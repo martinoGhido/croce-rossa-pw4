@@ -1,0 +1,39 @@
+<dialog #dialog aria-labelledby="beneficiary-form-title" (close)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="head">
+      <h2 id="beneficiary-form-title">Nuovo beneficiario</h2>
+      <button type="button" class="icon-btn" aria-label="Chiudi" (click)="dialog.close()">
+        <svg viewBox="0 0 10 10" aria-hidden="true">
+          <path d="M9 1 1 9M1 1l8 8" />
+        </svg>
+      </button>
+    </div>
+
+    <p class="intro">
+      Il codice anonimo viene assegnato in automatico. L'iscrizione resta in attesa finché non viene verificata.
+    </p>
+
+    <label for="beneficiary-birth">Data di nascita</label>
+    <input id="beneficiary-birth" type="date" [max]="today" formControlName="birthDate" autofocus />
+
+    <label for="beneficiary-family">Componenti del nucleo familiare</label>
+    <input id="beneficiary-family" type="number" min="1" step="1" formControlName="familySize" />
+
+    <label for="beneficiary-children">Di cui minori</label>
+    <input id="beneficiary-children" type="number" min="0" step="1" formControlName="childrenCount" />
+
+    @if (form.invalid && form.touched) {
+      <p class="error" role="alert">Indica la data di nascita e numeri interi per nucleo e minori.</p>
+    }
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="actions">
+      <button type="button" class="btn" (click)="dialog.close()">Annulla</button>
+      <button type="submit" class="btn btn--primary" [disabled]="saving()">
+        {{ saving() ? 'Salvataggio…' : 'Registra iscrizione' }}
+      </button>
+    </div>
+  </form>
+</dialog>
