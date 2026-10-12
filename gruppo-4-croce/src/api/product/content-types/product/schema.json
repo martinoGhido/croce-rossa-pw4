@@ -45,6 +45,18 @@
       "relation": "manyToOne",
       "target": "api::order.order",
       "inversedBy": "products"
+    },
+    "transfer_limit": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::transfer-limit.transfer-limit",
+      "inversedBy": "products"
+    },
+    "distribution_item": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::distribution-item.distribution-item",
+      "mappedBy": "product"
     }
   }
 }

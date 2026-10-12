@@ -62,6 +62,18 @@
       "relation": "oneToMany",
       "target": "api::order.order",
       "mappedBy": "decided_by"
+    },
+    "distributions": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::distribution.distribution",
+      "mappedBy": "operator"
+    },
+    "alerts": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::alert.alert",
+      "mappedBy": "operator"
     }
   }
 }

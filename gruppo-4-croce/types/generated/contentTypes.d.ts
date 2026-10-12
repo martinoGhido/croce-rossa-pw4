@@ -443,6 +443,72 @@ export interface AdminUser extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiAlertAlert extends Struct.CollectionTypeSchema {
+  collectionName: 'alerts';
+  info: {
+    displayName: 'alert';
+    pluralName: 'alerts';
+    singularName: 'alert';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    created_date: Schema.Attribute.Date & Schema.Attribute.Required;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    distribution: Schema.Attribute.Relation<
+      'oneToOne',
+      'api::distribution.distribution'
+    >;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<'oneToMany', 'api::alert.alert'> &
+      Schema.Attribute.Private;
+    motivation: Schema.Attribute.Text;
+    operator: Schema.Attribute.Relation<'manyToOne', 'api::operator.operator'>;
+    publishedAt: Schema.Attribute.DateTime;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiBeneficiaryBeneficiary extends Struct.CollectionTypeSchema {
+  collectionName: 'beneficiaries';
+  info: {
+    displayName: 'beneficiary';
+    pluralName: 'beneficiaries';
+    singularName: 'beneficiary';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    birth_date: Schema.Attribute.Date & Schema.Attribute.Required;
+    children_count: Schema.Attribute.Integer;
+    code: Schema.Attribute.UID & Schema.Attribute.Required;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    distributions: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::distribution.distribution'
+    >;
+    family_size: Schema.Attribute.Integer;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::beneficiary.beneficiary'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiCategoryCategory extends Struct.CollectionTypeSchema {
   collectionName: 'categories';
   info: {
@@ -465,6 +531,110 @@ export interface ApiCategoryCategory extends Struct.CollectionTypeSchema {
       Schema.Attribute.Private;
     name: Schema.Attribute.String & Schema.Attribute.Required;
     products: Schema.Attribute.Relation<'oneToMany', 'api::product.product'>;
+    publishedAt: Schema.Attribute.DateTime;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiConfigConfig extends Struct.CollectionTypeSchema {
+  collectionName: 'configs';
+  info: {
+    displayName: 'config';
+    pluralName: 'configs';
+    singularName: 'config';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::config.config'
+    > &
+      Schema.Attribute.Private;
+    places: Schema.Attribute.Relation<'oneToMany', 'api::place.place'>;
+    publishedAt: Schema.Attribute.DateTime;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    window_days: Schema.Attribute.Integer & Schema.Attribute.Required;
+  };
+}
+
+export interface ApiDistributionItemDistributionItem
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'distribution_items';
+  info: {
+    displayName: 'distribution_item';
+    pluralName: 'distribution-items';
+    singularName: 'distribution-item';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    distributions: Schema.Attribute.Relation<
+      'manyToMany',
+      'api::distribution.distribution'
+    >;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::distribution-item.distribution-item'
+    > &
+      Schema.Attribute.Private;
+    product: Schema.Attribute.Relation<'oneToOne', 'api::product.product'>;
+    publishedAt: Schema.Attribute.DateTime;
+    quantity: Schema.Attribute.Integer & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiDistributionDistribution
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'distributions';
+  info: {
+    displayName: 'distribution';
+    pluralName: 'distributions';
+    singularName: 'distribution';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    alert: Schema.Attribute.Relation<'oneToOne', 'api::alert.alert'>;
+    beneficiary: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::beneficiary.beneficiary'
+    >;
+    created_date: Schema.Attribute.Date & Schema.Attribute.Required;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    delivery_date: Schema.Attribute.Date & Schema.Attribute.Required;
+    distribution_items: Schema.Attribute.Relation<
+      'manyToMany',
+      'api::distribution-item.distribution-item'
+    >;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::distribution.distribution'
+    > &
+      Schema.Attribute.Private;
+    operator: Schema.Attribute.Relation<'manyToOne', 'api::operator.operator'>;
+    place: Schema.Attribute.Relation<'manyToOne', 'api::place.place'>;
     publishedAt: Schema.Attribute.DateTime;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
@@ -531,9 +701,14 @@ export interface ApiOperatorOperator extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
+    alerts: Schema.Attribute.Relation<'oneToMany', 'api::alert.alert'>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    distributions: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::distribution.distribution'
+    >;
     email: Schema.Attribute.String &
       Schema.Attribute.Required &
       Schema.Attribute.Unique;
@@ -623,9 +798,14 @@ export interface ApiPlacePlace extends Struct.CollectionTypeSchema {
   };
   attributes: {
     addres: Schema.Attribute.String;
+    config: Schema.Attribute.Relation<'manyToOne', 'api::config.config'>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    distributions: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::distribution.distribution'
+    >;
     inbounds: Schema.Attribute.Relation<'oneToMany', 'api::inbound.inbound'>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<'oneToMany', 'api::place.place'> &
@@ -635,6 +815,10 @@ export interface ApiPlacePlace extends Struct.CollectionTypeSchema {
     orders: Schema.Attribute.Relation<'oneToMany', 'api::order.order'>;
     publishedAt: Schema.Attribute.DateTime;
     storages: Schema.Attribute.Relation<'oneToMany', 'api::storage.storage'>;
+    transfer_limits: Schema.Attribute.Relation<
+      'manyToMany',
+      'api::transfer-limit.transfer-limit'
+    >;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -660,6 +844,10 @@ export interface ApiProductProduct extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    distribution_item: Schema.Attribute.Relation<
+      'oneToOne',
+      'api::distribution-item.distribution-item'
+    >;
     inbounds: Schema.Attribute.Relation<'oneToMany', 'api::inbound.inbound'>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -671,6 +859,10 @@ export interface ApiProductProduct extends Struct.CollectionTypeSchema {
     order: Schema.Attribute.Relation<'manyToOne', 'api::order.order'>;
     publishedAt: Schema.Attribute.DateTime;
     storages: Schema.Attribute.Relation<'oneToMany', 'api::storage.storage'>;
+    transfer_limit: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::transfer-limit.transfer-limit'
+    >;
     unit: Schema.Attribute.Integer & Schema.Attribute.Required;
     unit_value: Schema.Attribute.Decimal;
     updatedAt: Schema.Attribute.DateTime;
@@ -732,6 +924,44 @@ export interface ApiStorageStorage extends Struct.CollectionTypeSchema {
     product: Schema.Attribute.Relation<'manyToOne', 'api::product.product'>;
     publishedAt: Schema.Attribute.DateTime;
     quantity: Schema.Attribute.Integer & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiTransferLimitTransferLimit
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'transfer_limits';
+  info: {
+    displayName: 'transfer_limit';
+    pluralName: 'transfer-limits';
+    singularName: 'transfer-limit';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::transfer-limit.transfer-limit'
+    > &
+      Schema.Attribute.Private;
+    max_quantity: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+    places: Schema.Attribute.Relation<'manyToMany', 'api::place.place'>;
+    products: Schema.Attribute.Relation<'oneToMany', 'api::product.product'>;
+    publishedAt: Schema.Attribute.DateTime;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -1251,7 +1481,12 @@ declare module '@strapi/strapi' {
       'admin::transfer-token': AdminTransferToken;
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
+      'api::alert.alert': ApiAlertAlert;
+      'api::beneficiary.beneficiary': ApiBeneficiaryBeneficiary;
       'api::category.category': ApiCategoryCategory;
+      'api::config.config': ApiConfigConfig;
+      'api::distribution-item.distribution-item': ApiDistributionItemDistributionItem;
+      'api::distribution.distribution': ApiDistributionDistribution;
       'api::inbound.inbound': ApiInboundInbound;
       'api::operator.operator': ApiOperatorOperator;
       'api::order.order': ApiOrderOrder;
@@ -1259,6 +1494,7 @@ declare module '@strapi/strapi' {
       'api::product.product': ApiProductProduct;
       'api::status.status': ApiStatusStatus;
       'api::storage.storage': ApiStorageStorage;
+      'api::transfer-limit.transfer-limit': ApiTransferLimitTransferLimit;
       'plugin::content-releases.release': PluginContentReleasesRelease;
       'plugin::content-releases.release-action': PluginContentReleasesReleaseAction;
       'plugin::i18n.locale': PluginI18NLocale;

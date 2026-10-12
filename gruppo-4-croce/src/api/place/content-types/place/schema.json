@@ -47,6 +47,24 @@
       "relation": "oneToMany",
       "target": "api::order.order",
       "mappedBy": "place"
+    },
+    "transfer_limits": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::transfer-limit.transfer-limit",
+      "mappedBy": "places"
+    },
+    "distributions": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::distribution.distribution",
+      "mappedBy": "place"
+    },
+    "config": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::config.config",
+      "inversedBy": "places"
     }
   }
 }
