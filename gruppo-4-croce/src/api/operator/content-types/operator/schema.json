@@ -44,6 +44,24 @@
       "relation": "manyToOne",
       "target": "api::place.place",
       "inversedBy": "operators"
+    },
+    "inbounds": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::inbound.inbound",
+      "mappedBy": "operator"
+    },
+    "orders": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::order.order",
+      "mappedBy": "operator"
+    },
+    "order_id": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::order.order",
+      "mappedBy": "decided_by"
     }
   }
 }

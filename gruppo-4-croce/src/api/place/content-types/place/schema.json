@@ -29,6 +29,24 @@
       "relation": "oneToMany",
       "target": "api::operator.operator",
       "mappedBy": "place"
+    },
+    "storages": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::storage.storage",
+      "mappedBy": "place"
+    },
+    "inbounds": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::inbound.inbound",
+      "mappedBy": "place"
+    },
+    "orders": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::order.order",
+      "mappedBy": "place"
     }
   }
 }
