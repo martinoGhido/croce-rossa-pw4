@@ -58,7 +58,7 @@
       </span>
       <div>
         <h2>Totale Prodotti</h2>
-        <p class="value">{{ totalProducts().toLocaleString('it-IT') }}</p>
+        <p class="value" [appCountUp]="totalProducts()"></p>
         <p class="hint">Prodotti registrati</p>
       </div>
     </section>
@@ -71,7 +71,7 @@
       </span>
       <div>
         <h2>Prodotti disponibili</h2>
-        <p class="value">{{ availableProducts().toLocaleString('it-IT') }}</p>
+        <p class="value" [appCountUp]="availableProducts()"></p>
         <p class="hint">{{ availablePercent() | number: '1.0-1' }} % del totale</p>
         <div class="progress" role="progressbar" [attr.aria-valuenow]="availablePercent()" aria-valuemin="0" aria-valuemax="100">
           <span [style.width.%]="availablePercent()"></span>
@@ -89,7 +89,7 @@
       </span>
       <div>
         <h2>Persone assistite</h2>
-        <p class="value">{{ beneficiaryCount().toLocaleString('it-IT') }}</p>
+        <p class="value" [appCountUp]="beneficiaryCount()"></p>
         <p class="hint">Beneficiari registrati</p>
       </div>
     </section>
@@ -101,9 +101,9 @@
         <h2 id="status-title">Stato Prodotti</h2>
         <button type="button" class="see-all">Vedi tutto <span aria-hidden="true">→</span></button>
       </header>
-      <div class="donut" role="img" [attr.aria-label]="'Disponibili ' + (availablePercent() | number: '1.0-1') + ' %, non disponibili ' + (100 - availablePercent() | number: '1.0-1') + ' %'" [style.background]="'conic-gradient(#1b8d07 0 ' + availablePercent() + '%, #8d1719 0)'">
+      <div class="donut" role="img" [attr.aria-label]="'Disponibili ' + (availablePercent() | number: '1.0-1') + ' %, non disponibili ' + (100 - availablePercent() | number: '1.0-1') + ' %'" [style.--donut]="availablePercent()">
         <div>
-          <strong>{{ totalProducts().toLocaleString('it-IT') }}</strong>
+          <strong [appCountUp]="totalProducts()"></strong>
           <span>Totale Prodotti</span>
         </div>
       </div>

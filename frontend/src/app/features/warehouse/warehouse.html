@@ -23,9 +23,9 @@
   </header>
 
   <section class="summary" aria-label="Riepilogo magazzino">
-    <div><span>Prodotti in catalogo</span><strong>{{ products().length.toLocaleString('it-IT') }}</strong></div>
-    <div><span>Unità a magazzino</span><strong>{{ totalUnits().toLocaleString('it-IT') }}</strong></div>
-    <div><span>Categorie</span><strong>{{ categories().length.toLocaleString('it-IT') }}</strong></div>
+    <div><span>Prodotti in catalogo</span><strong [appCountUp]="products().length"></strong></div>
+    <div><span>Unità a magazzino</span><strong [appCountUp]="totalUnits()"></strong></div>
+    <div><span>Categorie</span><strong [appCountUp]="categories().length"></strong></div>
   </section>
 
   <section class="inventory" aria-label="Elenco prodotti">

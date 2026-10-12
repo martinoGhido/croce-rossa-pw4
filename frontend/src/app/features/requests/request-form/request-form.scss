@@ -1,3 +1,4 @@
+@use 'motion' as *;
 @use 'variables' as *;
 
 dialog {
@@ -64,6 +65,9 @@ input {
   background: $color-background;
   border: 1px solid $line-strong;
   border-radius: 6px;
+  transition:
+    border-color $motion-fast $ease-standard,
+    box-shadow $motion-fast $ease-standard;
 
   &:focus {
     border-color: $color-accent;

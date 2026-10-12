@@ -1,3 +1,4 @@
+@use 'motion' as *;
 @use 'variables' as *;
 
 :host {
@@ -49,6 +50,9 @@ svg {
   color: $ink-faint;
   border: 1px solid $line-strong;
   border-radius: 6px;
+  transition:
+    border-color $motion-fast $ease-standard,
+    box-shadow $motion-fast $ease-standard;
 
   &:focus-within {
     border-color: $color-accent;
@@ -123,6 +127,9 @@ svg {
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
+  transition:
+    color $motion-base $ease-standard,
+    border-color $motion-base $ease-standard;
 
   &:hover {
     color: $ink-2;
@@ -148,6 +155,9 @@ svg {
   text-align: center;
   background: #f3f4f6;
   border-radius: 9px;
+  transition:
+    color $motion-base $ease-standard,
+    background-color $motion-base $ease-standard;
 }
 
 .table-wrap {
@@ -176,6 +186,9 @@ td {
   padding: 0 12px 0 0;
   white-space: nowrap;
   border-bottom: 1px solid $line-soft;
+  transition:
+    background-color $motion-fast $ease-standard,
+    box-shadow $motion-base $ease-standard;
 }
 
 th:first-child,
@@ -240,7 +253,13 @@ tr.selected {
   svg {
     width: 6px;
     height: 10px;
+    transition: transform $motion-base $ease-out;
   }
+}
+
+// La freccia si sposta appena per invitare ad aprire la riga.
+tbody tr:hover .go svg {
+  transform: translateX(2px);
 }
 
 .foot {
@@ -270,6 +289,10 @@ tr.selected {
     background: $color-background;
     border: 1px solid $line-strong;
     border-radius: 6px;
+    transition:
+      color $motion-fast $ease-standard,
+      background-color $motion-fast $ease-standard,
+      border-color $motion-fast $ease-standard;
 
     &[aria-current] {
       color: $color-on-primary;
@@ -294,4 +317,10 @@ tr.selected {
     flex: 1;
     min-width: 0;
   }
+}
+
+// ---------- Animazioni ----------
+
+tbody tr {
+  @include stagger-rows;
 }

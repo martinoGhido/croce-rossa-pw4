@@ -31,7 +31,7 @@
       </span>
       <div>
         <h2>Beneficiari totali</h2>
-        <p class="value">{{ beneficiaries().length }}</p>
+        <p class="value" [appCountUp]="beneficiaries().length"></p>
         <p class="hint" [class.up]="newThisMonth() > 0">
           @if (newThisMonth() > 0) {
             ↑ +{{ newThisMonth() }} questo mese
@@ -50,7 +50,7 @@
       </span>
       <div>
         <h2>Beneficiari attivi</h2>
-        <p class="value">{{ active() }}</p>
+        <p class="value" [appCountUp]="active()"></p>
         <p class="hint">{{ activeShare() }}% del totale</p>
       </div>
     </div>
@@ -63,7 +63,7 @@
       </span>
       <div>
         <h2>In attesa di verifica</h2>
-        <p class="value">{{ pending().length }}</p>
+        <p class="value" [appCountUp]="pending().length"></p>
         <p class="hint">Iscrizioni da approvare</p>
       </div>
     </div>
@@ -289,7 +289,12 @@
             <li>
               <b>{{ month.count }}</b>
               <span class="track">
-                <span class="bar" [class.current]="month.current" [style.height.%]="month.height"></span>
+                <span
+                  class="bar"
+                  [class.current]="month.current"
+                  [style.height.%]="month.height"
+                  [style.--i]="$index"
+                ></span>
               </span>
               <small>{{ month.label }}</small>
             </li>

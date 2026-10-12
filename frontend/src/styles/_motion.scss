@@ -1,0 +1,67 @@
+// Durate e curve condivise. I cambi di stato sono rapidi; gli ingressi sono più lenti
+// e ben visibili, ma partono subito e non bloccano mai l'interazione.
+$motion-fast: 120ms;
+$motion-base: 200ms;
+$motion-slow: 320ms;
+$motion-enter: 460ms;
+
+// Decelerazione per ciò che entra, curva simmetrica per ciò che cambia stato.
+$ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+$ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+$lift-shadow: 0 12px 26px rgba(17, 24, 39, 0.1);
+
+// Fa entrare in sequenza gli elementi fratelli: ognuno parte $step dopo il precedente.
+// Oltre $count elementi il ritardo non cresce più, così le liste lunghe non fanno aspettare.
+@mixin stagger($count: 8, $step: 70ms, $duration: $motion-enter, $name: ui-rise-in) {
+  animation: $name $duration $ease-out backwards;
+
+  @for $i from 2 through $count {
+    &:nth-child(#{$i}) {
+      animation-delay: ($i - 1) * $step;
+    }
+  }
+
+  &:nth-child(n + #{$count + 1}) {
+    animation-delay: $count * $step;
+  }
+}
+
+// Righe di tabella ed elenchi: stessa sequenza, ma più fitta e veloce.
+@mixin stagger-rows($count: 10) {
+  @include stagger($count, 35ms, $motion-slow);
+}
+
+// Il riquadro si solleva al passaggio del mouse.
+@mixin lift {
+  transition:
+    transform $motion-base $ease-out,
+    box-shadow $motion-base $ease-out;
+
+  &:hover {
+    box-shadow: $lift-shadow;
+    transform: translateY(-3px);
+  }
+}
+
+// Riscontro al clic per i pulsanti che non usano la classe condivisa .btn.
+@mixin press {
+  transition:
+    color $motion-fast $ease-standard,
+    background-color $motion-fast $ease-standard,
+    border-color $motion-fast $ease-standard,
+    box-shadow $motion-base $ease-out,
+    transform $motion-fast $ease-standard;
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+// Bordo e alone dei campi che sfumano quando ricevono il focus.
+@mixin field {
+  transition:
+    border-color $motion-fast $ease-standard,
+    box-shadow $motion-fast $ease-standard,
+    outline-color $motion-fast $ease-standard;
+}

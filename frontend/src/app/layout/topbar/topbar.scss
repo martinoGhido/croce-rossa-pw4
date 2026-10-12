@@ -1,3 +1,4 @@
+@use 'motion' as *;
 @use 'variables' as *;
 
 :host {
@@ -153,4 +154,44 @@ svg {
     font-size: 0.875rem;
     color: #000000;
   }
+}
+
+// ---------- Animazioni ----------
+
+.bell {
+  transition: background-color $motion-base $ease-standard;
+
+  svg {
+    transform-origin: 50% 10%;
+  }
+
+  &:hover svg {
+    animation: ui-ring 700ms $ease-standard;
+  }
+}
+
+// Un alone lento attorno al punto segnala che ci sono notifiche.
+.dot::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: inherit;
+  border-radius: 50%;
+  animation: ui-pulse 2.4s $ease-out infinite;
+}
+
+.account-button {
+  transition: background-color $motion-base $ease-standard;
+}
+
+.avatar {
+  transition: transform $motion-base $ease-out;
+}
+
+.account-button:hover .avatar {
+  transform: scale(1.06);
+}
+
+.menu button {
+  transition: background-color $motion-fast $ease-standard;
 }

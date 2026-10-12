@@ -1,3 +1,4 @@
+@use 'motion' as *;
 @use 'variables' as *;
 
 :host {
@@ -97,5 +98,39 @@ nav {
 
   .legal {
     display: none;
+  }
+}
+
+// ---------- Animazioni ----------
+
+// All'apertura dell'app il logo sfuma e le voci scorrono dentro una dopo l'altra.
+.brand {
+  animation: ui-fade-in $motion-enter $ease-standard backwards;
+}
+
+nav .nav-item {
+  @include stagger(8, 55ms, $motion-enter, ui-slide-in-left);
+}
+
+.settings {
+  animation: ui-slide-in-left $motion-enter $ease-out 440ms backwards;
+}
+
+.nav-item {
+  transition:
+    color $motion-base $ease-standard,
+    background-color $motion-base $ease-standard,
+    transform $motion-fast $ease-standard;
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  svg {
+    transition: transform $motion-base $ease-out;
+  }
+
+  &:hover svg {
+    transform: scale(1.12);
   }
 }

@@ -2,6 +2,7 @@ import { Component, computed, ElementRef, inject, signal, viewChild } from '@ang
 import { Router, RouterLink } from '@angular/router';
 import { Api } from '@core/services/api';
 import { Auth } from '@core/services/auth';
+import { CountUp } from '@shared/directives/count-up';
 
 type Relation<T> = T | { data: T | null } | null | undefined;
 type RelationList<T> = T[] | { data: T[] | null } | null | undefined;
@@ -57,7 +58,7 @@ interface WarehouseRow {
 }
 
 @Component({
-  imports: [RouterLink],
+  imports: [CountUp, RouterLink],
   selector: 'app-warehouse',
   styleUrl: './warehouse.scss',
   templateUrl: './warehouse.html',

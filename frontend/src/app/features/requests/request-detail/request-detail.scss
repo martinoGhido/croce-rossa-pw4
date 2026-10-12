@@ -1,3 +1,4 @@
+@use 'motion' as *;
 @use 'variables' as *;
 
 $amber-ink: #92400e;
@@ -47,11 +48,21 @@ svg {
   width: 24px;
   height: 12px;
   stroke-width: 2;
-  transition: transform 0.15s;
+  transition: transform $motion-base $ease-standard;
 
   &.flipped {
     transform: rotate(-90deg);
   }
+}
+
+// Il contenuto rientra a ogni cambio di richiesta, così si nota che il pannello è cambiato.
+.body {
+  animation: ui-slide-in-right $motion-slow $ease-out backwards;
+}
+
+.actions,
+.edit {
+  animation: ui-fade-in $motion-base $ease-standard backwards;
 }
 
 .id {
@@ -231,6 +242,9 @@ small {
     color: $ink;
     border: 1px solid $line-strong;
     border-radius: 6px;
+    transition:
+      border-color $motion-fast $ease-standard,
+      box-shadow $motion-fast $ease-standard;
 
     &:focus {
       border-color: $color-accent;

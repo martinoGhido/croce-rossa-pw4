@@ -1,3 +1,4 @@
+@use 'motion' as *;
 @use 'variables' as *;
 
 $muted: #999999;
@@ -260,7 +261,7 @@ button {
   width: 228px;
   aspect-ratio: 1;
   margin: 0 auto 24px;
-  background: conic-gradient($green 0 71.5%, $red 0);
+  background: conic-gradient($green 0 calc(var(--donut) * 1%), $red 0);
   border-radius: 50%;
 
   div {
@@ -355,5 +356,66 @@ th {
 @media (max-width: 960px) {
   .page {
     padding: 20px 16px;
+  }
+}
+
+// ---------- Animazioni ----------
+
+// Le sezioni della pagina entrano una dopo l'altra.
+.page > * {
+  @include stagger(5, 90ms);
+}
+
+.stat {
+  @include lift;
+}
+
+.stat-icon {
+  animation: ui-scale-in $motion-enter $ease-out 220ms backwards;
+}
+
+// Barra e ciambella si riempiono fino al valore, e lo seguono quando cambia.
+.progress span {
+  transform-origin: left;
+  transition: width 900ms $ease-out;
+  animation: ui-grow-right 900ms $ease-out 350ms backwards;
+}
+
+.donut {
+  transition: --donut 900ms $ease-out;
+  animation: ui-donut 1100ms $ease-out 300ms backwards;
+}
+
+.search-input {
+  @include field;
+}
+
+.search-button,
+.chip {
+  @include press;
+}
+
+.search-results li {
+  @include stagger-rows(8);
+}
+
+.see-all span {
+  display: inline-block;
+  transition: transform $motion-base $ease-out;
+}
+
+.see-all:hover span {
+  transform: translateX(4px);
+}
+
+tbody tr {
+  @include stagger-rows;
+
+  td {
+    transition: background-color $motion-fast $ease-standard;
+  }
+
+  &:hover td {
+    background: #fafafa;
   }
 }

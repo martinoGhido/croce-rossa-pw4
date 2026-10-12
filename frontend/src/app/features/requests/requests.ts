@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { CountUp } from '@shared/directives/count-up';
 import {
   REQUEST_MODE,
   REQUEST_STATUS,
@@ -14,7 +15,7 @@ import { RequestList } from './request-list/request-list';
 import { RequestStore } from './request-store';
 
 @Component({
-  imports: [RequestDetail, RequestForm, RequestList],
+  imports: [CountUp, RequestDetail, RequestForm, RequestList],
   providers: [RequestStore],
   selector: 'app-requests',
   styleUrl: './requests.scss',

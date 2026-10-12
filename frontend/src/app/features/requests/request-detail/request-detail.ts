@@ -33,6 +33,11 @@ export class RequestDetail {
   protected readonly draft = signal<number | null>(null);
 
   protected readonly request = this.store.selected;
+  /** La richiesta come lista di un elemento: cambiando richiesta il pannello viene ricreato e rianimato. */
+  protected readonly shown = computed(() => {
+    const request = this.request();
+    return request ? [request] : [];
+  });
 
   protected readonly rows = computed(() => {
     const request = this.request();

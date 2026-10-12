@@ -1,5 +1,6 @@
 @use 'sass:list';
 @use 'sass:map';
+@use 'motion' as *;
 @use 'variables' as *;
 
 $bar: #f4b3b9;
@@ -143,6 +144,7 @@ svg {
   background: #fef2f2;
   border: 1px solid #fecaca;
   border-radius: 8px;
+  animation: ui-rise-in $motion-base $ease-out backwards;
 }
 
 .toolbar {
@@ -162,6 +164,9 @@ svg {
   height: 36px;
   border: 1px solid $line-strong;
   border-radius: 6px;
+  transition:
+    border-color $motion-fast $ease-standard,
+    box-shadow $motion-fast $ease-standard;
 
   &:focus-within,
   &:focus {
@@ -221,6 +226,10 @@ svg {
     cursor: pointer;
     background: $color-background;
     border: 1px solid $line-strong;
+    transition:
+      color $motion-base $ease-standard,
+      background-color $motion-base $ease-standard,
+      border-color $motion-base $ease-standard;
 
     &:first-child {
       border-radius: 6px 0 0 6px;
@@ -272,6 +281,12 @@ svg {
   }
 }
 
+// Passando da elenco a schede il contenuto sfuma invece di scattare.
+.table-wrap,
+.cards {
+  animation: ui-fade-in $motion-base $ease-standard backwards;
+}
+
 .table-wrap {
   overflow-x: auto;
 }
@@ -300,6 +315,7 @@ td {
   text-align: center;
   white-space: nowrap;
   border-bottom: 1px solid $line-soft;
+  transition: background-color $motion-fast $ease-standard;
 }
 
 .check {
@@ -359,6 +375,9 @@ input[type='checkbox'] {
   padding: 12px 14px;
   border: 1px solid $line;
   border-radius: 8px;
+  transition:
+    background-color $motion-fast $ease-standard,
+    border-color $motion-fast $ease-standard;
 
   &.selected {
     background: #fef2f2;
@@ -420,6 +439,10 @@ input[type='checkbox'] {
     background: $color-background;
     border: 1px solid $line-strong;
     border-radius: 6px;
+    transition:
+      color $motion-fast $ease-standard,
+      background-color $motion-fast $ease-standard,
+      border-color $motion-fast $ease-standard;
 
     &[aria-current] {
       color: $color-on-primary;
@@ -486,6 +509,7 @@ input[type='checkbox'] {
     padding: 6px 8px 6px 10px;
     background: #f8f9fb;
     border-radius: 6px;
+    @include stagger-rows(4);
   }
 
   strong,
@@ -516,6 +540,9 @@ input[type='checkbox'] {
   background: $color-background;
   border: 1px solid $color-accent;
   border-radius: 12px;
+  transition:
+    background-color $motion-fast $ease-standard,
+    opacity $motion-fast $ease-standard;
 
   &:hover:not(:disabled) {
     background: #fef2f2;
@@ -561,6 +588,11 @@ input[type='checkbox'] {
   min-height: 2px;
   background: $bar;
   border-radius: 4px 4px 0 0;
+  // Le barre crescono dal basso una dopo l'altra, poi seguono i cambi di valore.
+  transform-origin: bottom;
+  transition: height $motion-slow $ease-out;
+  animation: ui-grow-up 700ms $ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 60ms + 450ms);
 
   &.current {
     background: $color-accent;
@@ -589,4 +621,27 @@ input[type='checkbox'] {
   .stats {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+// ---------- Animazioni ----------
+
+// Le sezioni della pagina entrano una dopo l'altra.
+.page > * {
+  @include stagger(5, 90ms);
+}
+
+.stat {
+  @include lift;
+}
+
+.stat-icon {
+  animation: ui-scale-in $motion-enter $ease-out 220ms backwards;
+}
+
+tbody tr {
+  @include stagger-rows;
+}
+
+.person {
+  @include stagger(8, 45ms, $motion-slow);
 }

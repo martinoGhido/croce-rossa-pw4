@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { Auth } from '@core/services/auth';
 import { Api } from '@core/services/api';
+import { CountUp } from '@shared/directives/count-up';
 
 type Tone = 'green' | 'blue' | 'red';
 
@@ -83,7 +84,7 @@ interface SearchResult {
 
 @Component({
   selector: 'app-home',
-  imports: [DecimalPipe],
+  imports: [CountUp, DecimalPipe],
   styleUrl: './home.scss',
   templateUrl: './home.html',
 })

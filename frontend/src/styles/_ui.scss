@@ -1,4 +1,5 @@
 @use 'sass:list';
+@use 'motion' as *;
 @use 'variables' as *;
 
 .visually-hidden {
@@ -27,10 +28,21 @@
   background: $color-background;
   border: 1px solid $line-strong;
   border-radius: 6px;
-  transition: background-color 0.15s, border-color 0.15s;
+  transition:
+    background-color $motion-fast $ease-standard,
+    border-color $motion-fast $ease-standard,
+    color $motion-fast $ease-standard,
+    opacity $motion-fast $ease-standard,
+    box-shadow $motion-base $ease-out,
+    transform $motion-fast $ease-standard;
 
   &:hover {
     background: #f9fafb;
+  }
+
+  // Un accenno di pressione conferma il clic.
+  &:active:not(:disabled) {
+    transform: scale(0.98);
   }
 
   &:focus-visible {
@@ -53,6 +65,17 @@
   &:hover {
     background: $color-accent-hover;
     border-color: $color-accent-hover;
+  }
+
+  // L'azione principale si solleva leggermente al passaggio del mouse.
+  &:hover:not(:disabled) {
+    box-shadow: 0 6px 16px rgba($color-accent, 0.3);
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) {
+    box-shadow: none;
+    transform: scale(0.98);
   }
 }
 
@@ -78,6 +101,7 @@
   background: none;
   border: none;
   border-radius: 6px;
+  transition: color $motion-fast $ease-standard;
 
   &:hover {
     color: $ink-2;
@@ -99,6 +123,10 @@
   line-height: 1;
   white-space: nowrap;
   border-radius: 11px;
+  // Quando lo stato cambia il colore sfuma invece di scattare.
+  transition:
+    color $motion-base $ease-standard,
+    background-color $motion-base $ease-standard;
 
   &::before {
     width: 6px;
@@ -107,6 +135,7 @@
     background: currentColor;
     border-radius: 50%;
     flex-shrink: 0;
+    transition: background-color $motion-base $ease-standard;
   }
 }
 

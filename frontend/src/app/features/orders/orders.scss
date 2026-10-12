@@ -1,3 +1,4 @@
+@use 'motion' as *;
 @use 'variables' as *;
 
 :host { display: block; }
@@ -35,3 +36,32 @@ form input:focus, form select:focus { outline: 2px solid rgb(182 32 38 / 18%); b
 .state-message--error { color: #a1262b; }
 @media (max-width: 850px) { .orders-layout { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .orders-page { gap: 13px; padding: 18px 12px 28px; } .order-row { align-items: flex-start; padding: 12px 0; } .order-main strong { white-space: normal; } }
+
+// ---------- Animazioni ----------
+
+.orders-page > :not(.orders-layout) {
+  @include stagger(3, 90ms);
+}
+
+// I due pannelli entrano uno dopo l'altro appena i dati sono pronti.
+.orders-layout > * {
+  @include stagger(2, 120ms);
+}
+
+.order-row {
+  @include stagger-rows;
+}
+
+form input,
+form select {
+  @include field;
+}
+
+.reserve-button {
+  @include press;
+
+  &:hover:not(:disabled) {
+    box-shadow: 0 6px 16px rgb(189 32 38 / 30%);
+    transform: translateY(-1px);
+  }
+}

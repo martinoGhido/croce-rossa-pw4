@@ -1,4 +1,5 @@
 @use 'sass:list';
+@use 'motion' as *;
 @use 'variables' as *;
 
 :host {
@@ -119,6 +120,7 @@ svg {
   background: #fef2f2;
   border: 1px solid #fecaca;
   border-radius: 8px;
+  animation: ui-rise-in $motion-base $ease-out backwards;
 
   + .workspace {
     margin-top: 16px;
@@ -166,4 +168,19 @@ svg {
   .stats {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+// ---------- Animazioni ----------
+
+// Le sezioni della pagina entrano una dopo l'altra.
+.page > * {
+  @include stagger(5, 90ms);
+}
+
+.stat {
+  @include lift;
+}
+
+.stat-icon {
+  animation: ui-scale-in $motion-enter $ease-out 220ms backwards;
 }

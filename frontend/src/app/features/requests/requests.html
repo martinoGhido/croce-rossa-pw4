@@ -30,7 +30,7 @@
       </span>
       <div>
         <h2>In attesa di verifica</h2>
-        <p class="value">{{ pending().length }}</p>
+        <p class="value" [appCountUp]="pending().length"></p>
         <p class="hint">
           @switch (overQuota()) {
             @case (0) { Nessuna supera la quota equa }
@@ -49,7 +49,7 @@
       </span>
       <div>
         <h2>Approvate</h2>
-        <p class="value">{{ approved().length }}</p>
+        <p class="value" [appCountUp]="approved().length"></p>
         <p class="hint">{{ approvedPieces() }} pezzi da preparare</p>
       </div>
     </div>
@@ -64,7 +64,7 @@
       </span>
       <div>
         <h2>In preparazione</h2>
-        <p class="value">{{ preparing().length }}</p>
+        <p class="value" [appCountUp]="preparing().length"></p>
         <p class="hint">{{ preparingPieces() }} pezzi in uscita da Metro</p>
       </div>
     </div>
@@ -79,7 +79,7 @@
       </span>
       <div>
         <h2>Negozi affiliati</h2>
-        <p class="value">{{ store.shops().length }}</p>
+        <p class="value" [appCountUp]="store.shops().length"></p>
         <p class="hint">
           @if (activeShops() === 1) {
             1 ha inviato una richiesta

@@ -1,0 +1,139 @@
+@use 'motion' as *;
+
+// Percentuale del grafico a ciambella: registrata come numero per poterla animare.
+@property --donut {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+// Animazioni globali: i componenti le richiamano per nome (prefisso "ui-").
+@keyframes ui-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ui-slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+@keyframes ui-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+
+@keyframes ui-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.95);
+  }
+}
+
+@keyframes ui-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes ui-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.95);
+  }
+}
+
+@keyframes ui-grow-up {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes ui-grow-right {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes ui-donut {
+  from {
+    --donut: 0;
+  }
+}
+
+// Oscillazione della campanella.
+@keyframes ui-ring {
+  20% {
+    transform: rotate(14deg);
+  }
+
+  40% {
+    transform: rotate(-12deg);
+  }
+
+  60% {
+    transform: rotate(8deg);
+  }
+
+  80% {
+    transform: rotate(-4deg);
+  }
+}
+
+// Alone che si allarga e svanisce attorno al punto delle notifiche.
+@keyframes ui-pulse {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+// Le pagine fanno entrare le proprie sezioni in sequenza; qui resta la dissolvenza comune.
+app-shell router-outlet + * {
+  animation: ui-fade-in $motion-base $ease-standard backwards;
+}
+
+app-topbar .menu {
+  transform-origin: top right;
+  animation: ui-pop-in $motion-slow $ease-out backwards;
+}
+
+dialog[open] {
+  animation: ui-dialog-in $motion-enter $ease-out backwards;
+
+  &::backdrop {
+    animation: ui-fade-in $motion-slow ease-out backwards;
+  }
+}
+
+// Con "riduci movimento" attivo i cambi di stato restano, ma senza animazione.
+@media (prefers-reduced-motion: reduce) {
+  app-shell *,
+  app-shell *::before,
+  app-shell *::after,
+  dialog::backdrop {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}

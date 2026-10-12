@@ -1,3 +1,4 @@
+@use 'motion' as *;
 @use 'variables' as *;
 
 :host { display: block; }
@@ -149,4 +150,53 @@ tbody tr:hover { background: #fafafa; }
   .filter-field--status { flex: 1 1 100%; }
   .view-switch { margin-left: 0; }
   th, td { padding: 9px 10px; }
+}
+
+// ---------- Animazioni ----------
+
+// Le sezioni entrano una dopo l'altra; i dialog hanno la loro animazione globale.
+.warehouse-page > :not(dialog) {
+  @include stagger(4, 90ms);
+}
+
+.button {
+  @include press;
+}
+
+.button--primary:hover:not(:disabled) {
+  box-shadow: 0 6px 16px rgb(189 32 38 / 30%);
+  transform: translateY(-1px);
+}
+
+.search-field,
+.filter-field,
+.product-dialog input,
+.product-dialog select {
+  @include field;
+}
+
+.view-switch button {
+  transition:
+    color $motion-base $ease-standard,
+    background-color $motion-base $ease-standard;
+}
+
+tbody tr {
+  @include stagger-rows;
+  transition: background-color $motion-fast $ease-standard;
+}
+
+.product-card {
+  @include stagger(12, 45ms, $motion-slow);
+  @include lift;
+}
+
+.status {
+  transition:
+    color $motion-base $ease-standard,
+    background-color $motion-base $ease-standard;
+}
+
+.state-message {
+  animation: ui-fade-in $motion-slow $ease-standard backwards;
 }

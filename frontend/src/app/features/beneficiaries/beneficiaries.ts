@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Api } from '@core/services/api';
 import { Auth } from '@core/services/auth';
+import { CountUp } from '@shared/directives/count-up';
 import {
   BENEFICIARY_STATUS,
   Beneficiary,
@@ -24,7 +25,7 @@ const VERIFIER_ROLES = ['super-admin', 'admin-metro', 'admin-negozio'];
 const monthKey = (date: Date): string => `${date.getFullYear()}-${date.getMonth()}`;
 
 @Component({
-  imports: [BeneficiaryForm],
+  imports: [BeneficiaryForm, CountUp],
   selector: 'app-beneficiaries',
   styleUrl: './beneficiaries.scss',
   templateUrl: './beneficiaries.html',
