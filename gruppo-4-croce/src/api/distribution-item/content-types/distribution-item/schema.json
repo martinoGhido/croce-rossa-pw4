@@ -1,0 +1,31 @@
+{
+  "kind": "collectionType",
+  "collectionName": "distribution_items",
+  "info": {
+    "singularName": "distribution-item",
+    "pluralName": "distribution-items",
+    "displayName": "distribution_item"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "quantity": {
+      "type": "integer",
+      "required": true
+    },
+    "distributions": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::distribution.distribution",
+      "inversedBy": "distribution_items"
+    },
+    "product": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::product.product",
+      "inversedBy": "distribution_item"
+    }
+  }
+}
