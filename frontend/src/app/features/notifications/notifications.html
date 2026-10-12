@@ -33,6 +33,47 @@
     </div>
   </div>
 
+  <section class="stats" aria-label="Riepilogo">
+    <div class="stat">
+      <span class="stat-icon red" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4" />
+        </svg>
+      </span>
+      <div>
+        <h2>Da leggere</h2>
+        <p class="value" [appCountUp]="newCount()"></p>
+        <p class="hint">Arrivate dall'ultima visita</p>
+      </div>
+    </div>
+
+    <div class="stat">
+      <span class="stat-icon blue" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" />
+        </svg>
+      </span>
+      <div>
+        <h2>Attività di oggi</h2>
+        <p class="value" [appCountUp]="todayCount()"></p>
+        <p class="hint">Azioni registrate oggi</p>
+      </div>
+    </div>
+
+    <div class="stat">
+      <span class="stat-icon amber" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17v.1" />
+        </svg>
+      </span>
+      <div>
+        <h2>Da controllare</h2>
+        <p class="value" [appCountUp]="warningCount()"></p>
+        <p class="hint">Segnalazioni, rifiuti ed eliminazioni</p>
+      </div>
+    </div>
+  </section>
+
   @if (error()) {
     <div class="alert" role="alert">
       <span>{{ error() }}</span>
@@ -40,61 +81,78 @@
     </div>
   }
 
-  <section class="card" aria-labelledby="notifications-title" [attr.aria-busy]="loading()">
-    <div class="card-head">
-      <h2 id="notifications-title">
-        Registro attività
-        @if (newCount()) {
-          <span class="count">{{ newCount() === 1 ? '1 nuova' : newCount() + ' nuove' }}</span>
-        }
-      </h2>
-    </div>
-
-    <div class="tabs" role="tablist" aria-label="Filtra per tipo">
-      <button type="button" class="tab" role="tab" [attr.aria-selected]="category() === ''" (click)="category.set('')">
-        Tutte <span class="badge">{{ counts()[''] }}</span>
+  <div class="filters" role="group" aria-label="Filtra per tipo">
+    <button type="button" class="chip" [attr.aria-pressed]="category() === ''" (click)="category.set('')">
+      Tutte <span class="badge">{{ counts()[''] }}</span>
+    </button>
+    @for (key of categories; track key) {
+      <button type="button" class="chip" [attr.aria-pressed]="category() === key" (click)="category.set(key)">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path [attr.d]="kinds[key].icon" />
+        </svg>
+        {{ kinds[key].label }} <span class="badge">{{ counts()[key] ?? 0 }}</span>
       </button>
-      @for (tab of categories; track tab[0]) {
-        <button
-          type="button"
-          class="tab"
-          role="tab"
-          [attr.aria-selected]="category() === tab[0]"
-          (click)="category.set(tab[0])"
-        >
-          {{ tab[1] }} <span class="badge">{{ counts()[tab[0]] ?? 0 }}</span>
-        </button>
-      }
-    </div>
+    }
+  </div>
 
+  <section class="timeline" aria-label="Registro attività" [attr.aria-busy]="loading()">
     @for (day of days(); track day.label) {
-      <h3>{{ day.label }}</h3>
-      <ul class="feed">
+      <h2 class="day">
+        <span>{{ day.label }}</span>
+        <small>{{ day.items.length === 1 ? '1 attività' : day.items.length + ' attività' }}</small>
+      </h2>
+      <ol class="feed">
         @for (item of day.items; track item.documentId) {
           <li [class.new]="isNew(item)">
-            <span class="dot" [class]="tones[item.tone]" aria-hidden="true"></span>
-            <div class="body">
-              <strong>{{ item.title }}</strong>
-              <p>{{ item.message }}</p>
-              <ul class="places" aria-label="Sedi interessate">
-                @for (name of item.places; track name) {
-                  <li>{{ name }}</li>
+            <span class="marker" [class]="tones[item.tone]" [title]="kinds[item.category].label">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path [attr.d]="kinds[item.category].icon" />
+              </svg>
+            </span>
+
+            <article class="entry">
+              <header>
+                <h3>{{ item.title }}</h3>
+                @if (isNew(item)) {
+                  <span class="fresh">Nuova</span>
                 }
-              </ul>
-            </div>
-            <div class="meta">
-              <time [attr.datetime]="item.createdAt">{{ timeOf(item.createdAt) }}</time>
-              @if (isNew(item)) {
-                <span class="pill pill--red">Nuova</span>
-              }
-            </div>
+                <time [attr.datetime]="item.createdAt" [title]="timeOf(item.createdAt)">{{ when(item) }}</time>
+              </header>
+              <p>{{ item.message }}</p>
+              <footer>
+                @if (item.operator; as name) {
+                  <span class="author">
+                    <span class="avatar" aria-hidden="true">{{ initialsOf(name) }}</span>
+                    {{ name }}
+                  </span>
+                }
+                <ul class="places" aria-label="Sedi interessate">
+                  @for (name of item.places; track name) {
+                    <li>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
+                      </svg>
+                      {{ name }}
+                    </li>
+                  }
+                </ul>
+              </footer>
+            </article>
           </li>
         }
-      </ul>
+      </ol>
     } @empty {
-      <p class="empty">
-        {{ loading() ? 'Caricamento delle notifiche…' : 'Nessuna notifica da mostrare.' }}
-      </p>
+      <div class="empty">
+        <span aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4" />
+          </svg>
+        </span>
+        <strong>{{ loading() ? 'Caricamento delle notifiche…' : 'Nessuna notifica da mostrare' }}</strong>
+        @if (!loading()) {
+          <p>Le azioni degli operatori compariranno qui man mano che vengono registrate.</p>
+        }
+      </div>
     }
   </section>
 </div>

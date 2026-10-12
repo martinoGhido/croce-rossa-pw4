@@ -3,6 +3,8 @@
 @use 'motion' as *;
 @use 'variables' as *;
 
+$marker: 38px;
+
 :host {
   display: block;
   font-size: 0.8125rem;
@@ -11,12 +13,12 @@
 }
 
 .page {
-  max-width: 980px;
+  max-width: 1040px;
   padding: 64px 21px 76px 24px;
 
   // Le sezioni della pagina entrano una dopo l'altra.
   > * {
-    @include stagger(4, 90ms);
+    @include stagger(5, 90ms);
   }
 }
 
@@ -24,19 +26,21 @@ h1,
 h2,
 h3,
 p,
-ul {
+ul,
+ol {
   margin: 0;
   padding: 0;
 }
 
-ul {
+ul,
+ol {
   list-style: none;
 }
 
 svg {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.4;
+  stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
   flex-shrink: 0;
@@ -89,6 +93,60 @@ svg {
   }
 }
 
+// ---------- Riepilogo ----------
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 91px;
+  padding: 0 16px;
+  background: $color-background;
+  border: 1px solid $line;
+  border-radius: 8px;
+  @include lift;
+
+  h2 {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: $ink-2;
+  }
+}
+
+.stat-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: ui-scale-in $motion-enter $ease-out 220ms backwards;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 30px;
+}
+
+.hint {
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: $ink-muted;
+}
+
 .alert {
   display: flex;
   align-items: center;
@@ -102,177 +160,284 @@ svg {
   border-radius: 8px;
 }
 
-.card {
-  margin-top: 24px;
-  padding-bottom: 8px;
-  background: $color-background;
-  border: 1px solid $line;
-  border-radius: 8px;
-}
+// ---------- Filtri ----------
 
-.card-head {
-  padding: 14px 18px 0;
-
-  h2 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 1rem;
-  }
-}
-
-.count {
-  padding: 2px 9px;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  color: list.nth(map.get($tones, 'red'), 3);
-  background: list.nth(map.get($tones, 'red'), 1);
-  border-radius: 10px;
-}
-
-.tabs {
+.filters {
   display: flex;
-  gap: 24px;
-  margin-top: 8px;
-  padding: 0 18px;
-  overflow-x: auto;
-  border-bottom: 1px solid $line;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
 }
 
-.tab {
+.chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 41px;
-  margin-bottom: -1px;
-  padding: 0;
+  gap: 8px;
+  height: 36px;
+  padding: 0 8px 0 14px;
   font: inherit;
-  color: $ink-muted;
-  white-space: nowrap;
+  font-weight: 600;
+  color: $ink-2;
   cursor: pointer;
-  background: none;
-  border: none;
-  border-bottom: 2px solid transparent;
-  transition:
-    color $motion-base $ease-standard,
-    border-color $motion-base $ease-standard;
+  background: $color-background;
+  border: 1px solid $line;
+  border-radius: 18px;
+  @include press;
 
-  &:hover {
-    color: $ink-2;
+  svg {
+    width: 16px;
+    height: 16px;
   }
 
-  &[aria-selected='true'] {
-    font-weight: 700;
-    color: $color-accent;
-    border-bottom-color: $color-accent;
+  &:hover {
+    border-color: $line-strong;
+  }
+
+  &[aria-pressed='true'] {
+    color: $color-on-primary;
+    background: $color-accent;
+    border-color: $color-accent;
+    box-shadow: 0 6px 14px rgba($color-accent, 0.25);
 
     .badge {
-      color: #b5121b;
-      background: #fee2e2;
+      color: $color-accent;
+      background: $color-on-primary;
     }
   }
 }
 
 .badge {
-  min-width: 20px;
-  padding: 2px 6px;
+  min-width: 22px;
+  padding: 2px 7px;
   font-size: 0.6875rem;
-  font-weight: 600;
   text-align: center;
   background: #f3f4f6;
-  border-radius: 9px;
+  border-radius: 10px;
   transition:
     color $motion-base $ease-standard,
     background-color $motion-base $ease-standard;
 }
 
-h3 {
-  padding: 16px 18px 6px;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  color: $ink-muted;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
+// ---------- Linea del tempo ----------
+
+.timeline {
+  margin-top: 8px;
 }
 
-.feed > li {
+.day {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 12px 18px;
-  border-top: 1px solid $line-soft;
-  transition: background-color $motion-fast $ease-standard;
-  @include stagger-rows;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 22px;
+  font-size: 0.9375rem;
 
-  &:hover {
-    background: #fafafa;
+  small {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: $ink-muted;
   }
 
-  // Le notifiche non ancora viste hanno un bordo e uno sfondo che le staccano dalle altre.
-  &.new {
-    background: #fef2f2;
-    box-shadow: inset 3px 0 0 $color-accent;
+  // Il filo che separa i giorni.
+  &::after {
+    flex: 1;
+    height: 1px;
+    content: '';
+    background: $line-strong;
   }
 }
 
-.dot {
-  width: 10px;
-  height: 10px;
-  margin-top: 4px;
+.feed {
+  position: relative;
+  margin-top: 12px;
+
+  // La linea verticale che unisce le attività della giornata.
+  &::before {
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: $marker * 0.5 - 1px;
+    width: 2px;
+    content: '';
+    background: $line;
+  }
+
+  > li {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding-bottom: 12px;
+    @include stagger-rows;
+  }
+}
+
+.marker {
+  display: grid;
+  place-items: center;
+  width: $marker;
+  height: $marker;
+  margin-top: 6px;
+  border: 3px solid #f0f0f0;
   border-radius: 50%;
   flex-shrink: 0;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
 }
 
 @each $name, $tone in $tones {
-  .dot.#{$name} {
-    background: list.nth($tone, 2);
-    box-shadow: 0 0 0 4px list.nth($tone, 1);
+  .stat-icon.#{$name},
+  .marker.#{$name} {
+    color: list.nth($tone, 2);
+    background: list.nth($tone, 1);
   }
 }
 
-.body {
+.entry {
   flex: 1;
   min-width: 0;
+  padding: 12px 16px;
+  background: $color-background;
+  border: 1px solid $line;
+  border-radius: 10px;
+  transition:
+    border-color $motion-base $ease-standard,
+    box-shadow $motion-base $ease-out,
+    transform $motion-base $ease-out;
 
-  strong {
-    font-size: 0.875rem;
+  header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  h3 {
+    font-size: 0.9375rem;
+  }
+
+  time {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: $ink-muted;
+    white-space: nowrap;
   }
 
   p {
-    margin-top: 2px;
+    margin-top: 3px;
     color: $ink-2;
   }
+
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed $line;
+  }
+}
+
+li:hover > .entry {
+  border-color: $line-strong;
+  box-shadow: 0 8px 20px rgba(17, 24, 39, 0.07);
+  transform: translateX(3px);
+}
+
+// Le notifiche non ancora viste hanno il bordo rosso e un'etichetta.
+.new > .entry {
+  border-color: #fecaca;
+  box-shadow: inset 3px 0 0 $color-accent;
+}
+
+.fresh {
+  padding: 2px 8px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: $color-on-primary;
+  background: $color-accent;
+  border-radius: 9px;
+}
+
+.author {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: $ink-2;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  color: $color-brand;
+  background: #fde8e8;
+  border-radius: 50%;
 }
 
 .places {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 8px;
+  margin-left: auto;
 
   li {
-    padding: 2px 9px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px 2px 6px;
     font-size: 0.6875rem;
     color: $ink-3;
     background: #f3f4f6;
     border-radius: 999px;
   }
-}
 
-.meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-  font-size: 0.75rem;
-  color: $ink-muted;
-  white-space: nowrap;
+  svg {
+    width: 12px;
+    height: 12px;
+  }
 }
 
 .empty {
-  padding: 48px 18px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 56px 18px;
   color: $ink-muted;
   text-align: center;
+  background: $color-background;
+  border: 1px dashed $line-strong;
+  border-radius: 10px;
+
+  span {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 6px;
+    color: $ink-faint;
+    background: #f3f4f6;
+    border-radius: 50%;
+  }
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  strong {
+    font-size: 0.9375rem;
+    color: $ink-2;
+  }
 }
 
 @media (max-width: 960px) {
@@ -286,5 +451,13 @@ h3 {
 
   .actions {
     margin-top: 0;
+  }
+
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .places {
+    margin-left: 0;
   }
 }
