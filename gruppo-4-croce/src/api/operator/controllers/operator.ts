@@ -3,6 +3,7 @@
  */
 
 import { factories } from '@strapi/strapi';
+import { createOperatorToken } from '../../../utils/operator-token';
 
 const UID = 'api::operator.operator';
 
@@ -48,6 +49,31 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
         role: operator.role,
         place: operator.place ? { documentId: operator.place.documentId, name: operator.place.name } : null,
       },
+      token: createOperatorToken(operator.documentId, process.env.JWT_SECRET ?? ''),
     };
+  },
+
+  async dashboard(ctx) {
+    const [products, beneficiaries, distributions, inbounds] = await Promise.all([
+      strapi.documents('api::product.product').findMany({
+        status: 'published',
+        populate: { storages: true },
+      }),
+      strapi.documents('api::beneficiary.beneficiary').findMany({ status: 'published' }),
+      strapi.documents('api::distribution.distribution').findMany({
+        status: 'published',
+        populate: {
+          beneficiary: true,
+          operator: true,
+          distribution_items: { populate: { product: true } },
+        },
+      }),
+      strapi.documents('api::inbound.inbound').findMany({
+        status: 'published',
+        populate: { product: true, operator: true },
+      }),
+    ]);
+
+    ctx.body = { data: { products, beneficiaries, distributions, inbounds } };
   },
 }));

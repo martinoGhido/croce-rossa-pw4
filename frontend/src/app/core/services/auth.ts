@@ -4,6 +4,7 @@ import { Observable, map, tap } from 'rxjs';
 import { Api } from './api';
 
 const STORAGE_KEY = 'operator';
+const TOKEN_KEY = 'operator_token';
 
 @Injectable({ providedIn: 'root' })
 export class Auth {
@@ -15,7 +16,8 @@ export class Auth {
   readonly isLoggedIn = computed(() => this.current() !== null);
 
   login(identifier: string, password: string): Observable<Operator> {
-    return this.api.post<{ operator: Operator }>('operators/login', { identifier, password }).pipe(
+    return this.api.post<{ operator: Operator; token: string }>('operators/login', { identifier, password }).pipe(
+      tap(({ token }) => sessionStorage.setItem(TOKEN_KEY, token)),
       map((response) => response.operator),
       tap((operator) => {
         this.current.set(operator);
@@ -27,10 +29,12 @@ export class Auth {
   logout(): void {
     this.current.set(null);
     sessionStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
   }
 
   private restore(): Operator | null {
     try {
+      if (!sessionStorage.getItem(TOKEN_KEY)) return null;
       return JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null');
     } catch {
       return null;

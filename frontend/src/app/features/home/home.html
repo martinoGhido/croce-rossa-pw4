@@ -13,10 +13,26 @@
             <circle cx="11" cy="11" r="7" />
             <path d="M21 21l-4.5-4.5" />
           </svg>
-          <input type="search" placeholder="Inserisci nome prodotto, codice beneficiario" aria-label="Cerca" />
+          <input
+            type="search"
+            placeholder="Inserisci nome prodotto, codice beneficiario"
+            aria-label="Cerca"
+            [value]="searchTerm()"
+            (input)="searchTerm.set($any($event.target).value)"
+            (keydown.enter)="searchExecuted.set(true)"
+          />
         </label>
-        <button type="button" class="search-button">Cerca</button>
+        <button type="button" class="search-button" (click)="searchExecuted.set(true)">Cerca</button>
       </div>
+      @if (searchExecuted() && searchTerm().trim()) {
+        <ul class="search-results" aria-live="polite">
+          @for (result of searchResults(); track result.id) {
+            <li><strong>{{ result.label }}</strong><span>{{ result.detail }}</span></li>
+          } @empty {
+            <li>Nessun risultato trovato.</li>
+          }
+        </ul>
+      }
       <div class="chips">
         @for (filter of filters; track filter) {
           <button
@@ -42,8 +58,8 @@
       </span>
       <div>
         <h2>Totale Prodotti</h2>
-        <p class="value">1.249</p>
-        <p class="hint"><span class="trend">↑ +12</span> rispetto al mese scorso</p>
+        <p class="value">{{ totalProducts().toLocaleString('it-IT') }}</p>
+        <p class="hint">Prodotti registrati</p>
       </div>
     </section>
 
@@ -55,10 +71,10 @@
       </span>
       <div>
         <h2>Prodotti disponibili</h2>
-        <p class="value">893</p>
-        <p class="hint">71,5 % del totale</p>
-        <div class="progress" role="progressbar" aria-valuenow="71.5" aria-valuemin="0" aria-valuemax="100">
-          <span style="width: 71.5%"></span>
+        <p class="value">{{ availableProducts().toLocaleString('it-IT') }}</p>
+        <p class="hint">{{ availablePercent() | number: '1.0-1' }} % del totale</p>
+        <div class="progress" role="progressbar" [attr.aria-valuenow]="availablePercent()" aria-valuemin="0" aria-valuemax="100">
+          <span [style.width.%]="availablePercent()"></span>
         </div>
       </div>
     </section>
@@ -73,43 +89,27 @@
       </span>
       <div>
         <h2>Persone assistite</h2>
-        <p class="value">214</p>
-        <p class="hint"><span class="trend">↑ +5</span> rispetto al mese scorso</p>
+        <p class="value">{{ beneficiaryCount().toLocaleString('it-IT') }}</p>
+        <p class="hint">Beneficiari registrati</p>
       </div>
     </section>
   </div>
 
   <div class="middle">
-    <section class="card panel" aria-labelledby="notifications-title">
-      <header>
-        <h2 id="notifications-title">Notifiche Recenti</h2>
-        <button type="button" class="see-all">Vedi tutto <span aria-hidden="true">→</span></button>
-      </header>
-      <ul class="notifications">
-        @for (item of notifications; track $index) {
-          <li>
-            <span class="bullet" [class]="item.tone" aria-hidden="true">!</span>
-            <span class="text">{{ item.kind }}: {{ item.text }}</span>
-            <time>{{ item.time }}</time>
-          </li>
-        }
-      </ul>
-    </section>
-
     <section class="card panel" aria-labelledby="status-title">
       <header>
         <h2 id="status-title">Stato Prodotti</h2>
         <button type="button" class="see-all">Vedi tutto <span aria-hidden="true">→</span></button>
       </header>
-      <div class="donut" role="img" aria-label="Disponibili 71,5 %, non disponibili 28,5 %">
+      <div class="donut" role="img" [attr.aria-label]="'Disponibili ' + (availablePercent() | number: '1.0-1') + ' %, non disponibili ' + (100 - availablePercent() | number: '1.0-1') + ' %'" [style.background]="'conic-gradient(#1b8d07 0 ' + availablePercent() + '%, #8d1719 0)'">
         <div>
-          <strong>1.249</strong>
+          <strong>{{ totalProducts().toLocaleString('it-IT') }}</strong>
           <span>Totale Prodotti</span>
         </div>
       </div>
       <ul class="legend">
-        <li><span class="swatch green"></span>Disponibili: <em>71,5 %</em></li>
-        <li><span class="swatch red"></span>Non Disponibili: <em>28,5 %</em></li>
+        <li><span class="swatch green"></span>Disponibili: <em>{{ availablePercent() | number: '1.0-1' }} %</em></li>
+        <li><span class="swatch red"></span>Non Disponibili: <em>{{ 100 - availablePercent() | number: '1.0-1' }} %</em></li>
       </ul>
     </section>
   </div>
@@ -132,7 +132,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (row of movements; track $index) {
+          @for (row of movements(); track row.id) {
             <tr>
               <td>{{ row.date }} <span class="time">{{ row.time }}</span></td>
               <td><span class="badge" [class]="row.tone">{{ row.type }}</span></td>
@@ -141,9 +141,14 @@
               <td>{{ row.person }}</td>
               <td>{{ row.operator }}</td>
             </tr>
+          } @empty {
+            <tr><td colspan="6">Nessun movimento disponibile.</td></tr>
           }
         </tbody>
       </table>
     </div>
   </section>
+  @if (loading()) {
+    <p role="status">Caricamento dati...</p>
+  }
 </div>

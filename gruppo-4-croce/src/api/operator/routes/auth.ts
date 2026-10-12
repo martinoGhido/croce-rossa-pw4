@@ -25,5 +25,14 @@ export default {
         ],
       },
     },
+    {
+      method: 'GET',
+      path: '/dashboard',
+      handler: 'operator.dashboard',
+      config: {
+        auth: false,
+        middlewares: ['global::operator-auth'],
+      },
+    },
   ],
 };

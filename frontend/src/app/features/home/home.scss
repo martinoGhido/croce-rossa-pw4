@@ -229,8 +229,7 @@ button {
 
 .middle {
   display: grid;
-  grid-template-columns: 591fr 416fr;
-  gap: 46px;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .panel {
@@ -253,39 +252,6 @@ button {
   &:hover {
     text-decoration: underline;
   }
-}
-
-.notifications li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 0;
-  font-size: 0.8125rem;
-  color: #454545;
-
-  .text {
-    flex: 1;
-  }
-
-  time {
-    color: #646464;
-    white-space: nowrap;
-  }
-}
-
-.bullet {
-  width: 15px;
-  height: 15px;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  line-height: 15px;
-  text-align: center;
-  background: currentColor;
-  border-radius: 50%;
-  flex-shrink: 0;
-
-  // Il "!" resta bianco: il colore del tono serve solo allo sfondo.
-  -webkit-text-fill-color: #ffffff;
 }
 
 .donut {
