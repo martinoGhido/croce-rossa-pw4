@@ -1,0 +1,35 @@
+{
+  "kind": "collectionType",
+  "collectionName": "beneficiaries",
+  "info": {
+    "singularName": "beneficiary",
+    "pluralName": "beneficiaries",
+    "displayName": "beneficiary"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "code": {
+      "type": "uid",
+      "required": true
+    },
+    "birth_date": {
+      "type": "date",
+      "required": true
+    },
+    "family_size": {
+      "type": "integer"
+    },
+    "children_count": {
+      "type": "integer"
+    },
+    "distributions": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::distribution.distribution",
+      "mappedBy": "beneficiary"
+    }
+  }
+}
