@@ -690,6 +690,46 @@ export interface ApiInboundInbound extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiNotificationNotification
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'notifications';
+  info: {
+    description: 'Registro delle azioni fatte dagli operatori, mostrato nella pagina Notifiche';
+    displayName: 'notification';
+    pluralName: 'notifications';
+    singularName: 'notification';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    category: Schema.Attribute.Enumeration<
+      ['requests', 'pickups', 'beneficiaries', 'warehouse']
+    > &
+      Schema.Attribute.Required;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::notification.notification'
+    > &
+      Schema.Attribute.Private;
+    message: Schema.Attribute.Text;
+    operator: Schema.Attribute.Relation<'manyToOne', 'api::operator.operator'>;
+    places: Schema.Attribute.Relation<'manyToMany', 'api::place.place'>;
+    publishedAt: Schema.Attribute.DateTime;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    tone: Schema.Attribute.Enumeration<['info', 'success', 'warning']> &
+      Schema.Attribute.DefaultTo<'info'>;
+    type: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiOperatorOperator extends Struct.CollectionTypeSchema {
   collectionName: 'operators';
   info: {
@@ -1488,6 +1528,7 @@ declare module '@strapi/strapi' {
       'api::distribution-item.distribution-item': ApiDistributionItemDistributionItem;
       'api::distribution.distribution': ApiDistributionDistribution;
       'api::inbound.inbound': ApiInboundInbound;
+      'api::notification.notification': ApiNotificationNotification;
       'api::operator.operator': ApiOperatorOperator;
       'api::order.order': ApiOrderOrder;
       'api::place.place': ApiPlacePlace;

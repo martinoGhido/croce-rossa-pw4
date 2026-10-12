@@ -3,6 +3,7 @@
  */
 
 import { factories } from '@strapi/strapi';
+import { notify, operatorName } from '../../../utils/notify';
 
 const UID = 'api::beneficiary.beneficiary';
 
@@ -99,6 +100,20 @@ export default factories.createCoreController(UID, ({ strapi }) => {
         data: { code, birth_date: birthDate, family_size: familySize, children_count: childrenCount },
       });
 
+      const operator: any = await strapi.documents('api::operator.operator').findOne({
+        documentId: ctx.state.operatorDocumentId,
+        status: 'published',
+        populate: { place: true },
+      });
+      await notify(strapi, {
+        type: 'beneficiary.registered',
+        category: 'beneficiaries',
+        title: 'Nuova iscrizione da verificare',
+        message: `${operatorName(operator)} ha registrato il beneficiario ${code}: nucleo di ${familySize}, ${childrenCount === 1 ? '1 minore' : childrenCount + ' minori'}.`,
+        places: [operator?.place?.documentId],
+        operator: operator?.documentId,
+      });
+
       ctx.status = 201;
       ctx.body = { beneficiary: toBeneficiary(created, false, []) };
     },
@@ -110,7 +125,8 @@ export default factories.createCoreController(UID, ({ strapi }) => {
         strapi.documents('api::operator.operator').findOne({
           documentId: ctx.state.operatorDocumentId,
           status: 'published',
-        }),
+          populate: { place: true },
+        }) as Promise<any>,
         strapi.documents(UID).findOne({ documentId, status: 'draft' }),
       ]);
 
@@ -120,6 +136,16 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       if (!beneficiary) return ctx.notFound('Beneficiario non trovato');
 
       await strapi.documents(UID).publish({ documentId });
+
+      await notify(strapi, {
+        type: 'beneficiary.verified',
+        category: 'beneficiaries',
+        tone: 'success',
+        title: 'Iscrizione verificata',
+        message: `${operatorName(operator)} ha verificato l'iscrizione di ${beneficiary.code}: ora può ritirare.`,
+        places: [operator?.place?.documentId],
+        operator: operator?.documentId,
+      });
 
       ctx.body = { beneficiary: toBeneficiary(beneficiary, true, []) };
     },

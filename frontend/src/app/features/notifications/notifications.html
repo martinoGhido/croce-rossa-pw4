@@ -1,0 +1,100 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Notifiche</h1>
+      <p>
+        @if (seesEverything()) {
+          Tutte le azioni compiute dagli operatori, in ogni sede.
+        } @else if (operator()?.place; as place) {
+          Le azioni che riguardano <strong>{{ place.name }}</strong>.
+        } @else {
+          Non sei assegnato a nessuna sede: non ci sono notifiche da mostrare.
+        }
+      </p>
+    </div>
+    <div class="actions">
+      @if (seesEverything() && places().length) {
+        <label class="place">
+          <span class="visually-hidden">Filtra per sede</span>
+          <select #placeField (change)="place.set(placeField.value)">
+            <option value="">Tutte le sedi</option>
+            @for (option of places(); track option) {
+              <option [value]="option" [selected]="option === place()">{{ option }}</option>
+            }
+          </select>
+        </label>
+      }
+      <button type="button" class="btn" (click)="load()">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M13.6 8a5.6 5.6 0 1 1-1.7-4M13.6 2.4V5H11" />
+        </svg>
+        Aggiorna
+      </button>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alert" role="alert">
+      <span>{{ error() }}</span>
+      <button type="button" class="btn" (click)="load()">Ricarica</button>
+    </div>
+  }
+
+  <section class="card" aria-labelledby="notifications-title" [attr.aria-busy]="loading()">
+    <div class="card-head">
+      <h2 id="notifications-title">
+        Registro attività
+        @if (newCount()) {
+          <span class="count">{{ newCount() === 1 ? '1 nuova' : newCount() + ' nuove' }}</span>
+        }
+      </h2>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Filtra per tipo">
+      <button type="button" class="tab" role="tab" [attr.aria-selected]="category() === ''" (click)="category.set('')">
+        Tutte <span class="badge">{{ counts()[''] }}</span>
+      </button>
+      @for (tab of categories; track tab[0]) {
+        <button
+          type="button"
+          class="tab"
+          role="tab"
+          [attr.aria-selected]="category() === tab[0]"
+          (click)="category.set(tab[0])"
+        >
+          {{ tab[1] }} <span class="badge">{{ counts()[tab[0]] ?? 0 }}</span>
+        </button>
+      }
+    </div>
+
+    @for (day of days(); track day.label) {
+      <h3>{{ day.label }}</h3>
+      <ul class="feed">
+        @for (item of day.items; track item.documentId) {
+          <li [class.new]="isNew(item)">
+            <span class="dot" [class]="tones[item.tone]" aria-hidden="true"></span>
+            <div class="body">
+              <strong>{{ item.title }}</strong>
+              <p>{{ item.message }}</p>
+              <ul class="places" aria-label="Sedi interessate">
+                @for (name of item.places; track name) {
+                  <li>{{ name }}</li>
+                }
+              </ul>
+            </div>
+            <div class="meta">
+              <time [attr.datetime]="item.createdAt">{{ timeOf(item.createdAt) }}</time>
+              @if (isNew(item)) {
+                <span class="pill pill--red">Nuova</span>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    } @empty {
+      <p class="empty">
+        {{ loading() ? 'Caricamento delle notifiche…' : 'Nessuna notifica da mostrare.' }}
+      </p>
+    }
+  </section>
+</div>

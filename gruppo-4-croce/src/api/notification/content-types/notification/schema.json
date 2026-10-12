@@ -1,0 +1,56 @@
+{
+  "kind": "collectionType",
+  "collectionName": "notifications",
+  "info": {
+    "singularName": "notification",
+    "pluralName": "notifications",
+    "displayName": "notification",
+    "description": "Registro delle azioni fatte dagli operatori, mostrato nella pagina Notifiche"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "type": {
+      "type": "string",
+      "required": true
+    },
+    "category": {
+      "type": "enumeration",
+      "required": true,
+      "enum": [
+        "requests",
+        "pickups",
+        "beneficiaries",
+        "warehouse"
+      ]
+    },
+    "tone": {
+      "type": "enumeration",
+      "default": "info",
+      "enum": [
+        "info",
+        "success",
+        "warning"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "message": {
+      "type": "text"
+    },
+    "places": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::place.place"
+    },
+    "operator": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::operator.operator"
+    }
+  }
+}

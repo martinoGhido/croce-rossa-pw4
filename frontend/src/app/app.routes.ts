@@ -36,6 +36,12 @@ export const routes: Routes = [
         loadComponent: () => import('@features/requests/requests').then((m) => m.Requests),
       },
       {
+        path: 'notifiche',
+        title: 'Notifiche | Gruppo 4 Croce',
+        loadComponent: () =>
+          import('@features/notifications/notifications').then((m) => m.Notifications),
+      },
+      {
         path: 'beneficiari',
         title: 'Beneficiari | Gruppo 4 Croce',
         loadComponent: () =>

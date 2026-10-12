@@ -1,8 +1,13 @@
-import { Component, ElementRef, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { Auth } from '@core/services/auth';
+import { NotificationCenter } from '@core/services/notification-center';
+
+// Ogni quanto si controlla se sono arrivate notifiche, anche restando sulla stessa pagina.
+const UNREAD_REFRESH_MS = 60_000;
 
 @Component({
+  imports: [RouterLink],
   selector: 'app-topbar',
   styleUrl: './topbar.scss',
   templateUrl: './topbar.html',
@@ -18,6 +23,21 @@ export class Topbar {
 
   protected readonly operator = this.auth.operator;
   protected readonly menuOpen = signal(false);
+  protected readonly unread = inject(NotificationCenter).unread;
+
+  constructor() {
+    const center = inject(NotificationCenter);
+    center.refresh();
+    // Il conteggio si aggiorna a ogni cambio pagina e a intervalli regolari.
+    const navigation = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationEnd) center.refresh();
+    });
+    const timer = setInterval(() => center.refresh(), UNREAD_REFRESH_MS);
+    inject(DestroyRef).onDestroy(() => {
+      navigation.unsubscribe();
+      clearInterval(timer);
+    });
+  }
 
   protected toggleMenu(): void {
     this.menuOpen.update((open) => !open);

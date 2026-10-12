@@ -4,6 +4,7 @@
  */
 
 import type { Core } from '@strapi/strapi';
+import { notify, operatorName } from '../../../utils/notify';
 import { type StockLine, suggestPickup } from '../../../utils/pickup-suggestions';
 
 // Giorni minimi tra due ritiri se il negozio non ha una configurazione.
@@ -435,6 +436,28 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
         });
       }
 
+      const pieces = lines.reduce((sum, line) => sum + line.quantity, 0);
+      await notify(strapi, {
+        type: 'pickup.registered',
+        category: 'pickups',
+        tone: 'success',
+        title: 'Ritiro registrato',
+        message: `${operatorName(operator)} ha consegnato ${pieces} pezzi a ${beneficiary.code} presso ${shop.name}.`,
+        places: [shop.documentId],
+        operator: operator.documentId,
+      });
+      if (reasons.length) {
+        await notify(strapi, {
+          type: 'pickup.alerted',
+          category: 'pickups',
+          tone: 'warning',
+          title: `Ritiro segnalato: ${beneficiary.code}`,
+          message: reasons.join(' '),
+          places: [shop.documentId],
+          operator: operator.documentId,
+        });
+      }
+
       ctx.status = 201;
       ctx.body = {
         alerted: reasons.length > 0,
@@ -480,6 +503,19 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
         documentId: order.documentId,
         data: { status_id: delivered.documentId },
         status: 'published',
+      });
+
+      await notify(strapi, {
+        type: 'request.received',
+        category: 'requests',
+        tone: 'success',
+        title: 'Merce arrivata in negozio',
+        message:
+          `${operatorName(operator)} ha segnato l'arrivo di ${order.quantity} pezzi di ` +
+          `${(order.products ?? []).map((product: any) => product.name).join(', ') || 'merce'} presso ${shop.name}.`,
+        places: [shop.documentId],
+        metro: true,
+        operator: operator.documentId,
       });
 
       ctx.body = { documentId: order.documentId };

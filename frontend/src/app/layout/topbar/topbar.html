@@ -1,10 +1,16 @@
 <header class="topbar">
-  <button type="button" class="bell" aria-label="Notifiche">
+  <a
+    class="bell"
+    routerLink="/notifiche"
+    [attr.aria-label]="unread() ? 'Notifiche, ' + unread() + ' da leggere' : 'Notifiche'"
+  >
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4" />
     </svg>
-    <span class="dot" aria-hidden="true"></span>
-  </button>
+    @if (unread()) {
+      <span class="dot" aria-hidden="true"></span>
+    }
+  </a>
 
   <div class="account">
     <button

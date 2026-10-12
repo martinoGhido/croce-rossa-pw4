@@ -3,6 +3,7 @@
  */
 
 import { factories } from '@strapi/strapi';
+import { notify, operatorName } from '../../../utils/notify';
 
 const UID = 'api::order.order';
 
@@ -267,6 +268,16 @@ export default factories.createCoreController(UID, ({ strapi }) => {
         status: 'published',
       });
 
+      await notify(strapi, {
+        type: 'request.created',
+        category: 'requests',
+        title: 'Nuova richiesta a Metro',
+        message: `${operatorName(author)} ha richiesto ${quantity} pezzi di ${requested.name} per ${shop.name}.`,
+        places: [shop.documentId],
+        metro: true,
+        operator: author.documentId,
+      });
+
       ctx.status = 201;
       ctx.body = { request: await loadRequest(created.documentId) };
     },
@@ -328,6 +339,29 @@ export default factories.createCoreController(UID, ({ strapi }) => {
 
       if (Object.keys(data).length) {
         await strapi.documents(UID).update({ documentId, data, status: 'published' });
+      }
+
+      const subject = `la richiesta di ${order.products?.[0]?.name ?? 'merce'} per ${order.place?.name ?? 'un negozio'}`;
+      const changes: Record<string, { title: string; verb: string; tone?: 'success' | 'warning' }> = {
+        approved: { title: 'Richiesta approvata', verb: 'ha approvato', tone: 'success' },
+        rejected: { title: 'Richiesta rifiutata', verb: 'ha rifiutato', tone: 'warning' },
+        preparing: { title: 'Richiesta in preparazione', verb: 'ha messo in preparazione' },
+        delivered: { title: 'Merce consegnata al negozio', verb: 'ha segnato come consegnata', tone: 'success' },
+      };
+      const change = changes[status];
+      if (change || data.quantity !== undefined) {
+        await notify(strapi, {
+          type: change ? `request.${status}` : 'request.quantity',
+          category: 'requests',
+          tone: change?.tone,
+          title: change?.title ?? 'Quantità della richiesta modificata',
+          message:
+            `${operatorName(author)} ${change?.verb ?? 'ha modificato'} ${subject}` +
+            (data.quantity !== undefined ? `: ${data.quantity} pezzi invece di ${order.quantity}.` : ` (${order.quantity} pezzi).`),
+          places: [order.place?.documentId],
+          metro: true,
+          operator: author.documentId,
+        });
       }
 
       ctx.body = { request: await loadRequest(documentId) };

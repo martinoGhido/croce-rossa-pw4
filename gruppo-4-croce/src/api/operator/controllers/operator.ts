@@ -4,6 +4,7 @@
 
 import { factories } from '@strapi/strapi';
 import { createOperatorToken } from '../../../utils/operator-token';
+import { notify, operatorName } from '../../../utils/notify';
 
 const UID = 'api::operator.operator';
 const SHOP_ADMIN_ROLE = 'admin-negozio';
@@ -199,6 +200,18 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       });
     }
 
+    await notify(strapi, {
+      type: 'warehouse.product-created',
+      category: 'warehouse',
+      title: 'Nuovo prodotto in catalogo',
+      message:
+        `${operatorName(operator)} ha aggiunto ${product.name}` +
+        (quantity > 0 && placeRecord ? ` con ${quantity} pezzi presso ${placeRecord.name}.` : '.'),
+      places: [placeRecord?.documentId],
+      metro: true,
+      operator: operator.documentId,
+    });
+
     ctx.status = 201;
     ctx.body = { data: product };
   },
@@ -264,6 +277,16 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       documentId,
       status: 'published',
     })) ?? updatedProduct;
+    await notify(strapi, {
+      type: 'warehouse.product-updated',
+      category: 'warehouse',
+      title: 'Prodotto modificato',
+      message: `${operatorName(operator)} ha modificato ${name.trim()}: ${quantity} pezzi presso ${placeRecord.name}.`,
+      places: [placeRecord.documentId],
+      metro: true,
+      operator: operator.documentId,
+    });
+
     ctx.body = { data: { documentId, unit: persistedProduct?.unit, unit_value: persistedProduct?.unit_value } };
   },
 
@@ -295,6 +318,16 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       await strapi.documents('api::storage.storage').delete({ documentId: storage.documentId });
     }
     await strapi.documents('api::product.product').delete({ documentId });
+    await notify(strapi, {
+      type: 'warehouse.product-deleted',
+      category: 'warehouse',
+      tone: 'warning',
+      title: 'Prodotto eliminato',
+      message: `${operatorName(operator)} ha eliminato ${product.name} dal catalogo.`,
+      metro: true,
+      operator: operator.documentId,
+    });
+
     ctx.body = { data: { documentId } };
   },
 
@@ -343,6 +376,16 @@ export default factories.createCoreController(UID, ({ strapi }) => {
         operator: operator.documentId,
       },
       status: 'published',
+    });
+
+    await notify(strapi, {
+      type: 'warehouse.stock-added',
+      category: 'warehouse',
+      tone: 'success',
+      title: 'Merce caricata in magazzino',
+      message: `${operatorName(operator)} ha caricato ${quantity} pezzi di ${product.name} presso ${place.name}.`,
+      places: [place.documentId],
+      operator: operator.documentId,
     });
 
     ctx.status = 201;
@@ -479,6 +522,16 @@ export default factories.createCoreController(UID, ({ strapi }) => {
         products: [product.documentId],
       },
       status: 'published',
+    });
+
+    await notify(strapi, {
+      type: 'request.created',
+      category: 'requests',
+      title: 'Nuova richiesta a Metro',
+      message: `${operatorName(operator)} ha richiesto ${quantity} pezzi di ${product.name} per ${operator.place.name}.`,
+      places: [operator.place.documentId],
+      metro: true,
+      operator: operator.documentId,
     });
 
     ctx.status = 201;
