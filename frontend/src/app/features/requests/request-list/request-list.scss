@@ -77,7 +77,27 @@ svg {
 
 .filter {
   height: 34px;
-  padding: 0 13px;
+  padding: 0 6px 0 13px;
+
+  &.active {
+    color: $color-accent;
+    border-color: $color-accent;
+  }
+
+  select {
+    max-width: 190px;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    background: none;
+    border: none;
+    outline: none;
+  }
+
+  &:focus-within {
+    border-color: $color-accent;
+    box-shadow: 0 0 0 3px rgba($color-accent, 0.12);
+  }
 }
 
 .tabs {
@@ -173,8 +193,30 @@ small {
   color: $ink-muted;
 }
 
+tbody tr {
+  cursor: pointer;
+}
+
 tbody tr:hover td {
   background: #fafafa;
+}
+
+.product {
+  display: block;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+tr.empty {
+  cursor: default;
+
+  td {
+    height: 120px;
+    color: $ink-muted;
+    text-align: center;
+    background: none;
+  }
 }
 
 tr.selected {

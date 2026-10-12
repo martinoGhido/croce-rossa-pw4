@@ -108,6 +108,28 @@ svg {
   color: $ink-muted;
 }
 
+.alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 8px 8px 8px 14px;
+  color: #991b1b;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+
+  + .workspace {
+    margin-top: 16px;
+  }
+}
+
+.btn:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 389px;

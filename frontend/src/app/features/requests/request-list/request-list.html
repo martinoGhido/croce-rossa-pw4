@@ -11,28 +11,42 @@
       <circle cx="6.4" cy="6.4" r="4.7" />
       <path d="M12.2 12.2 9.7 9.7" />
     </svg>
-    <span class="visually-hidden">Cerca negozio o numero richiesta</span>
-    <input type="search" placeholder="Cerca negozio o n. richiesta" />
+    <span class="visually-hidden">Cerca negozio, prodotto o numero richiesta</span>
+    <input
+      #search
+      type="search"
+      placeholder="Cerca negozio o prodotto"
+      [value]="store.query()"
+      (input)="store.setQuery(search.value)"
+    />
   </label>
 
-  <button type="button" class="btn filter">
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M14.7 2H1.3l5.4 6.3v4.4L9.3 14V8.3z" />
-    </svg>
-    Filtri
-  </button>
+  @if (!store.ownShop()) {
+    <label class="btn filter" [class.active]="store.shopFilter()">
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M14.7 2H1.3l5.4 6.3v4.4L9.3 14V8.3z" />
+      </svg>
+      <span class="visually-hidden">Filtra per negozio</span>
+      <select #shop [value]="store.shopFilter()" (change)="store.setShopFilter(shop.value)">
+        <option value="">Tutti i negozi</option>
+        @for (option of store.shops(); track option.documentId) {
+          <option [value]="option.documentId">{{ option.name }}</option>
+        }
+      </select>
+    </label>
+  }
 </div>
 
 <div class="tabs" role="tablist" aria-label="Filtra per stato">
-  @for (tab of tabs; track tab.label) {
+  @for (tab of tabs; track tab.id) {
     <button
       type="button"
       class="tab"
       role="tab"
-      [attr.aria-selected]="activeTab() === tab.label"
-      (click)="activeTab.set(tab.label)"
+      [attr.aria-selected]="store.tab() === tab.id"
+      (click)="store.setTab(tab.id)"
     >
-      {{ tab.label }} <span class="count">{{ tab.count }}</span>
+      {{ tab.label }} <span class="count">{{ store.counts()[tab.id] ?? 0 }}</span>
     </button>
   }
 </div>
@@ -43,35 +57,49 @@
       <tr>
         <th scope="col">Richiesta</th>
         <th scope="col">Negozio</th>
-        <th scope="col">Prodotti</th>
+        <th scope="col">Prodotto</th>
         <th scope="col">Stato</th>
         <th scope="col"><span class="visually-hidden">Apri</span></th>
       </tr>
     </thead>
     <tbody>
-      @for (row of requests; track row.id) {
-        <tr [class.selected]="row.id === selectedId">
+      @for (row of store.pageRows(); track row.documentId) {
+        <tr
+          [class.selected]="row.documentId === store.selectedId()"
+          (click)="store.selectedId.set(row.documentId)"
+        >
           <td>
-            <strong>{{ row.id }}</strong>
-            <small>{{ row.date }}</small>
+            <strong>{{ row.code }}</strong>
+            <small>{{ formatDate(row.createdDate) }}</small>
           </td>
           <td>
-            <span>{{ row.shop }}</span>
-            <small>{{ row.people }} persone assistite</small>
+            <span>{{ row.shop?.name ?? 'Negozio non indicato' }}</span>
+            <small>{{ store.peopleOf(row) }} persone assistite</small>
           </td>
           <td>
-            <span>{{ row.products }} prodotti</span>
-            <small>{{ row.pieces }} pezzi</small>
+            <span class="product">
+              {{ row.products[0]?.name ?? 'Nessun prodotto' }}
+              @if (row.products.length > 1) {
+                e altri {{ row.products.length - 1 }}
+              }
+            </span>
+            <small>{{ totalPieces(row) }} pezzi</small>
           </td>
           <td>
             <span class="pill" [class]="'pill--' + statuses[row.status].tone">{{ statuses[row.status].label }}</span>
           </td>
           <td>
-            <button type="button" class="icon-btn go" [attr.aria-label]="'Apri la richiesta ' + row.id">
+            <button type="button" class="icon-btn go" [attr.aria-label]="'Apri la richiesta ' + row.code">
               <svg viewBox="0 0 6 10" aria-hidden="true">
                 <path d="M1 9l4-4-4-4" />
               </svg>
             </button>
+          </td>
+        </tr>
+      } @empty {
+        <tr class="empty">
+          <td colspan="5">
+            {{ store.loading() ? 'Caricamento delle richieste…' : 'Nessuna richiesta trovata' }}
           </td>
         </tr>
       }
@@ -80,16 +108,38 @@
 </div>
 
 <div class="foot">
-  <span>1–8 di 11 richieste</span>
+  <span>
+    @if (store.filtered().length) {
+      {{ range() }} di {{ store.filtered().length }} richieste
+    }
+  </span>
   <nav class="pager" aria-label="Pagine">
-    <button type="button" aria-label="Pagina precedente" disabled>
+    <button
+      type="button"
+      aria-label="Pagina precedente"
+      [disabled]="store.currentPage() === 1"
+      (click)="store.page.set(store.currentPage() - 1)"
+    >
       <svg viewBox="0 0 6 10" aria-hidden="true">
         <path d="M5 9 1 5l4-4" />
       </svg>
     </button>
-    <button type="button" aria-current="page" aria-label="Pagina 1">1</button>
-    <button type="button" aria-label="Pagina 2">2</button>
-    <button type="button" aria-label="Pagina successiva">
+    @for (page of pages(); track page) {
+      <button
+        type="button"
+        [attr.aria-current]="page === store.currentPage() ? 'page' : null"
+        [attr.aria-label]="'Pagina ' + page"
+        (click)="store.page.set(page)"
+      >
+        {{ page }}
+      </button>
+    }
+    <button
+      type="button"
+      aria-label="Pagina successiva"
+      [disabled]="store.currentPage() === store.pageCount()"
+      (click)="store.page.set(store.currentPage() + 1)"
+    >
       <svg viewBox="0 0 6 10" aria-hidden="true">
         <path d="M1 9l4-4-4-4" />
       </svg>

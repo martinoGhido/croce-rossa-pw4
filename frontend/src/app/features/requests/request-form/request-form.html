@@ -1,0 +1,71 @@
+<dialog #dialog aria-labelledby="request-form-title" (close)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="head">
+      <h2 id="request-form-title">Nuova richiesta</h2>
+      <button type="button" class="icon-btn" aria-label="Chiudi" (click)="dialog.close()">
+        <svg viewBox="0 0 10 10" aria-hidden="true">
+          <path d="M9 1 1 9M1 1l8 8" />
+        </svg>
+      </button>
+    </div>
+
+    @if (store.freeProducts().length) {
+      <label for="request-place">Negozio</label>
+      @if (store.ownShop(); as shop) {
+        <p class="fixed">{{ shop.name }}</p>
+      } @else {
+        <select id="request-place" formControlName="place" autofocus>
+          <option value="" disabled>Scegli un negozio</option>
+          @for (shop of store.shops(); track shop.documentId) {
+            <option [value]="shop.documentId">{{ shop.name }}</option>
+          }
+        </select>
+      }
+
+      <label for="request-product">Prodotto</label>
+      <select id="request-product" formControlName="product" autofocus>
+        <option value="" disabled>Scegli un prodotto</option>
+        @for (product of store.freeProducts(); track product.documentId) {
+          <option [value]="product.documentId">{{ product.name }}</option>
+        }
+      </select>
+
+      <label for="request-pieces">Pezzi</label>
+      <input id="request-pieces" type="number" min="1" step="1" formControlName="quantity" />
+      @if (product(); as product) {
+        <p class="hint" [class.warn]="quota() !== null && form.controls.quantity.value > quota()!">
+          {{ product.stock }} pezzi in Metro
+          @if (quota() !== null) {
+            · quota di {{ quota() }} pezzi per richiesta
+          }
+        </p>
+      }
+
+      <label for="request-mode">Modalità</label>
+      <select id="request-mode" formControlName="mode">
+        @for (mode of modes; track mode[0]) {
+          <option [value]="mode[0]">{{ mode[1] }}</option>
+        }
+      </select>
+
+      @if (form.invalid && form.touched) {
+        <p class="error" role="alert">Scegli negozio e prodotto e indica un numero intero di pezzi.</p>
+      }
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+
+      <div class="actions">
+        <button type="button" class="btn" (click)="dialog.close()">Annulla</button>
+        <button type="submit" class="btn btn--primary" [disabled]="saving()">
+          {{ saving() ? 'Invio in corso…' : 'Invia richiesta' }}
+        </button>
+      </div>
+    } @else {
+      <p class="fixed">Tutti i prodotti sono già presenti in una richiesta: non ce ne sono altri da chiedere.</p>
+      <div class="actions">
+        <button type="button" class="btn" (click)="dialog.close()">Chiudi</button>
+      </div>
+    }
+  </form>
+</dialog>
