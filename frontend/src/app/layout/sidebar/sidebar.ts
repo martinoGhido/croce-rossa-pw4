@@ -33,4 +33,10 @@ export class Sidebar {
     const role = this.auth.operator()?.role?.replace(/,+$/, '').trim();
     return this.allItems.filter((item) => !item.adminOnly || role === 'admin-negozio');
   });
+  protected readonly canViewSettings = computed(
+    () => {
+      const role = this.auth.operator()?.role?.trim().replace(/,+$/, '').trim();
+      return role === 'admin-metro' || role === 'super-admin' || role === 'admin-negozio';
+    },
+  );
 }

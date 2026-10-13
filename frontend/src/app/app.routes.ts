@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth';
+import { metroAdminGuard } from '@core/guards/metro-admin';
 import { shopAdminGuard } from '@core/guards/shop-admin';
 
 export const routes: Routes = [
@@ -40,6 +41,12 @@ export const routes: Routes = [
         title: 'Notifiche | Gruppo 4 Croce',
         loadComponent: () =>
           import('@features/notifications/notifications').then((m) => m.Notifications),
+      },
+      {
+        path: 'impostazioni',
+        title: 'Impostazioni | Gruppo 4 Croce',
+        canActivate: [metroAdminGuard],
+        loadComponent: () => import('@features/settings/settings').then((m) => m.Settings),
       },
       {
         path: 'beneficiari',

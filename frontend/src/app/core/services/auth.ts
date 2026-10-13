@@ -31,6 +31,11 @@ export class Auth {
     sessionStorage.removeItem(STORAGE_KEY);
     sessionStorage.removeItem(TOKEN_KEY);
   }
+  
+  updateOperator(operator: Operator): void {
+    this.current.set(operator);
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(operator));
+  }
 
   private restore(): Operator | null {
     try {

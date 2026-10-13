@@ -30,6 +30,33 @@ export default factories.createCoreController(UID, ({ strapi }) => {
     return operator;
   };
 
+  const requireSettingsAdmin = async (ctx: any) => {
+    const operatorId = ctx.state.operatorDocumentId;
+    const operator = typeof operatorId === 'string'
+      ? await strapi.documents(UID).findOne({ documentId: operatorId, status: 'published' })
+      : null;
+    if (!operator) {
+      ctx.unauthorized('Sessione operatore non valida');
+      return null;
+    }
+    const role = operator.role?.trim().replace(/,+$/, '').trim();
+    if (role !== METRO_ADMIN_ROLE && role !== 'super-admin' && role !== SHOP_ADMIN_ROLE) {
+      ctx.forbidden('Operazione riservata agli amministratori');
+      return null;
+    }
+    return operator;
+  };
+
+  const requireSuperAdmin = async (ctx: any) => {
+    const operator = await requireSettingsAdmin(ctx);
+    if (!operator) return null;
+    if (operator.role?.trim().replace(/,+$/, '').trim() !== 'super-admin') {
+      ctx.forbidden('Solo il super-admin può modificare le impostazioni');
+      return null;
+    }
+    return operator;
+  };
+
   return {
   async login(ctx) {
     const { identifier, password } = ctx.request.body ?? {};
@@ -150,6 +177,218 @@ export default factories.createCoreController(UID, ({ strapi }) => {
         places,
       },
     };
+  },
+
+  async settings(ctx) {
+    const operator = await requireSettingsAdmin(ctx);
+    if (!operator) return;
+
+    const profile = await strapi.documents(UID).findOne({
+      documentId: operator.documentId,
+      status: 'published',
+      populate: { place: true },
+    });
+    if (!profile) return ctx.unauthorized('Sessione operatore non valida');
+
+    const role = profile.role?.trim().replace(/,+$/, '').trim();
+    const profilePlace = relation(profile.place);
+    const placeId = profilePlace?.documentId;
+    const toSettingsOperator = (item: any) => {
+      const place = relation(item.place);
+      return {
+        documentId: item.documentId,
+        username: item.username,
+        email: item.email,
+        name: item.name ?? '',
+        surname: item.surname ?? '',
+        role: item.role,
+        place: place ? { documentId: place.documentId, name: place.name } : null,
+      };
+    };
+    const profileData = toSettingsOperator(profile);
+
+    if (role === SHOP_ADMIN_ROLE) {
+      const operators = placeId
+        ? await strapi.documents(UID).findMany({
+            status: 'published',
+            sort: 'name',
+            filters: { place: { documentId: placeId } },
+            populate: { place: true },
+          })
+        : [];
+      ctx.body = {
+        data: {
+          profile: profileData,
+          places: [],
+          operators: operators.map(toSettingsOperator),
+          products: [],
+          categories: [],
+          summary: { products: 0, categories: 0, transferLimits: 0, operators: operators.length },
+        },
+      };
+      return;
+    }
+
+    const scopedOperators = role === 'super-admin'
+      ? strapi.documents(UID).findMany({ status: 'published', sort: 'name', populate: { place: true } })
+      : placeId
+        ? strapi.documents(UID).findMany({
+            status: 'published',
+            sort: 'name',
+            filters: { place: { documentId: placeId } },
+            populate: { place: true },
+          })
+        : Promise.resolve([]);
+    const [places, products, categories, transferLimits, operators] = await Promise.all([
+      strapi.documents('api::place.place').findMany({ sort: 'name', populate: { config: true } }),
+      strapi.documents('api::product.product').findMany({
+        status: 'published',
+        sort: 'name',
+        populate: { category: true, transfer_limit: true },
+      }),
+      strapi.documents('api::category.category').findMany({ status: 'published', sort: 'name' }),
+      strapi.documents('api::transfer-limit.transfer-limit').findMany({ status: 'published' }),
+      scopedOperators,
+    ]);
+
+    ctx.body = {
+      data: {
+        profile: profileData,
+        places: places.map((place) => ({
+          documentId: place.documentId,
+          name: place.name,
+          address: place.addres ?? '',
+          windowDays: relation(place.config)?.window_days ?? 30,
+        })),
+        operators: operators.map(toSettingsOperator),
+        products: products.map((product) => ({
+          documentId: product.documentId,
+          name: product.name,
+          category: relation(product.category)?.name ?? 'Senza categoria',
+          unit: product.unit,
+          maxQuantity: relation(product.transfer_limit)?.max_quantity ?? null,
+        })),
+        categories: categories.map((category) => ({
+          documentId: category.documentId,
+          name: category.name,
+        })),
+        summary: {
+          products: products.length,
+          categories: categories.length,
+          transferLimits: transferLimits.length,
+          operators: operators.length,
+        },
+      },
+    };
+  },
+
+  async updateSettingsProfile(ctx) {
+    const operator = await requireSuperAdmin(ctx);
+    if (!operator) return;
+
+    const { name, surname, email } = ctx.request.body ?? {};
+    if ([name, surname, email].some((value) => typeof value !== 'string')) {
+      return ctx.badRequest('Nome, cognome ed email sono obbligatori');
+    }
+    const normalizedEmail = email.trim().toLocaleLowerCase('it');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return ctx.badRequest('Inserisci un indirizzo email valido');
+    }
+
+    const duplicate = await strapi.documents(UID).findMany({
+      filters: { email: { $eqi: normalizedEmail } },
+      status: 'published',
+    });
+    if (duplicate.some((item) => item.documentId !== operator.documentId)) {
+      return ctx.badRequest('Questa email è già associata a un altro operatore');
+    }
+
+    const updated = await strapi.documents(UID).update({
+      documentId: operator.documentId,
+      data: { name: name.trim(), surname: surname.trim(), email: normalizedEmail },
+      status: 'published',
+      populate: { place: true },
+    });
+    if (!updated) return ctx.notFound('Operatore non trovato');
+
+    ctx.body = {
+      data: {
+        documentId: updated.documentId,
+        username: updated.username,
+        email: updated.email,
+        name: updated.name ?? '',
+        surname: updated.surname ?? '',
+        role: updated.role,
+        place: relation(updated.place)
+          ? { documentId: relation(updated.place).documentId, name: relation(updated.place).name }
+          : null,
+      },
+    };
+  },
+
+  async updateSettingsPassword(ctx) {
+    const operator = await requireSuperAdmin(ctx);
+    if (!operator) return;
+
+    const { currentPassword, newPassword } = ctx.request.body ?? {};
+    if (typeof currentPassword !== 'string' || typeof newPassword !== 'string') {
+      return ctx.badRequest('Inserisci la password attuale e quella nuova');
+    }
+    if (newPassword.length < 8 || new TextEncoder().encode(newPassword).length > 72) {
+      return ctx.badRequest('La nuova password deve contenere almeno 8 caratteri e non superare 72 byte');
+    }
+    if (currentPassword === newPassword) return ctx.badRequest('La nuova password deve essere diversa da quella attuale');
+
+    const versions = await strapi.db.query(UID).findMany({
+      where: { documentId: operator.documentId },
+    });
+    const published = versions.find((version) => version.publishedAt);
+    const draft = versions.find((version) => !version.publishedAt && version.documentId === published?.documentId);
+    const hash = draft?.password ?? published?.password;
+    const userService = strapi.plugin('users-permissions').service('user');
+    if (!hash || !(await userService.validatePassword(currentPassword, hash))) {
+      return ctx.badRequest('La password attuale non è corretta');
+    }
+
+    await strapi.documents(UID).update({
+      documentId: operator.documentId,
+      data: { password: newPassword },
+      status: 'published',
+    });
+    ctx.body = { data: { updated: true } };
+  },
+
+  async updatePickupWindow(ctx) {
+    const operator = await requireSuperAdmin(ctx);
+    if (!operator) return;
+
+    const { placeId, windowDays } = ctx.request.body ?? {};
+    if (typeof placeId !== 'string' || !placeId) return ctx.badRequest('Seleziona una sede');
+    if (!Number.isInteger(windowDays) || windowDays < 1) {
+      return ctx.badRequest('I giorni tra i ritiri devono essere un numero intero maggiore di zero');
+    }
+
+    const place = await strapi.documents('api::place.place').findOne({
+      documentId: placeId,
+      populate: { config: true },
+    });
+    if (!place) return ctx.badRequest('Sede non trovata');
+
+    const config = relation(place.config);
+    if (config?.documentId) {
+      await strapi.documents('api::config.config').update({
+        documentId: config.documentId,
+        data: { window_days: windowDays },
+        status: 'published',
+      });
+    } else {
+      await strapi.documents('api::config.config').create({
+        data: { window_days: windowDays, places: [place.documentId] },
+        status: 'published',
+      });
+    }
+
+    ctx.body = { data: { placeId, windowDays } };
   },
 
   async createWarehouseProduct(ctx) {

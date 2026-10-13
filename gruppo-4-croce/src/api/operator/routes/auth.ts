@@ -44,6 +44,42 @@ export default {
       },
     },
     {
+      method: 'GET',
+      path: '/settings',
+      handler: 'operator.settings',
+      config: {
+        auth: false,
+        middlewares: ['global::operator-auth'],
+      },
+    },
+    {
+      method: 'PUT',
+      path: '/settings/pickup-window',
+      handler: 'operator.updatePickupWindow',
+      config: {
+        auth: false,
+        middlewares: ['global::operator-auth'],
+      },
+    },
+    {
+      method: 'PUT',
+      path: '/settings/profile',
+      handler: 'operator.updateSettingsProfile',
+      config: {
+        auth: false,
+        middlewares: ['global::operator-auth'],
+      },
+    },
+    {
+      method: 'PUT',
+      path: '/settings/password',
+      handler: 'operator.updateSettingsPassword',
+      config: {
+        auth: false,
+        middlewares: ['global::operator-auth'],
+      },
+    },
+    {
       method: 'POST',
       path: '/warehouse/products',
       handler: 'operator.createWarehouseProduct',
