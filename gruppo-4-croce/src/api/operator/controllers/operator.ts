@@ -66,11 +66,6 @@ export default factories.createCoreController(UID, ({ strapi }) => {
     return operator;
   };
 
-  // La merce si carica solo nel magazzino di Metro: ai negozi arriva con le richieste.
-  const outsideMetro = async (placeId: unknown): Promise<boolean> =>
-    !!placeId && placeId !== (await metroPlace(strapi))?.documentId;
-  const METRO_ONLY = 'Puoi gestire solo il magazzino di Metro';
-
   return {
   async login(ctx) {
     const { identifier, password } = ctx.request.body ?? {};
@@ -168,10 +163,8 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       status: 'published',
       populate: { place: true },
     });
-    const metroOfViewer = metroOperators.find((operator) => operator.place)?.place;
-    const visiblePlace = can(viewer, 'manageWarehouse') ? metroOfViewer : viewer?.place;
     const visibleStorages = allStorages.filter(
-      (storage) => !!visiblePlace && relation(storage.place)?.documentId === visiblePlace.documentId,
+      (storage) => can(viewer, 'manageWarehouse') || relation(storage.place)?.documentId === viewer?.place?.documentId,
     );
 
     const storagesByProduct = new Map<string, any[]>();
@@ -206,10 +199,7 @@ export default factories.createCoreController(UID, ({ strapi }) => {
           reservationStock: metroStock.get(product.documentId) ?? 0,
         })),
         categories,
-        // Le sedi in cui si può caricare merce: solo Metro.
-        places: can(viewer, 'manageWarehouse')
-          ? places.filter((place) => place.documentId === metroOfViewer?.documentId)
-          : [],
+        places: can(viewer, 'manageWarehouse') ? places : [],
       },
     };
   },
@@ -508,8 +498,6 @@ export default factories.createCoreController(UID, ({ strapi }) => {
     if (quantity > 0 && (typeof place !== 'string' || !place)) {
       return ctx.badRequest('Seleziona il magazzino della giacenza iniziale');
     }
-    if (await outsideMetro(place)) return ctx.forbidden(METRO_ONLY);
-
     const [categoryRecord, placeRecord] = await Promise.all([
       strapi.documents('api::category.category').findOne({ documentId: category, status: 'published' }),
       place ? strapi.documents('api::place.place').findOne({ documentId: place }) : Promise.resolve(null),
@@ -567,8 +555,6 @@ export default factories.createCoreController(UID, ({ strapi }) => {
     if (typeof category !== 'string' || !category) return ctx.badRequest('Seleziona una categoria');
     if (!Number.isInteger(quantity) || quantity < 0) return ctx.badRequest('La quantità deve essere un intero uguale o maggiore di zero');
     if (typeof place !== 'string' || !place) return ctx.badRequest('Seleziona il magazzino');
-    if (await outsideMetro(place)) return ctx.forbidden(METRO_ONLY);
-
     const [categoryRecord, placeRecord] = await Promise.all([
       strapi.documents('api::category.category').findOne({ documentId: category, status: 'published' }),
       strapi.documents('api::place.place').findOne({ documentId: place }),
@@ -673,8 +659,6 @@ export default factories.createCoreController(UID, ({ strapi }) => {
     const { quantity, place: placeId } = ctx.request.body ?? {};
     if (!Number.isInteger(quantity) || quantity < 1) return ctx.badRequest('Inserisci una quantità intera maggiore di zero');
     if (typeof placeId !== 'string' || !placeId) return ctx.badRequest('Seleziona il magazzino');
-    if (await outsideMetro(placeId)) return ctx.forbidden(METRO_ONLY);
-
     const [product, place] = await Promise.all([
       strapi.documents('api::product.product').findOne({ documentId, status: 'published' }),
       strapi.documents('api::place.place').findOne({ documentId: placeId }),

@@ -142,8 +142,16 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
     storages.reduce((sum, storage) => sum + (storage.quantity ?? 0), 0);
 
   // Giacenze della sede sommate per prodotto, in ordine alfabetico.
-  const stockOf = (storages: any[]): StockLine[] => {
+  const stockOf = (storages: any[], products: any[] = []): StockLine[] => {
     const stock = new Map<string, StockLine>();
+    for (const product of products) {
+      stock.set(product.documentId, {
+        documentId: product.documentId,
+        name: product.name,
+        category: product.category?.name ?? 'Senza categoria',
+        quantity: 0,
+      });
+    }
     for (const storage of storages) {
       const product = storage.product;
       if (!product) continue;
@@ -176,7 +184,7 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
       }
 
       const atShop = { place: { documentId: shop.documentId } };
-      const [todays, recent, storages, orders] = await Promise.all([
+      const [todays, recent, storages, orders, products] = await Promise.all([
         published('api::distribution.distribution', {
           filters: { ...atShop, delivery_date: today() },
           populate: { beneficiary: true },
@@ -193,6 +201,7 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
           sort: 'creation_date:desc',
           populate: { products: true, status_id: true },
         }),
+        published('api::product.product', { populate: { category: true } }),
       ]);
 
       // Persone servite oggi: i nuclei dei beneficiari che hanno ritirato, contati una volta.
@@ -217,7 +226,7 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
             products: (order.products ?? []).map((product: any) => product.name),
           }))
           .filter((order) => INCOMING.includes(order.status)),
-        stock: stockOf(storages),
+        stock: stockOf(storages, products),
         recent: recent.map(toPickup),
       };
     },

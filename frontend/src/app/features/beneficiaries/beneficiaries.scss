@@ -47,6 +47,18 @@ svg {
   color: $ink-muted;
 }
 
+.beneficiary-link {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: $color-accent;
+    text-decoration: underline;
+    outline: none;
+  }
+}
+
 .page-head {
   display: flex;
   align-items: flex-start;
@@ -335,6 +347,15 @@ tbody tr:hover td {
   background: #fafafa;
 }
 
+tbody tr:not(.empty) {
+  cursor: pointer;
+
+  &:focus-visible td {
+    outline: 2px solid $color-accent;
+    outline-offset: -2px;
+  }
+}
+
 tr.selected td {
   background: #fef2f2;
 }
@@ -373,11 +394,17 @@ input[type='checkbox'] {
 
 .person {
   padding: 12px 14px;
+  cursor: pointer;
   border: 1px solid $line;
   border-radius: 8px;
   transition:
     background-color $motion-fast $ease-standard,
     border-color $motion-fast $ease-standard;
+
+  &:focus-visible {
+    outline: 2px solid $color-accent;
+    outline-offset: 2px;
+  }
 
   &.selected {
     background: #fef2f2;

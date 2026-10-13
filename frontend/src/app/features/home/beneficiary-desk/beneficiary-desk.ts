@@ -4,6 +4,7 @@ import {
   computed,
   inject,
   input,
+  OnInit,
   output,
   signal,
 } from '@angular/core';
@@ -28,11 +29,13 @@ const SEARCH_DELAY_MS = 250;
   styleUrl: './beneficiary-desk.scss',
   templateUrl: './beneficiary-desk.html',
 })
-export class BeneficiaryDesk {
+export class BeneficiaryDesk implements OnInit {
   private readonly api = inject(Api);
 
   /** Giacenze del negozio da cui si può consegnare. */
   readonly stock = input.required<StockRow[]>();
+  /** Codice da aprire direttamente quando lo sportello è usato dalla scheda beneficiario. */
+  readonly initialCode = input('');
   /** `false` per chi non ha una sede: può solo consultare. */
   readonly canServe = input.required<boolean>();
   /** Nome della sede, mostrato come luogo del ritiro. */
@@ -64,17 +67,20 @@ export class BeneficiaryDesk {
   private searchTimer?: ReturnType<typeof setTimeout>;
   private searchCount = 0;
 
+  ngOnInit(): void {
+    const code = this.initialCode().trim();
+    if (code) this.search(code);
+  }
+
   protected readonly age = computed(() => ageOf(this.selected()?.birthDate ?? null));
   protected readonly lastPickup = computed(() => this.selected()?.history[0] ?? null);
   protected readonly olderPickups = computed(() => this.selected()?.history.slice(1) ?? []);
 
-  /** Prodotti consegnabili: quelli con giacenza, più quelli già messi nel ritiro. */
+  /** Prodotti censiti nella giacenza della sede, inclusi quelli momentaneamente esauriti. */
   protected readonly products = computed(() => {
     const filter = this.productFilter().trim().toLowerCase();
     return this.stock().filter(
-      (row) =>
-        (row.quantity > 0 || this.quantities()[row.documentId]) &&
-        (!filter || `${row.name} ${row.category}`.toLowerCase().includes(filter)),
+      (row) => !filter || `${row.name} ${row.category}`.toLowerCase().includes(filter),
     );
   });
   /** Consigli ancora da applicare: spariscono quando la quantità scelta li raggiunge. */
@@ -83,7 +89,7 @@ export class BeneficiaryDesk {
       (suggestion) => (this.quantities()[suggestion.product] ?? 0) < suggestion.quantity,
     ),
   );
-  protected readonly hasStock = computed(() => this.stock().some((row) => row.quantity > 0));
+  protected readonly hasProducts = computed(() => this.stock().length > 0);
   protected readonly lines = computed(() =>
     Object.entries(this.quantities())
       .filter(([, quantity]) => quantity > 0)
@@ -116,6 +122,9 @@ export class BeneficiaryDesk {
             if (count !== this.searchCount) return;
             this.results.set(beneficiaries);
             this.searching.set(false);
+            const initialCode = this.initialCode().trim().toUpperCase();
+            const initial = beneficiaries.find((person) => person.code.toUpperCase() === initialCode);
+            if (initial) this.select(initial);
           },
           error: (response: HttpErrorResponse) => {
             if (count !== this.searchCount) return;

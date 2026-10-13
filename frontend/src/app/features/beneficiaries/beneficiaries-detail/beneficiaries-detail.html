@@ -1,0 +1,26 @@
+<main class="page">
+  <header class="page-head">
+    <div>
+      <a class="back" routerLink="/beneficiari">← Beneficiari</a>
+      <h1>Profilo beneficiario</h1>
+      <p>Consulta la scheda e registra la consegna dei prodotti.</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="alert" role="alert">
+      <span>{{ error() }}</span>
+      <button type="button" class="btn" (click)="load()">Riprova</button>
+    </div>
+  } @else if (loading()) {
+    <p class="state" role="status">Caricamento della scheda…</p>
+  } @else {
+    <app-beneficiary-desk
+      [initialCode]="code()"
+      [stock]="overview().stock"
+      [canServe]="!!overview().shop"
+      [shopName]="overview().shop?.name ?? ''"
+      (registered)="refreshStock()"
+    />
+  }
+</main>

@@ -66,6 +66,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('@features/beneficiaries/beneficiaries').then((m) => m.Beneficiaries),
       },
+      {
+        path: 'beneficiari/:documentId',
+        title: 'Dettaglio beneficiario | Gruppo 4 Croce',
+        loadComponent: () =>
+          import('@features/beneficiaries/beneficiaries-detail/beneficiaries-detail').then(
+            (m) => m.BeneficiariesDetail,
+          ),
+      },
     ],
   },
   {

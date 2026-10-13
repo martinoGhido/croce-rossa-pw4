@@ -141,16 +141,24 @@
             </thead>
             <tbody>
               @for (row of pageRows(); track row.documentId) {
-                <tr [class.selected]="selected().has(row.documentId)">
+                <tr
+                  [class.selected]="selected().has(row.documentId)"
+                  tabindex="0"
+                  [attr.aria-label]="'Apri il profilo di ' + row.code"
+                  (click)="openBeneficiary(row)"
+                  (keydown.enter)="openBeneficiary(row)"
+                >
                   <td class="check">
                     <input
                       type="checkbox"
                       [attr.aria-label]="'Seleziona ' + row.code"
                       [checked]="selected().has(row.documentId)"
+                      (click)="$event.stopPropagation()"
+                      (keydown.enter)="$event.stopPropagation()"
                       (change)="toggle(row)"
                     />
                   </td>
-                  <td class="code">{{ row.code }}</td>
+                  <td class="code"><a class="beneficiary-link" [routerLink]="['/beneficiari', row.documentId]" (click)="$event.stopPropagation()">{{ row.code }}</a></td>
                   <td>{{ row.shop ?? '—' }}</td>
                   <td>{{ familyOf(row) }}</td>
                   <td>{{ formatDate(row.lastDelivery) }}</td>
@@ -170,15 +178,24 @@
       } @else {
         <ul class="cards">
           @for (row of pageRows(); track row.documentId) {
-            <li class="person" [class.selected]="selected().has(row.documentId)">
+            <li
+              class="person"
+              [class.selected]="selected().has(row.documentId)"
+              tabindex="0"
+              [attr.aria-label]="'Apri il profilo di ' + row.code"
+              (click)="openBeneficiary(row)"
+              (keydown.enter)="openBeneficiary(row)"
+            >
               <div class="person-head">
                 <input
                   type="checkbox"
                   [attr.aria-label]="'Seleziona ' + row.code"
                   [checked]="selected().has(row.documentId)"
+                  (click)="$event.stopPropagation()"
+                  (keydown.enter)="$event.stopPropagation()"
                   (change)="toggle(row)"
                 />
-                <strong>{{ row.code }}</strong>
+                <a class="beneficiary-link" [routerLink]="['/beneficiari', row.documentId]" (click)="$event.stopPropagation()"><strong>{{ row.code }}</strong></a>
                 <span class="pill" [class]="'pill--' + statuses[row.status].tone">{{ statuses[row.status].label }}</span>
               </div>
               <dl>

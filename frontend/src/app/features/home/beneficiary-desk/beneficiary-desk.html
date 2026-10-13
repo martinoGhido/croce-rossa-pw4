@@ -5,7 +5,7 @@
     </svg>
     Beneficiario in negozio
   </h2>
-  @if (selected()) {
+  @if (selected() && !initialCode()) {
     <button type="button" class="btn" (click)="clear()">Cambia beneficiario</button>
   }
 </div>
@@ -125,7 +125,7 @@
       <form class="pickup" (submit)="$event.preventDefault(); submit(person)">
         <div class="pickup-head">
           <h3>Cosa ritira oggi</h3>
-          @if (hasStock()) {
+          @if (hasProducts()) {
             <label class="filter">
               <span class="visually-hidden">Filtra i prodotti</span>
               <input
@@ -179,7 +179,7 @@
           </section>
         }
 
-        @if (hasStock()) {
+        @if (hasProducts()) {
           <ul class="products">
             @for (row of products(); track row.documentId) {
               <li [class.chosen]="quantities()[row.documentId]">

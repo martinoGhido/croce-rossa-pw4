@@ -19,7 +19,7 @@ const uid = {
 
 type ContentUid = (typeof uid)[keyof typeof uid];
 type SeedRecord = Record<string, unknown>;
-type SeedDocument = { documentId: string; username?: string; code?: string };
+type SeedDocument = { documentId: string; username?: string; code?: string; name?: string };
 type SeedDocumentService = {
   findMany(options?: { fields?: string[]; status?: 'published' }): Promise<SeedDocument[]>;
   create(options: { data: SeedRecord; status?: 'published' }): Promise<SeedDocument>;
@@ -53,6 +53,20 @@ async function ensureThree(
   return [...existing, ...created];
 }
 
+async function ensurePlaces(strapi: Core.Strapi, samples: SeedRecord[]): Promise<SeedDocument[]> {
+  const documents = strapi.documents(uid.place) as unknown as SeedDocumentService;
+  const existing = await documents.findMany({ fields: ['documentId', 'name'] });
+  const names = new Set(existing.map((place) => place.name));
+
+  for (const data of samples) {
+    if (names.has(data.name as string)) continue;
+    existing.push(await documents.create({ data }));
+    names.add(data.name as string);
+  }
+
+  return existing;
+}
+
 const connect = (documentId: string) => ({ connect: [documentId] });
 
 export async function seedDevelopmentData(strapi: Core.Strapi): Promise<void> {
@@ -64,11 +78,11 @@ export async function seedDevelopmentData(strapi: Core.Strapi): Promise<void> {
     { window_days: 45 },
     { window_days: 60 },
   ]);
-  const places = await ensureThree(strapi, uid.place, [
+  const places = await ensurePlaces(strapi, [
     { name: 'Croce Rossa - Centro', addres: 'Via Roma 10', config: connect(configs[0].documentId) },
     { name: 'Croce Rossa - Nord', addres: 'Via Milano 24', config: connect(configs[1].documentId) },
     { name: 'Croce Rossa - Sud', addres: 'Piazza Garibaldi 5', config: connect(configs[2].documentId) },
-  ], false);
+  ]);
   const categories = await ensureThree(strapi, uid.category, [
     { name: 'Alimentari' },
     { name: 'Igiene personale' },

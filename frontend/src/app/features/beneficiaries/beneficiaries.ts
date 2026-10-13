@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { Api } from '@core/services/api';
 import { can } from '@core/models/permissions';
 import { Auth } from '@core/services/auth';
@@ -23,7 +24,7 @@ const MONTHS = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', '
 const monthKey = (date: Date): string => `${date.getFullYear()}-${date.getMonth()}`;
 
 @Component({
-  imports: [BeneficiaryForm, CountUp],
+  imports: [BeneficiaryForm, CountUp, RouterLink],
   selector: 'app-beneficiaries',
   styleUrl: './beneficiaries.scss',
   templateUrl: './beneficiaries.html',
@@ -31,6 +32,7 @@ const monthKey = (date: Date): string => `${date.getFullYear()}-${date.getMonth(
 export class Beneficiaries {
   private readonly api = inject(Api);
   private readonly auth = inject(Auth);
+  private readonly router = inject(Router);
 
   protected readonly statuses = BENEFICIARY_STATUS;
   protected readonly statusOptions = Object.entries(BENEFICIARY_STATUS) as [
@@ -161,6 +163,10 @@ export class Beneficiaries {
       selected.add(beneficiary.documentId);
     }
     this.selected.set(selected);
+  }
+
+  protected openBeneficiary(beneficiary: Beneficiary): void {
+    this.router.navigate(['/beneficiari', beneficiary.documentId]);
   }
 
   protected toggleAllOnPage(): void {

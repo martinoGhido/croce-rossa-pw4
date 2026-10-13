@@ -1,0 +1,72 @@
+@use 'variables' as *;
+
+:host {
+  display: block;
+  color: $ink;
+}
+
+.page {
+  padding: 64px 24px 76px;
+}
+
+.page-head {
+  margin-bottom: 16px;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: $color-accent;
+  font-size: 0.8125rem;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+.page-head p {
+  margin: 4px 0 0;
+  color: $ink-3;
+  font-size: 0.875rem;
+}
+
+.state,
+.alert {
+  padding: 14px 16px;
+  background: $color-background;
+  border: 1px solid $line;
+  border-radius: 8px;
+}
+
+.alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: $ink;
+}
+
+.btn {
+  min-height: 36px;
+  padding: 0 12px;
+  color: $ink;
+  font: inherit;
+  background: $color-background;
+  border: 1px solid $line;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 32px 14px 48px;
+  }
+}
