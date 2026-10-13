@@ -1,5 +1,5 @@
 import { Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
-import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Auth } from '@core/services/auth';
 import { NotificationCenter } from '@core/services/notification-center';
 
@@ -7,7 +7,7 @@ import { NotificationCenter } from '@core/services/notification-center';
 const UNREAD_REFRESH_MS = 60_000;
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, RouterLinkActive],
   selector: 'app-topbar',
   styleUrl: './topbar.scss',
   templateUrl: './topbar.html',

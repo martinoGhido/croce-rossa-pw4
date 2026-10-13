@@ -77,12 +77,37 @@ nav {
   }
 }
 
-.settings {
-  margin-top: auto;
+// Maniglia che compare al passaggio del mouse: indica che la voce si può trascinare.
+.nav-item .grip {
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  stroke-width: 2.4;
+  cursor: grab;
+  opacity: 0;
+}
+
+.nav-item:hover .grip,
+.nav-item:focus-visible .grip {
+  opacity: 0.55;
+}
+
+// La voce trascinata lascia un segnaposto tratteggiato nel punto in cui verrà rilasciata.
+.nav-item.dragging {
+  color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.08);
+  outline: 1px dashed rgba(255, 255, 255, 0.6);
+  outline-offset: -1px;
+}
+
+// Durante il trascinamento le altre voci non reagiscono al passaggio del mouse.
+nav.sorting .nav-item:not(.dragging):not(.active):hover {
+  background: none;
 }
 
 .legal {
-  margin: 20px 0 0;
+  margin: auto 0 0;
+  padding-top: 20px;
   font-size: 0.5625rem;
   line-height: 1.4;
   opacity: 0.9;
@@ -112,8 +137,9 @@ nav .nav-item {
   @include stagger(8, 55ms, $motion-enter, ui-slide-in-left);
 }
 
-.settings {
-  animation: ui-slide-in-left $motion-enter $ease-out 440ms backwards;
+// Spostare una voce la reinserisce nella pagina: senza questo ripeterebbe l'ingresso.
+nav.reordered .nav-item {
+  animation: none;
 }
 
 .nav-item {
@@ -127,10 +153,12 @@ nav .nav-item {
   }
 
   svg {
-    transition: transform $motion-base $ease-out;
+    transition:
+      transform $motion-base $ease-out,
+      opacity $motion-base $ease-standard;
   }
 
-  &:hover svg {
+  &:hover svg:not(.grip) {
     transform: scale(1.12);
   }
 }

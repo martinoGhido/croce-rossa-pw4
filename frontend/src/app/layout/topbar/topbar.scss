@@ -23,7 +23,7 @@ svg {
   stroke-linejoin: round;
 }
 
-.bell {
+.icon-link {
   position: relative;
   display: flex;
   padding: 4px;
@@ -35,6 +35,12 @@ svg {
 
   &:hover {
     background: #f0f0f0;
+  }
+
+  // Pagina aperta in questo momento.
+  &.active {
+    color: $color-brand;
+    background: #fef2f2;
   }
 
   svg {
@@ -158,15 +164,29 @@ svg {
 
 // ---------- Animazioni ----------
 
-.bell {
-  transition: background-color $motion-base $ease-standard;
+.icon-link {
+  transition:
+    color $motion-base $ease-standard,
+    background-color $motion-base $ease-standard;
+}
 
+.bell {
   svg {
     transform-origin: 50% 10%;
   }
 
   &:hover svg {
     animation: ui-ring 700ms $ease-standard;
+  }
+}
+
+.gear {
+  svg {
+    transition: transform $motion-slow $ease-out;
+  }
+
+  &:hover svg {
+    transform: rotate(60deg);
   }
 }
 
