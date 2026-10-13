@@ -1,7 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { can } from '@core/models/permissions';
 import { Api } from '@core/services/api';
+import { Auth } from '@core/services/auth';
 import { Beneficiary } from '@features/beneficiaries/beneficiary';
 import { BeneficiaryDesk } from '@features/home/beneficiary-desk/beneficiary-desk';
 import { DeskOverview } from '@features/home/desk';
@@ -22,12 +24,14 @@ const EMPTY: DeskOverview = {
 })
 export class BeneficiariesDetail {
   private readonly api = inject(Api);
+  private readonly operator = inject(Auth).operator;
   private readonly documentId = inject(ActivatedRoute).snapshot.paramMap.get('documentId') ?? '';
 
   protected readonly overview = signal<DeskOverview>(EMPTY);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
   protected readonly code = signal('');
+  protected readonly canRegisterPickups = computed(() => can(this.operator(), 'registerPickups'));
 
   constructor() {
     this.load();

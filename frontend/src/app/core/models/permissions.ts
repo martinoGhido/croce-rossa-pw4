@@ -24,6 +24,10 @@ export const PERMISSIONS = {
   viewRequests: ADMINS,
   /** Solo gli intervistatori possono registrare nuovi beneficiari. */
   registerBeneficiaries: ['intervistatore'],
+  /** Cercare e filtrare i beneficiari. */
+  filterBeneficiaries: ['intervistatore'],
+  /** Registrare ritiri nelle sedi di negozio. */
+  registerPickups: ['admin-negozio', 'operatore'],
   /** Gestire le schede anagrafiche dei beneficiari. */
   manageBeneficiaries: [...ADMINS, 'intervistatore'],
   verifyBeneficiaries: ADMINS,

@@ -234,6 +234,9 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
     // Prodotti consigliati per un beneficiario, tra quelli in giacenza nella sede.
     async suggestions(ctx: any) {
       const operator = await currentOperator(ctx);
+      if (!permissions.can(operator, 'registerPickups')) {
+        return ctx.forbidden('Non puoi registrare ritiri');
+      }
       const [shop, beneficiary] = await Promise.all([
         placeOf(operator),
         strapi.documents('api::beneficiary.beneficiary').findOne({
@@ -307,6 +310,9 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
       const { beneficiary: beneficiaryId, items, report, motivation } = ctx.request.body ?? {};
 
       const operator = await currentOperator(ctx);
+      if (!permissions.can(operator, 'registerPickups')) {
+        return ctx.forbidden('Non puoi registrare ritiri');
+      }
       const shop = await placeOf(operator);
       if (!shop) return ctx.forbidden('Non sei assegnato a nessun negozio');
 

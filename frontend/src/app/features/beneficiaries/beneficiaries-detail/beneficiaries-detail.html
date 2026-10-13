@@ -18,7 +18,7 @@
     <app-beneficiary-desk
       [initialCode]="code()"
       [stock]="overview().stock"
-      [canServe]="!!overview().shop"
+      [canServe]="!!overview().shop && canRegisterPickups()"
       [shopName]="overview().shop?.name ?? ''"
       (registered)="refreshStock()"
     />

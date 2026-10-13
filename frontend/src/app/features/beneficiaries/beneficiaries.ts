@@ -21,6 +21,20 @@ const PAGE_SIZE = 8;
 const PENDING_PREVIEW = 3;
 const CHART_MONTHS = 6;
 const MONTHS = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+const EMPTY_FILTERS = {
+  code: '',
+  birthDate: '',
+  age: '',
+  place: '',
+  familySize: '',
+  childrenCount: '',
+  registeredAt: '',
+  status: '',
+  lastDelivery: '',
+  deliveries: '',
+  alerts: '',
+};
+type BeneficiaryFilter = keyof typeof EMPTY_FILTERS;
 
 const monthKey = (date: Date): string => `${date.getFullYear()}-${date.getMonth()}`;
 
@@ -51,8 +65,8 @@ export class Beneficiaries {
   protected readonly saving = signal(false);
   protected readonly error = signal('');
 
-  protected readonly query = signal('');
-  protected readonly statusFilter = signal<BeneficiaryStatus | ''>('');
+  protected readonly filters = signal({ ...EMPTY_FILTERS });
+  protected readonly hasFilters = computed(() => Object.values(this.filters()).some(Boolean));
   protected readonly view = signal<'list' | 'cards'>('list');
   protected readonly page = signal(1);
   protected readonly selected = signal<ReadonlySet<string>>(new Set());
@@ -62,18 +76,29 @@ export class Beneficiaries {
   protected readonly canVerify = computed(() => can(this.auth.operator(), 'verifyBeneficiaries'));
   /** Gli operatori semplici consultano i beneficiari ma non li iscrivono. */
   protected readonly canRegister = computed(() => can(this.auth.operator(), 'registerBeneficiaries'));
+  protected readonly canFilterBeneficiaries = computed(() =>
+    can(this.auth.operator(), 'filterBeneficiaries'),
+  );
   protected readonly canManageBeneficiaries = computed(() =>
     can(this.auth.operator(), 'manageBeneficiaries'),
   );
   protected readonly defaultPlaceId = computed(() => this.auth.operator()?.place?.documentId ?? '');
 
   protected readonly filtered = computed(() => {
-    const query = this.query().trim().toLowerCase();
-    const status = this.statusFilter();
+    const filters = this.filters();
     return this.beneficiaries().filter(
       (beneficiary) =>
-        (!status || beneficiary.status === status) &&
-        (!query || beneficiary.code.toLowerCase().includes(query)),
+        this.matches(beneficiary.code, filters.code) &&
+        this.matches(`${beneficiary.birthDate ?? ''} ${beneficiary.birthDate ? formatDate(beneficiary.birthDate) : ''}`, filters.birthDate) &&
+        this.matchesNumber(ageOf(beneficiary), filters.age) &&
+        this.matches(`${beneficiary.shop ?? ''} ${beneficiary.placeId}`, filters.place) &&
+        this.matchesNumber(beneficiary.familySize, filters.familySize) &&
+        this.matchesNumber(beneficiary.childrenCount, filters.childrenCount) &&
+        this.matches(`${beneficiary.registeredAt.slice(0, 10)} ${formatDateTime(beneficiary.registeredAt)}`, filters.registeredAt) &&
+        this.matches(`${beneficiary.status} ${BENEFICIARY_STATUS[beneficiary.status].label}`, filters.status) &&
+        this.matches(`${beneficiary.lastDelivery ?? ''} ${formatDate(beneficiary.lastDelivery)}`, filters.lastDelivery) &&
+        this.matchesNumber(beneficiary.deliveries, filters.deliveries) &&
+        this.matchesNumber(beneficiary.alerts, filters.alerts),
     );
   });
 
@@ -155,13 +180,13 @@ export class Beneficiaries {
     });
   }
 
-  protected setQuery(query: string): void {
-    this.query.set(query);
+  protected setFilter(field: BeneficiaryFilter, value: string): void {
+    this.filters.update((filters) => ({ ...filters, [field]: value }));
     this.page.set(1);
   }
 
-  protected setStatusFilter(status: string): void {
-    this.statusFilter.set(status as BeneficiaryStatus | '');
+  protected clearFilters(): void {
+    this.filters.set({ ...EMPTY_FILTERS });
     this.page.set(1);
   }
 
@@ -259,6 +284,16 @@ export class Beneficiaries {
 
   private withStatus(status: BeneficiaryStatus): Beneficiary[] {
     return this.beneficiaries().filter((beneficiary) => beneficiary.status === status);
+  }
+
+  private matches(value: string | number | null, filter: string): boolean {
+    const query = filter.trim().toLocaleLowerCase('it-IT');
+    return !query || String(value ?? '').toLocaleLowerCase('it-IT').includes(query);
+  }
+
+  private matchesNumber(value: number | null, filter: string): boolean {
+    const query = filter.trim();
+    return !query || (value !== null && Number.isFinite(Number(query)) && value === Number(query));
   }
 
   private fail(response: HttpErrorResponse): void {

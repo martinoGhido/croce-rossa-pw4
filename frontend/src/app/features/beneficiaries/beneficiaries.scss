@@ -171,16 +171,20 @@ svg {
   border-radius: 8px;
 }
 
-.search,
-.status-filter select {
+.field-filter input,
+.field-filter select {
+  width: 100%;
   height: 36px;
+  padding: 0 9px;
+  font: inherit;
+  color: $ink;
+  background: $color-background;
   border: 1px solid $line-strong;
   border-radius: 6px;
   transition:
     border-color $motion-fast $ease-standard,
     box-shadow $motion-fast $ease-standard;
 
-  &:focus-within,
   &:focus {
     border-color: $color-accent;
     outline: none;
@@ -188,42 +192,47 @@ svg {
   }
 }
 
-.search {
+.filter-panel {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.filter-panel-head {
   display: flex;
-  flex: 1;
   align-items: center;
-  gap: 10px;
-  min-width: 200px;
-  padding: 0 14px;
-  color: $ink-faint;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 0.75rem;
+}
 
-  svg {
-    width: 16px;
-    height: 16px;
-    stroke-width: 2;
-  }
+.clear-filters {
+  padding: 0;
+  font: inherit;
+  color: $color-brand;
+  cursor: pointer;
+  background: none;
+  border: 0;
 
-  input {
-    flex: 1;
-    min-width: 0;
-    font: inherit;
-    color: $ink;
-    background: none;
-    border: none;
-    outline: none;
-
-    &::placeholder {
-      color: $ink-faint;
-    }
+  &:disabled {
+    color: $ink-faint;
+    cursor: default;
   }
 }
 
-.status-filter select {
-  padding: 0 8px;
-  font: inherit;
-  color: $ink;
-  cursor: pointer;
-  background: $color-background;
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
+  gap: 10px;
+}
+
+.field-filter {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: $ink-2;
 }
 
 .view-toggle {

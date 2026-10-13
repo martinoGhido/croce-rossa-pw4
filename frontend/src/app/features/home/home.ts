@@ -50,6 +50,7 @@ export class Home {
 
   protected readonly shop = computed(() => this.overview().shop);
   protected readonly canRegister = computed(() => can(this.operator(), 'registerBeneficiaries'));
+  protected readonly canRegisterPickups = computed(() => can(this.operator(), 'registerPickups'));
   protected readonly canViewWarehouse = computed(() => can(this.operator(), 'viewWarehouse'));
   /** Ordini che il negozio può segnare come arrivati, prima degli altri. */
   protected readonly arrivals = computed(() =>

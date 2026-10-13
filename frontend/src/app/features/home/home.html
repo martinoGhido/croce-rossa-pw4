@@ -93,7 +93,7 @@
   <div class="workspace" [class.single]="!shop()" [attr.aria-busy]="loading()">
     <app-beneficiary-desk
       [stock]="overview().stock"
-      [canServe]="!!shop()"
+      [canServe]="!!shop() && canRegisterPickups()"
       [shopName]="shop()?.name ?? ''"
       (registered)="load()"
     />
