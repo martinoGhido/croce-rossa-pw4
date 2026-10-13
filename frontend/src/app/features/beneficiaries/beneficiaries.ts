@@ -8,6 +8,7 @@ import { CountUp } from '@shared/directives/count-up';
 import {
   BENEFICIARY_STATUS,
   Beneficiary,
+  BeneficiaryPlace,
   BeneficiaryStatus,
   ageOf,
   familyOf,
@@ -45,6 +46,7 @@ export class Beneficiaries {
   protected readonly ageOf = ageOf;
 
   protected readonly beneficiaries = signal<Beneficiary[]>([]);
+  protected readonly places = signal<BeneficiaryPlace[]>([]);
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
   protected readonly error = signal('');
@@ -55,10 +57,15 @@ export class Beneficiaries {
   protected readonly page = signal(1);
   protected readonly selected = signal<ReadonlySet<string>>(new Set());
   protected readonly formOpen = signal(false);
+  protected readonly editing = signal<Beneficiary | null>(null);
 
   protected readonly canVerify = computed(() => can(this.auth.operator(), 'verifyBeneficiaries'));
   /** Gli operatori semplici consultano i beneficiari ma non li iscrivono. */
   protected readonly canRegister = computed(() => can(this.auth.operator(), 'registerBeneficiaries'));
+  protected readonly canManageBeneficiaries = computed(() =>
+    can(this.auth.operator(), 'manageBeneficiaries'),
+  );
+  protected readonly defaultPlaceId = computed(() => this.auth.operator()?.place?.documentId ?? '');
 
   protected readonly filtered = computed(() => {
     const query = this.query().trim().toLowerCase();
@@ -136,9 +143,10 @@ export class Beneficiaries {
   }
 
   protected load(): void {
-    this.api.get<{ beneficiaries: Beneficiary[] }>('beneficiary-registry').subscribe({
-      next: ({ beneficiaries }) => {
+    this.api.get<{ beneficiaries: Beneficiary[]; places: BeneficiaryPlace[] }>('beneficiary-registry').subscribe({
+      next: ({ beneficiaries, places }) => {
         this.beneficiaries.set(beneficiaries);
+        this.places.set(places ?? []);
         this.loading.set(false);
         this.saving.set(false);
         this.error.set('');
@@ -190,12 +198,42 @@ export class Beneficiaries {
     });
   }
 
+  protected openForm(beneficiary: Beneficiary | null = null): void {
+    this.editing.set(beneficiary);
+    this.formOpen.set(true);
+  }
+
+  protected closeForm(): void {
+    this.formOpen.set(false);
+    this.editing.set(null);
+  }
+
+  protected deleteBeneficiary(beneficiary: Beneficiary): void {
+    if (!window.confirm(`Eliminare il beneficiario ${beneficiary.code}? L'operazione non si può annullare.`)) {
+      return;
+    }
+
+    this.saving.set(true);
+    this.error.set('');
+    this.api.delete(`beneficiary-registry/${beneficiary.documentId}`).subscribe({
+      next: () => {
+        this.selected.update((selected) => {
+          const next = new Set(selected);
+          next.delete(beneficiary.documentId);
+          return next;
+        });
+        this.load();
+      },
+      error: (response: HttpErrorResponse) => this.fail(response),
+    });
+  }
+
   /** Scarica in un CSV apribile con Excel i beneficiari selezionati o, se non ce ne sono, quelli filtrati. */
   protected export(): void {
     const selected = this.selected();
     const chosen = this.beneficiaries().filter((row) => selected.has(row.documentId));
     const rows = [
-      ['Codice', 'Negozio', 'Nucleo', 'Minori', 'Data di nascita', 'Ultimo ritiro', 'Ritiri', 'Stato'],
+      ['Codice', 'Sede affiliata', 'Nucleo', 'Minori', 'Data di nascita', 'Ultimo ritiro', 'Ritiri', 'Stato'],
       ...(chosen.length ? chosen : this.filtered()).map((row) => [
         row.code,
         row.shop ?? '',

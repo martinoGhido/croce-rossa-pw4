@@ -137,6 +137,13 @@ export default factories.createCoreController(UID, ({ strapi }) => {
   },
 
   async warehouse(ctx) {
+    const viewer: any = await strapi.documents(UID).findOne({
+      documentId: ctx.state.operatorDocumentId,
+      status: 'published',
+      populate: { place: true },
+    });
+    if (!can(viewer, 'viewWarehouse')) return ctx.forbidden('Non puoi accedere al magazzino');
+
     const [productRecords, allStorages, categories, places, metroOperators] = await Promise.all([
       strapi.documents('api::product.product').findMany({
         status: 'published',
@@ -158,11 +165,6 @@ export default factories.createCoreController(UID, ({ strapi }) => {
     ]);
     // Ognuno vede le giacenze della propria sede; chi gestisce Metro vede quelle di Metro.
     // Nessuno, nemmeno il super admin, vede il magazzino di un negozio che non è il suo.
-    const viewer: any = await strapi.documents(UID).findOne({
-      documentId: ctx.state.operatorDocumentId,
-      status: 'published',
-      populate: { place: true },
-    });
     const visibleStorages = allStorages.filter(
       (storage) => can(viewer, 'manageWarehouse') || relation(storage.place)?.documentId === viewer?.place?.documentId,
     );
@@ -173,9 +175,9 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       if (productId) storagesByProduct.set(productId, [...(storagesByProduct.get(productId) ?? []), storage]);
     }
     const withStorages = productRecords.map((product) => ({ ...product, storages: storagesByProduct.get(product.documentId) ?? [] }));
-    // Operatori e intervistatori vedono solo ciò che il loro negozio ha; gli admin anche il resto
+    // Gli operatori vedono solo ciò che il loro negozio ha; gli admin anche il resto
     // del catalogo, che serve per ordinare o caricare la merce.
-    const products = ['intervistatore', 'operatore'].includes(roleOf(viewer))
+    const products = roleOf(viewer) === 'operatore'
       ? withStorages.filter((product) => product.storages.length)
       : withStorages;
     const metro = metroOperators.find((operator) => operator.place)?.place;

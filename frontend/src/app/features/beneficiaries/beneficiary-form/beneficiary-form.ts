@@ -4,12 +4,15 @@ import {
   ElementRef,
   afterNextRender,
   inject,
+  input,
+  OnInit,
   output,
   signal,
   viewChild,
 } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Api } from '@core/services/api';
+import { Beneficiary, BeneficiaryPlace } from '../beneficiary';
 
 /** Finestra per registrare un'iscrizione, che resta in attesa di verifica. */
 @Component({
@@ -18,10 +21,13 @@ import { Api } from '@core/services/api';
   styleUrl: './beneficiary-form.scss',
   templateUrl: './beneficiary-form.html',
 })
-export class BeneficiaryForm {
+export class BeneficiaryForm implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(Api);
 
+  readonly beneficiary = input<Beneficiary | null>(null);
+  readonly places = input<BeneficiaryPlace[]>([]);
+  readonly defaultPlaceId = input('');
   readonly closed = output<void>();
   readonly saved = output<void>();
 
@@ -33,9 +39,29 @@ export class BeneficiaryForm {
 
   protected readonly form = this.fb.group({
     birthDate: ['', Validators.required],
+    place: ['', Validators.required],
     familySize: [1, [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)]],
     childrenCount: [0, [Validators.required, Validators.min(0), Validators.pattern(/^\d+$/)]],
   });
+
+  ngOnInit(): void {
+    const beneficiary = this.beneficiary();
+    if (beneficiary) {
+      this.form.setValue({
+        birthDate: beneficiary.birthDate ?? '',
+        place: this.places().some((place) => place.documentId === beneficiary.placeId)
+          ? beneficiary.placeId
+          : '',
+        familySize: beneficiary.familySize ?? 1,
+        childrenCount: beneficiary.childrenCount ?? 0,
+      });
+    } else {
+      const placeId = this.defaultPlaceId();
+      this.form.controls.place.setValue(
+        this.places().some((place) => place.documentId === placeId) ? placeId : '',
+      );
+    }
+  }
 
   constructor() {
     afterNextRender(() => this.dialog().nativeElement.showModal());
@@ -49,7 +75,11 @@ export class BeneficiaryForm {
 
     this.saving.set(true);
     this.error.set('');
-    this.api.post('beneficiary-registry', this.form.getRawValue()).subscribe({
+    const beneficiary = this.beneficiary();
+    const request = beneficiary
+      ? this.api.put(`beneficiary-registry/${beneficiary.documentId}`, this.form.getRawValue())
+      : this.api.post('beneficiary-registry', this.form.getRawValue());
+    request.subscribe({
       next: () => {
         this.saved.emit();
         this.dialog().nativeElement.close();

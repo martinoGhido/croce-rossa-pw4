@@ -502,6 +502,7 @@ export interface ApiBeneficiaryBeneficiary extends Struct.CollectionTypeSchema {
       'api::beneficiary.beneficiary'
     > &
       Schema.Attribute.Private;
+    place: Schema.Attribute.Relation<'manyToOne', 'api::place.place'>;
     publishedAt: Schema.Attribute.DateTime;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &

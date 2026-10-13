@@ -6,6 +6,11 @@ export const BENEFICIARY_STATUS: Record<BeneficiaryStatus, { label: string; tone
   flagged: { label: 'Segnalato', tone: 'red' },
 };
 
+export interface BeneficiaryPlace {
+  documentId: string;
+  name: string;
+}
+
 export interface Beneficiary {
   documentId: string;
   /** Codice anonimo: i beneficiari non hanno nome. */
@@ -13,6 +18,7 @@ export interface Beneficiary {
   birthDate: string | null;
   familySize: number | null;
   childrenCount: number | null;
+  placeId: string;
   /** Data e ora dell'iscrizione, in formato ISO. */
   registeredAt: string;
   status: BeneficiaryStatus;
@@ -25,6 +31,7 @@ export interface Beneficiary {
 
 export interface NewBeneficiary {
   birthDate: string;
+  place: string;
   familySize: number;
   childrenCount: number;
 }

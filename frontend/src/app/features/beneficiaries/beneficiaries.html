@@ -12,7 +12,7 @@
         {{ selected().size ? 'Esporta selezionati (' + selected().size + ')' : 'Esporta' }}
       </button>
       @if (canRegister()) {
-        <button type="button" class="btn btn--primary" (click)="formOpen.set(true)">
+        <button type="button" class="btn btn--primary" (click)="openForm()">
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path d="M8 3.3v9.4M3.4 8h9.2" />
           </svg>
@@ -132,11 +132,14 @@
                   />
                 </th>
                 <th scope="col">Codice</th>
-                <th scope="col">Negozio</th>
+                <th scope="col">Sede affiliata</th>
                 <th scope="col">Nucleo</th>
                 <th scope="col">Ultimo ritiro</th>
                 <th scope="col">Ritiri</th>
                 <th scope="col">Stato</th>
+                @if (canManageBeneficiaries()) {
+                  <th scope="col">Azioni</th>
+                }
               </tr>
             </thead>
             <tbody>
@@ -166,10 +169,16 @@
                   <td>
                     <span class="pill" [class]="'pill--' + statuses[row.status].tone">{{ statuses[row.status].label }}</span>
                   </td>
+                  @if (canManageBeneficiaries()) {
+                    <td class="row-actions">
+                      <button type="button" (click)="$event.stopPropagation(); openForm(row)" (keydown.enter)="$event.stopPropagation()">Modifica</button>
+                      <button type="button" class="delete-action" [disabled]="saving()" (click)="$event.stopPropagation(); deleteBeneficiary(row)" (keydown.enter)="$event.stopPropagation()">Elimina</button>
+                    </td>
+                  }
                 </tr>
               } @empty {
                 <tr class="empty">
-                  <td colspan="7">{{ loading() ? 'Caricamento dei beneficiari…' : 'Nessun beneficiario trovato' }}</td>
+                  <td [attr.colspan]="canManageBeneficiaries() ? 8 : 7">{{ loading() ? 'Caricamento dei beneficiari…' : 'Nessun beneficiario trovato' }}</td>
                 </tr>
               }
             </tbody>
@@ -208,7 +217,7 @@
                   <dd>{{ familyOf(row) }}</dd>
                 </div>
                 <div>
-                  <dt>Negozio</dt>
+                  <dt>Sede affiliata</dt>
                   <dd>{{ row.shop ?? '—' }}</dd>
                 </div>
                 <div>
@@ -224,6 +233,12 @@
                   <dd>{{ row.alerts }}</dd>
                 </div>
               </dl>
+              @if (canManageBeneficiaries()) {
+                <div class="person-actions">
+                  <button type="button" (click)="$event.stopPropagation(); openForm(row)" (keydown.enter)="$event.stopPropagation()">Modifica</button>
+                  <button type="button" class="delete-action" [disabled]="saving()" (click)="$event.stopPropagation(); deleteBeneficiary(row)" (keydown.enter)="$event.stopPropagation()">Elimina</button>
+                </div>
+              }
             </li>
           } @empty {
             <li class="empty">{{ loading() ? 'Caricamento dei beneficiari…' : 'Nessun beneficiario trovato' }}</li>
@@ -325,5 +340,11 @@
 </div>
 
 @if (formOpen()) {
-  <app-beneficiary-form (closed)="formOpen.set(false)" (saved)="load()" />
+  <app-beneficiary-form
+    [beneficiary]="editing()"
+    [places]="places()"
+    [defaultPlaceId]="defaultPlaceId()"
+    (closed)="closeForm()"
+    (saved)="load()"
+  />
 }

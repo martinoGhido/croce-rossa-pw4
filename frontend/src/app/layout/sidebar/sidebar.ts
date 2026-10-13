@@ -33,7 +33,12 @@ export class Sidebar {
       link: '/dashboard',
       permission: 'viewDashboard',
     },
-    { label: 'Magazzino', icon: 'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8', link: '/magazzino' },
+    {
+      label: 'Magazzino',
+      icon: 'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8',
+      link: '/magazzino',
+      permission: 'viewWarehouse',
+    },
     { label: 'Ordinazioni', icon: 'M4 5h16v14H4zM8 9h8M8 13h5', link: '/ordinazioni', adminOnly: true },
     {
       label: 'Richieste',

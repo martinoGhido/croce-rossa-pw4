@@ -23,6 +23,7 @@ export const routes: Routes = [
       {
         path: 'magazzino',
         title: 'Magazzino | Gruppo 4 Croce',
+        canActivate: [permissionGuard('viewWarehouse')],
         loadComponent: () => import('@features/warehouse/warehouse').then((m) => m.Warehouse),
       },
       {

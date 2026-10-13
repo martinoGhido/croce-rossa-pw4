@@ -343,6 +343,37 @@ td {
   font-weight: 700;
 }
 
+.row-actions {
+  white-space: nowrap;
+
+  button {
+    min-height: 28px;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: $ink-2;
+    cursor: pointer;
+    background: $color-background;
+    border: 1px solid $line-strong;
+    border-radius: 5px;
+
+    &:hover:not(:disabled) {
+      border-color: $color-accent;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.55;
+    }
+  }
+
+  .delete-action {
+    margin-left: 5px;
+    color: #a11b1b;
+  }
+}
+
 tbody tr:hover td {
   background: #fafafa;
 }
@@ -436,6 +467,41 @@ input[type='checkbox'] {
   strong {
     margin-right: auto;
     font-size: 0.875rem;
+  }
+}
+
+.person-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid $line-soft;
+
+  button {
+    min-height: 28px;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: $ink-2;
+    cursor: pointer;
+    background: $color-background;
+    border: 1px solid $line-strong;
+    border-radius: 5px;
+
+    &:hover:not(:disabled) {
+      border-color: $color-accent;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.55;
+    }
+  }
+
+  .delete-action {
+    color: #a11b1b;
   }
 }
 

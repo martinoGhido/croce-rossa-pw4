@@ -22,9 +22,13 @@ export const PERMISSIONS = {
   /** Mandare a Metro una richiesta di merce per il proprio negozio. */
   createRequests: ['admin-negozio'],
   viewRequests: ADMINS,
-  /** Iscrivere un nuovo beneficiario: gli operatori semplici possono solo consultarli. */
-  registerBeneficiaries: [...ADMINS, 'intervistatore'],
+  /** Solo gli intervistatori possono registrare nuovi beneficiari. */
+  registerBeneficiaries: ['intervistatore'],
+  /** Gestire le schede anagrafiche dei beneficiari. */
+  manageBeneficiaries: [...ADMINS, 'intervistatore'],
   verifyBeneficiaries: ADMINS,
+  /** Vedere il magazzino, esclusi gli intervistatori. */
+  viewWarehouse: [...ADMINS, 'operatore'],
   /** Creare, modificare ed eliminare i prodotti e caricare merce nel magazzino di Metro. */
   manageWarehouse: ['super-admin', 'admin-metro'],
   /** Creare gli account del personale della propria sede. */

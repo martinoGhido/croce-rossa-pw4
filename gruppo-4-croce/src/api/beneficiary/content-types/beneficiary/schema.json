@@ -25,6 +25,11 @@
     "children_count": {
       "type": "integer"
     },
+    "place": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::place.place"
+    },
     "distributions": {
       "type": "relation",
       "relation": "oneToMany",
