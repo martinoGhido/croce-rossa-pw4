@@ -230,6 +230,11 @@ td span:not(.role-badge) { display: block; }
 td strong { color: $ink; font-size: 0.69rem; }
 td span:not(.role-badge) { margin-top: 3px; color: $ink-muted; font-size: 0.62rem; }
 .role-badge { display: inline-block; padding: 4px 7px; border-radius: 12px; color: #4b5563; background: #f1f3f5; font-size: 0.6rem; white-space: nowrap; }
+.table-action { padding: 0; border: 0; color: $color-accent; background: transparent; font: inherit; font-size: 0.65rem; font-weight: 700; cursor: pointer; }
+.table-action:hover { text-decoration: underline; }
+.password-reset-form { display: flex; align-items: flex-end; gap: 10px; padding: 8px 0; }
+.password-reset-form .field { flex: 1; max-width: 280px; }
+.password-reset-form .button { flex: none; }
 .empty-cell { padding: 22px 12px; color: $ink-muted; text-align: center; }
 .empty-state,
 .loading-state { margin: 0; padding: 24px 16px; color: $ink-3; font-size: 0.76rem; text-align: center; }
@@ -290,4 +295,6 @@ td span:not(.role-badge) { margin-top: 3px; color: $ink-muted; font-size: 0.62re
   .backup-metrics strong { font-size: 0.65rem; }
   .panel-heading { align-items: flex-start; }
   .panel-heading .button { padding: 0 8px; }
+  .password-reset-form { align-items: stretch; flex-direction: column; }
+  .password-reset-form .field { max-width: none; }
 }

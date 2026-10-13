@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { can, roleOf } from '@core/models/permissions';
 import { Api } from '@core/services/api';
 import { Auth } from '@core/services/auth';
 
@@ -75,6 +76,7 @@ export class Settings {
     const role = this.operator()?.role?.trim().replace(/,+$/, '').trim();
     return role === 'super-admin';
   });
+  protected readonly canManageStaff = computed(() => can(this.operator(), 'manageStaff'));
   protected readonly isShopAdmin = computed(
     () => this.operator()?.role?.trim().replace(/,+$/, '').trim() === 'admin-negozio',
   );
@@ -84,6 +86,8 @@ export class Settings {
   protected readonly feedback = signal('');
   protected readonly data = signal<SettingsData | null>(null);
   protected readonly section = signal<SettingsSection>('profile');
+  protected readonly resettingPasswordFor = signal<string | null>(null);
+  protected readonly resetPasswordDraft = signal('');
   protected readonly profileDraft = signal({ name: '', surname: '', email: '' });
   protected readonly selectedPlaceId = signal('');
   protected readonly windowDays = signal(30);
@@ -107,6 +111,7 @@ export class Settings {
 
   constructor() {
     if (this.isShopAdmin()) this.section.set('users');
+    else if (!this.canManageStaff()) this.section.set('security');
     this.load();
   }
 
@@ -132,7 +137,7 @@ export class Settings {
           : 'Impossibile caricare le impostazioni. Aggiorna il server Strapi e riprova.'));
       },
     });
-    if (!this.isShopAdmin()) {
+    if (this.canManageStaff() && !this.isShopAdmin()) {
       this.api.get<{ notifications: AppNotification[] }>('notifications').subscribe({
         next: ({ notifications }) => this.notifications.set(notifications ?? []),
       });
@@ -233,6 +238,46 @@ export class Settings {
         this.feedback.set('Password aggiornata.');
       },
       error: (response) => this.fail(response, 'Non è stato possibile aggiornare la password.'),
+    });
+  }
+
+  protected canResetOperatorPassword(operator: SettingsProfile): boolean {
+    if (!this.canManageStaff()) return false;
+    if (roleOf(this.operator()) === 'super-admin') return true;
+    return ['intervistatore', 'operatore'].includes(roleOf(operator));
+  }
+
+  protected togglePasswordReset(operatorId: string): void {
+    this.resettingPasswordFor.set(
+      this.resettingPasswordFor() === operatorId ? null : operatorId,
+    );
+    this.resetPasswordDraft.set('');
+    this.error.set('');
+    this.feedback.set('');
+  }
+
+  protected updateResetPassword(event: Event): void {
+    this.resetPasswordDraft.set((event.target as HTMLInputElement).value);
+  }
+
+  protected resetOperatorPassword(event: SubmitEvent, operatorId: string): void {
+    event.preventDefault();
+    const newPassword = this.resetPasswordDraft();
+    if (newPassword.length < 8 || new TextEncoder().encode(newPassword).length > 72) {
+      this.error.set('La password deve contenere almeno 8 caratteri e non superare 72 byte.');
+      return;
+    }
+    this.saving.set(true);
+    this.error.set('');
+    this.feedback.set('');
+    this.api.put(`settings/operators/${encodeURIComponent(operatorId)}/password`, { newPassword }).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.resettingPasswordFor.set(null);
+        this.resetPasswordDraft.set('');
+        this.feedback.set('Password dell’operatore aggiornata.');
+      },
+      error: (response) => this.fail(response, 'Non è stato possibile aggiornare la password dell’operatore.'),
     });
   }
 

@@ -57,10 +57,4 @@ export class Sidebar {
         (!item.permission || can(this.auth.operator(), item.permission)),
     );
   });
-  protected readonly canViewSettings = computed(
-    () => {
-      const role = this.auth.operator()?.role?.trim().replace(/,+$/, '').trim();
-      return role === 'admin-metro' || role === 'super-admin' || role === 'admin-negozio';
-    },
-  );
 }

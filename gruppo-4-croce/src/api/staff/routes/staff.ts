@@ -9,5 +9,7 @@ export default {
   routes: [
     { method: 'GET', path: '/staff', handler: 'staff.list', config },
     { method: 'POST', path: '/staff', handler: 'staff.create', config },
+    { method: 'PUT', path: '/staff/:documentId', handler: 'staff.update', config },
+    { method: 'DELETE', path: '/staff/:documentId', handler: 'staff.remove', config },
   ],
 };

@@ -1,10 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth';
-<<<<<<< HEAD
-import { metroAdminGuard } from '@core/guards/metro-admin';
-=======
 import { permissionGuard } from '@core/guards/permission';
->>>>>>> e731d9a890173c9675290e86714713da2881d5b8
 import { shopAdminGuard } from '@core/guards/shop-admin';
 
 export const routes: Routes = [
@@ -62,7 +58,6 @@ export const routes: Routes = [
       {
         path: 'impostazioni',
         title: 'Impostazioni | Gruppo 4 Croce',
-        canActivate: [metroAdminGuard],
         loadComponent: () => import('@features/settings/settings').then((m) => m.Settings),
       },
       {

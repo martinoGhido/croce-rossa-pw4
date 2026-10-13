@@ -5,7 +5,7 @@
 
 import type { Core } from '@strapi/strapi';
 import { notify, operatorName } from '../../../utils/notify';
-import { createOperator, operatorProblem, readOperator } from '../../../utils/operators';
+import { createOperator, operatorProblem, operatorUpdateProblem, readOperator } from '../../../utils/operators';
 import { can, currentOperator, metroPlace, roleOf, staffOptions } from '../../../utils/permissions';
 
 const UID = 'api::operator.operator';
@@ -21,13 +21,26 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
     return { operator, metro, options: staffOptions(operator, metro, places) };
   };
 
-  const toMember = (member: any) => ({
+  const canEditMember = (operator: any, member: any, metro: any): boolean => {
+    const actorRole = roleOf(operator);
+    if (actorRole === 'super-admin') return true;
+    if (!['admin-metro', 'admin-negozio'].includes(actorRole)) return false;
+    if (!['intervistatore', 'operatore'].includes(roleOf(member))) return false;
+    const allowedPlace = actorRole === 'admin-metro' ? metro : operator?.place;
+    return !!allowedPlace && member.place?.documentId === allowedPlace.documentId;
+  };
+
+  const toMember = (member: any, editable = false) => ({
     documentId: member.documentId,
     username: member.username,
     email: member.email,
     name: operatorName(member),
+    firstName: member.name ?? '',
+    surname: member.surname ?? '',
     role: roleOf(member),
     place: member.place?.name ?? null,
+    placeId: member.place?.documentId ?? '',
+    editable,
   });
 
   return {
@@ -42,14 +55,13 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
       });
       // Il super admin vede tutti gli admin e il personale di Metro; gli altri admin il
       // personale della propria sede. Il personale di un negozio lo vede solo il suo admin.
-      const ownPlace = roleOf(operator) === 'super-admin' ? metro : operator.place;
+      const actorRole = roleOf(operator);
+      const ownPlace = actorRole === 'admin-metro' ? metro : operator.place;
       const visible = everyone.filter(
-        (member) =>
-          (!!ownPlace && member.place?.documentId === ownPlace.documentId) ||
-          (roleOf(operator) === 'super-admin' && roleOf(member).includes('admin')),
+        (member) => actorRole === 'super-admin' || (!!ownPlace && member.place?.documentId === ownPlace.documentId),
       );
 
-      ctx.body = { staff: visible.map(toMember), options };
+      ctx.body = { staff: visible.map((member) => toMember(member, canEditMember(operator, member, metro))), options };
     },
 
     async create(ctx: any) {
@@ -80,6 +92,92 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
 
       ctx.status = 201;
       ctx.body = { member: toMember({ ...created, ...account, role, place: allowed }) };
+    },
+
+    async update(ctx: any) {
+      const { operator, metro, options } = await context(ctx);
+      if (!can(operator, 'manageStaff')) return ctx.forbidden('Non puoi gestire il personale');
+
+      const member = await strapi.documents(UID).findOne({
+        documentId: ctx.params.documentId,
+        status: 'published',
+        populate: { place: true },
+      });
+      if (!member) return ctx.notFound('Account non trovato');
+      if (!canEditMember(operator, member, metro)) {
+        return ctx.forbidden('Non puoi modificare questo account');
+      }
+
+      const input = ctx.request.body ?? {};
+      const role = typeof input.role === 'string' ? input.role : roleOf(member);
+      const placeId = typeof input.place === 'string' ? input.place : member.place?.documentId ?? '';
+      const selectedPlace = placeId
+        ? await strapi.documents('api::place.place').findOne({ documentId: placeId })
+        : null;
+      if (placeId && !selectedPlace) return ctx.badRequest('Sede non trovata');
+
+      if (roleOf(operator) === 'super-admin') {
+        const roles: string[] = (strapi.contentType(UID).attributes as any).role.enum;
+        if (!roles.some((value) => roleOf({ role: value }) === roleOf({ role }))) {
+          return ctx.badRequest('Ruolo non valido');
+        }
+      } else {
+        const allowed = options
+          .find((option) => option.role === role)
+          ?.places.some((place) => place.documentId === placeId);
+        if (!allowed) return ctx.forbidden('Non puoi assegnare questo ruolo o questa sede');
+      }
+
+      const account = readOperator({
+        name: input.name ?? member.name,
+        surname: input.surname ?? member.surname,
+        username: input.username ?? member.username,
+        email: input.email ?? member.email,
+        password: typeof input.password === 'string' ? input.password : '',
+      });
+      const problem = await operatorUpdateProblem(strapi, account, member.documentId);
+      if (problem) return ctx.badRequest(problem);
+
+      const roles: string[] = (strapi.contentType(UID).attributes as any).role.enum;
+      const roleValue = roles.find((value) => roleOf({ role: value }) === roleOf({ role }));
+      const data: Record<string, unknown> = {
+        name: account.name,
+        surname: account.surname,
+        username: account.username,
+        email: account.email,
+        role: roleValue,
+        place: selectedPlace?.documentId ?? null,
+      };
+      if (account.password) data.password = account.password;
+
+      const updated = await strapi.documents(UID).update({
+        documentId: member.documentId,
+        data: data as any,
+        status: 'published',
+        populate: { place: true },
+      });
+      if (!updated) return ctx.notFound('Account non trovato');
+
+      ctx.body = { member: toMember(updated, true) };
+    },
+
+    async remove(ctx: any) {
+      const { operator, metro } = await context(ctx);
+      if (!can(operator, 'manageStaff')) return ctx.forbidden('Non puoi gestire il personale');
+
+      const member = await strapi.documents(UID).findOne({
+        documentId: ctx.params.documentId,
+        status: 'published',
+        populate: { place: true },
+      });
+      if (!member) return ctx.notFound('Account non trovato');
+      if (!canEditMember(operator, member, metro)) {
+        return ctx.forbidden('Non puoi eliminare questo account');
+      }
+
+      const deleted = await strapi.documents(UID).delete({ documentId: member.documentId });
+      if (!deleted) return ctx.notFound('Account non trovato');
+      ctx.body = { data: { documentId: member.documentId, deleted: true } };
     },
   };
 };

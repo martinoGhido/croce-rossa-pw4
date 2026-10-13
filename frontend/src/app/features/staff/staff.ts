@@ -10,8 +10,12 @@ interface StaffMember {
   username: string;
   email: string;
   name: string;
+  firstName: string;
+  surname: string;
   role: Role;
   place: string | null;
+  placeId: string;
+  editable: boolean;
 }
 
 /** Un ruolo che l'operatore può assegnare e le sedi in cui può farlo. */
@@ -44,6 +48,7 @@ export class Staff {
   protected readonly tones = ROLE_TONE;
 
   protected readonly staff = signal<StaffMember[]>([]);
+  protected readonly editingMember = signal<StaffMember | null>(null);
   /** Solo i ruoli per cui esiste almeno una sede assegnabile. */
   protected readonly options = signal<StaffOption[]>([]);
   protected readonly loading = signal(true);
@@ -56,15 +61,26 @@ export class Staff {
     surname: ['', Validators.required],
     username: ['', [Validators.required, Validators.minLength(3)]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(4)]],
+    password: ['', Validators.minLength(4)],
     role: ['' as Role | '', Validators.required],
-    place: ['', Validators.required],
+    place: [''],
   });
 
   private readonly role = toSignal(this.form.controls.role.valueChanges, { initialValue: '' });
+  protected readonly editOptions = computed(() => {
+    const member = this.editingMember();
+    const options = this.options();
+    if (!member?.placeId || options.some((option) =>
+      option.role === member.role && option.places.some((place) => place.documentId === member.placeId),
+    )) return options;
+    return [...options, {
+      role: member.role,
+      places: [{ documentId: member.placeId, name: member.place ?? 'Sede attuale' }],
+    }];
+  });
   /** Sedi in cui si può creare un account con il ruolo scelto. */
   protected readonly places = computed(
-    () => this.options().find((option) => option.role === this.role())?.places ?? [],
+    () => this.editOptions().find((option) => option.role === this.role())?.places ?? [],
   );
 
   constructor() {
@@ -92,14 +108,32 @@ export class Staff {
   }
 
   protected open(): void {
+    this.editingMember.set(null);
     this.form.reset();
     this.form.controls.role.setValue(this.options()[0]?.role ?? '');
     this.formError.set('');
     this.dialog().nativeElement.showModal();
   }
 
+  protected edit(member: StaffMember): void {
+    if (!member.editable) return;
+    this.editingMember.set(member);
+    this.form.reset({
+      name: member.firstName,
+      surname: member.surname,
+      username: member.username,
+      email: member.email,
+      password: '',
+      role: member.role,
+      place: member.placeId,
+    });
+    this.formError.set('');
+    this.dialog().nativeElement.showModal();
+  }
+
   protected close(): void {
     this.dialog().nativeElement.close();
+    this.editingMember.set(null);
   }
 
   protected submit(): void {
@@ -107,10 +141,20 @@ export class Staff {
       this.form.markAllAsTouched();
       return;
     }
+    if (!this.editingMember() && (!this.form.controls.password.value || !this.form.controls.place.value)) {
+      this.formError.set('Inserisci una password provvisoria e seleziona una sede.');
+      return;
+    }
 
     this.saving.set(true);
     this.formError.set('');
-    this.api.post('staff', this.form.getRawValue()).subscribe({
+    const member = this.editingMember();
+    const value = this.form.getRawValue();
+    const payload = { ...value, ...(member && !value.password ? { password: undefined } : {}) };
+    const request = member
+      ? this.api.put(`staff/${encodeURIComponent(member.documentId)}`, payload)
+      : this.api.post('staff', payload);
+    request.subscribe({
       next: () => {
         this.saving.set(false);
         this.close();
@@ -119,6 +163,22 @@ export class Staff {
       error: (response: HttpErrorResponse) => {
         this.saving.set(false);
         this.formError.set(this.message(response));
+      },
+    });
+  }
+
+  protected remove(member: StaffMember): void {
+    if (!member.editable || !window.confirm(`Eliminare l’account di ${member.name}?`)) return;
+    this.saving.set(true);
+    this.error.set('');
+    this.api.delete(`staff/${encodeURIComponent(member.documentId)}`).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.load();
+      },
+      error: (response: HttpErrorResponse) => {
+        this.saving.set(false);
+        this.error.set(this.message(response));
       },
     });
   }

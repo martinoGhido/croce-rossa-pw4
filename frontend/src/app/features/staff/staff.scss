@@ -13,3 +13,17 @@
 @include admin-card;
 @include admin-table;
 @include admin-dialog;
+
+.edit-action {
+  padding: 0;
+  border: 0;
+  color: $color-accent;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-action:hover { text-decoration: underline; }
+.delete-action { margin-left: 8px; color: #b91c1c; }
+.password-hint { margin: -5px 0 0; color: $ink-muted; font-size: 0.7rem; }

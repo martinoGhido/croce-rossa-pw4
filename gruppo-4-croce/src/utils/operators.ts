@@ -26,24 +26,52 @@ export function readOperator(input: any): NewOperator {
 }
 
 /** Restituisce il motivo per cui l'account non si può creare, o `null` se è valido. */
-export async function operatorProblem(strapi: Core.Strapi, operator: NewOperator): Promise<string | null> {
+async function identityProblem(
+  strapi: Core.Strapi,
+  operator: NewOperator,
+  excludeDocumentId?: string,
+): Promise<string | null> {
   if (!operator.name || !operator.surname) return 'Nome e cognome sono obbligatori';
   if (!/^[a-z0-9._-]{3,}$/i.test(operator.username)) {
     return 'Il nome utente deve avere almeno 3 caratteri, senza spazi';
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(operator.email)) return 'L\'indirizzo email non è valido';
+
+  // Si accede con nome utente o email: entrambi devono essere unici, bozze comprese.
+  const taken = await strapi.db.query(UID).findMany({
+    where: { $or: [{ username: operator.username }, { email: operator.email }] },
+  });
+  if (taken.some((item) => item.documentId !== excludeDocumentId && item.email === operator.email)) {
+    return 'Esiste già un account con questa email';
+  }
+  if (taken.some((item) => item.documentId !== excludeDocumentId && item.username === operator.username)) {
+    return 'Esiste già un account con questo nome utente';
+  }
+  return null;
+}
+
+export async function operatorProblem(strapi: Core.Strapi, operator: NewOperator): Promise<string | null> {
+  const identityError = await identityProblem(strapi, operator);
+  if (identityError) return identityError;
   if (operator.password.length < MIN_PASSWORD_LENGTH) {
     return `La password deve avere almeno ${MIN_PASSWORD_LENGTH} caratteri`;
   }
+  if (new TextEncoder().encode(operator.password).length > 72) return 'La password non può superare 72 byte';
+  return null;
+}
 
-  // Si accede con nome utente o email: entrambi devono essere unici, bozze comprese.
-  const taken = await strapi.db.query(UID).findOne({
-    where: { $or: [{ username: operator.username }, { email: operator.email }] },
-  });
-  if (taken) {
-    return taken.email === operator.email
-      ? 'Esiste già un account con questa email'
-      : 'Esiste già un account con questo nome utente';
+export async function operatorUpdateProblem(
+  strapi: Core.Strapi,
+  operator: NewOperator,
+  documentId: string,
+): Promise<string | null> {
+  const identityError = await identityProblem(strapi, operator, documentId);
+  if (identityError) return identityError;
+  if (operator.password && operator.password.length < MIN_PASSWORD_LENGTH) {
+    return `La password deve avere almeno ${MIN_PASSWORD_LENGTH} caratteri`;
+  }
+  if (operator.password && new TextEncoder().encode(operator.password).length > 72) {
+    return 'La password non può superare 72 byte';
   }
   return null;
 }

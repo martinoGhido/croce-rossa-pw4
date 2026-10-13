@@ -80,6 +80,15 @@ export default {
       },
     },
     {
+      method: 'PUT',
+      path: '/settings/operators/:documentId/password',
+      handler: 'operator.resetOperatorPassword',
+      config: {
+        auth: false,
+        middlewares: ['global::operator-auth'],
+      },
+    },
+    {
       method: 'POST',
       path: '/warehouse/products',
       handler: 'operator.createWarehouseProduct',

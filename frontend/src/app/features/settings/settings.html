@@ -14,7 +14,7 @@
     <section class="summary summary--single" aria-label="Riepilogo utenti">
       <div><span>Utenti del negozio</span><strong>{{ summary().operators }}</strong></div>
     </section>
-  } @else {
+  } @else if (canManageStaff()) {
     <section class="summary" aria-label="Riepilogo dati">
       <div><span>Sedi</span><strong>{{ data()?.places?.length ?? 0 }}</strong></div>
       <div><span>Prodotti a catalogo</span><strong>{{ summary().products }}</strong></div>
@@ -40,23 +40,29 @@
           <button type="button" [class.active]="section() === 'profile'" [attr.aria-pressed]="section() === 'profile'" (click)="setSection('profile')">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3-7 8-7s8 3 8 7"/></svg>Profilo
           </button>
+        }
+        @if (canManageStaff() && !isShopAdmin()) {
           <button type="button" [class.active]="section() === 'organization'" [attr.aria-pressed]="section() === 'organization'" (click)="setSection('organization')">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h1M14 10h1M9 14h1M14 14h1M10 21v-3h4v3"/></svg>Organizzazione
           </button>
         }
-        <button type="button" [class.active]="section() === 'users'" [attr.aria-pressed]="section() === 'users'" (click)="setSection('users')">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M2 20c0-3.5 2.5-6 7-6s7 2.5 7 6M16 5a3 3 0 0 1 0 6M19 14c2 .8 3 2.8 3 6"/></svg>Utenti e ruoli
-        </button>
-        @if (!isShopAdmin()) {
+        @if (canManageStaff()) {
+          <button type="button" [class.active]="section() === 'users'" [attr.aria-pressed]="section() === 'users'" (click)="setSection('users')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M2 20c0-3.5 2.5-6 7-6s7 2.5 7 6M16 5a3 3 0 0 1 0 6M19 14c2 .8 3 2.8 3 6"/></svg>Utenti e ruoli
+          </button>
+        }
+        @if (canManageStaff() && !isShopAdmin()) {
           <button type="button" [class.active]="section() === 'notifications'" [attr.aria-pressed]="section() === 'notifications'" (click)="setSection('notifications')">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>Notifiche
           </button>
           <button type="button" [class.active]="section() === 'warehouse'" [attr.aria-pressed]="section() === 'warehouse'" (click)="setSection('warehouse')">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5zM3 8v9l9 5 9-5V8M12 13v9"/></svg>Magazzino
           </button>
-          <button type="button" [class.active]="section() === 'security'" [attr.aria-pressed]="section() === 'security'" (click)="setSection('security')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Sicurezza
-          </button>
+        }
+        <button type="button" [class.active]="section() === 'security'" [attr.aria-pressed]="section() === 'security'" (click)="setSection('security')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Sicurezza
+        </button>
+        @if (canManageStaff() && !isShopAdmin()) {
           <button type="button" [class.active]="section() === 'backup'" [attr.aria-pressed]="section() === 'backup'" (click)="setSection('backup')">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>Dati e backup
           </button>
@@ -111,11 +117,23 @@
           }
           @case ('users') {
             <section class="panel" aria-labelledby="users-title">
-              <div class="panel-heading"><div><h2 id="users-title">{{ isShopAdmin() ? 'Utenti del negozio' : 'Utenti e ruoli' }}</h2><p>{{ settings.operators.length }} account operatore {{ isShopAdmin() ? 'associati al negozio' : 'visibili per il tuo ruolo' }}.</p></div></div>
-              <div class="table-scroll"><table><thead><tr><th>Utente</th><th>Ruolo</th><th>Sede</th></tr></thead><tbody>
+              <div class="panel-heading"><div><h2 id="users-title">{{ isShopAdmin() ? 'Utenti del negozio' : 'Utenti e ruoli' }}</h2><p>{{ settings.operators.length }} account operatore {{ isShopAdmin() ? 'associati al negozio' : 'visibili per il tuo ruolo' }}.</p></div><a class="button button--primary" href="/personale">Gestisci utenti</a></div>
+              <div class="table-scroll"><table><thead><tr><th>Utente</th><th>Ruolo</th><th>Sede</th><th>Password</th></tr></thead><tbody>
                 @for (item of settings.operators; track item.documentId) {
-                  <tr><td><strong>{{ item.name }} {{ item.surname }}</strong><span>{{ item.email }}</span></td><td><span class="role-badge">{{ roleLabel(item.role) }}</span></td><td>{{ item.place?.name || 'Non assegnata' }}</td></tr>
-                } @empty { <tr><td colspan="3" class="empty-cell">Nessun operatore pubblicato.</td></tr> }
+                  <tr>
+                    <td><strong>{{ item.name }} {{ item.surname }}</strong><span>{{ item.email }}</span></td>
+                    <td><span class="role-badge">{{ roleLabel(item.role) }}</span></td>
+                    <td>{{ item.place?.name || 'Non assegnata' }}</td>
+                    <td>
+                      @if (canResetOperatorPassword(item)) {
+                        <button class="table-action" type="button" (click)="togglePasswordReset(item.documentId)">{{ resettingPasswordFor() === item.documentId ? 'Annulla' : 'Reimposta' }}</button>
+                      }
+                    </td>
+                  </tr>
+                  @if (resettingPasswordFor() === item.documentId) {
+                    <tr><td colspan="4"><form class="password-reset-form" (submit)="resetOperatorPassword($event, item.documentId)"><label class="field"><span>Nuova password per {{ item.name }} {{ item.surname }}</span><input type="password" minlength="8" autocomplete="new-password" [value]="resetPasswordDraft()" (input)="updateResetPassword($event)" required /></label><button class="button button--primary" type="submit" [disabled]="saving()">{{ saving() ? 'Salvataggio…' : 'Salva password' }}</button></form></td></tr>
+                  }
+                } @empty { <tr><td colspan="4" class="empty-cell">Nessun operatore pubblicato.</td></tr> }
               </tbody></table></div>
             </section>
           }
@@ -144,16 +162,14 @@
           }
           @case ('security') {
             <section class="panel" aria-labelledby="security-title">
-              <div class="panel-heading"><div><h2 id="security-title">Sicurezza</h2><p>{{ canEditSettings() ? 'Modifica la password del tuo account operatore.' : 'Stato delle credenziali del tuo account operatore.' }}</p></div></div>
-              @if (canEditSettings()) {
-                <form class="security-form" (submit)="savePassword($event)">
-                  <label class="field"><span>Password attuale</span><input name="currentPassword" type="password" autocomplete="current-password" required /></label>
-                  <label class="field"><span>Nuova password</span><input name="newPassword" type="password" autocomplete="new-password" minlength="8" required /></label>
-                  <label class="field"><span>Conferma nuova password</span><input name="confirmation" type="password" autocomplete="new-password" minlength="8" required /></label>
-                  <div class="form-actions"><button class="button button--primary" type="submit" [disabled]="saving()">{{ saving() ? 'Aggiornamento…' : 'Aggiorna password' }}</button></div>
-                </form>
-                <p class="panel-note">La sessione corrente resta attiva dopo la modifica.</p>
-              } @else { <p class="readonly-setting">Le credenziali sono visibili solo al proprietario dell’account e modificabili dal super-admin.</p> }
+              <div class="panel-heading"><div><h2 id="security-title">Sicurezza</h2><p>Modifica la password del tuo account operatore.</p></div></div>
+              <form class="security-form" (submit)="savePassword($event)">
+                <label class="field"><span>Password attuale</span><input name="currentPassword" type="password" autocomplete="current-password" required /></label>
+                <label class="field"><span>Nuova password</span><input name="newPassword" type="password" autocomplete="new-password" minlength="8" required /></label>
+                <label class="field"><span>Conferma nuova password</span><input name="confirmation" type="password" autocomplete="new-password" minlength="8" required /></label>
+                <div class="form-actions"><button class="button button--primary" type="submit" [disabled]="saving()">{{ saving() ? 'Aggiornamento…' : 'Aggiorna password' }}</button></div>
+              </form>
+              <p class="panel-note">La sessione corrente resta attiva dopo la modifica.</p>
             </section>
           }
           @case ('backup') {

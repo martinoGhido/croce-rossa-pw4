@@ -30,18 +30,26 @@ export default factories.createCoreController(UID, ({ strapi }) => {
     return operator;
   };
 
-<<<<<<< HEAD
-  const requireSettingsAdmin = async (ctx: any) => {
+  const requireOperator = async (ctx: any) => {
     const operatorId = ctx.state.operatorDocumentId;
     const operator = typeof operatorId === 'string'
-      ? await strapi.documents(UID).findOne({ documentId: operatorId, status: 'published' })
+      ? await strapi.documents(UID).findOne({
+          documentId: operatorId,
+          status: 'published',
+          populate: { place: true },
+        })
       : null;
     if (!operator) {
       ctx.unauthorized('Sessione operatore non valida');
       return null;
     }
-    const role = operator.role?.trim().replace(/,+$/, '').trim();
-    if (role !== METRO_ADMIN_ROLE && role !== 'super-admin' && role !== SHOP_ADMIN_ROLE) {
+    return operator;
+  };
+
+  const requireSettingsAdmin = async (ctx: any) => {
+    const operator = await requireOperator(ctx);
+    if (!operator) return null;
+    if (!can(operator, 'manageStaff')) {
       ctx.forbidden('Operazione riservata agli amministratori');
       return null;
     }
@@ -51,18 +59,17 @@ export default factories.createCoreController(UID, ({ strapi }) => {
   const requireSuperAdmin = async (ctx: any) => {
     const operator = await requireSettingsAdmin(ctx);
     if (!operator) return null;
-    if (operator.role?.trim().replace(/,+$/, '').trim() !== 'super-admin') {
+    if (roleOf(operator) !== 'super-admin') {
       ctx.forbidden('Solo il super-admin può modificare le impostazioni');
       return null;
     }
     return operator;
   };
-=======
+
   // La merce si carica solo nel magazzino di Metro: ai negozi arriva con le richieste.
   const outsideMetro = async (placeId: unknown): Promise<boolean> =>
     !!placeId && placeId !== (await metroPlace(strapi))?.documentId;
   const METRO_ONLY = 'Puoi gestire solo il magazzino di Metro';
->>>>>>> e731d9a890173c9675290e86714713da2881d5b8
 
   return {
   async login(ctx) {
@@ -208,7 +215,7 @@ export default factories.createCoreController(UID, ({ strapi }) => {
   },
 
   async settings(ctx) {
-    const operator = await requireSettingsAdmin(ctx);
+    const operator = await requireOperator(ctx);
     if (!operator) return;
 
     const profile = await strapi.documents(UID).findOne({
@@ -235,6 +242,20 @@ export default factories.createCoreController(UID, ({ strapi }) => {
     };
     const profileData = toSettingsOperator(profile);
 
+    if (!can(profile, 'manageStaff')) {
+      ctx.body = {
+        data: {
+          profile: profileData,
+          places: [],
+          operators: [],
+          products: [],
+          categories: [],
+          summary: { products: 0, categories: 0, transferLimits: 0, operators: 0 },
+        },
+      };
+      return;
+    }
+
     if (role === SHOP_ADMIN_ROLE) {
       const operators = placeId
         ? await strapi.documents(UID).findMany({
@@ -257,13 +278,14 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       return;
     }
 
+    const scopedPlaceId = role === 'admin-metro' ? (await metroPlace(strapi))?.documentId : placeId;
     const scopedOperators = role === 'super-admin'
       ? strapi.documents(UID).findMany({ status: 'published', sort: 'name', populate: { place: true } })
-      : placeId
+      : scopedPlaceId
         ? strapi.documents(UID).findMany({
             status: 'published',
             sort: 'name',
-            filters: { place: { documentId: placeId } },
+            filters: { place: { documentId: scopedPlaceId } },
             populate: { place: true },
           })
         : Promise.resolve([]);
@@ -355,7 +377,7 @@ export default factories.createCoreController(UID, ({ strapi }) => {
   },
 
   async updateSettingsPassword(ctx) {
-    const operator = await requireSuperAdmin(ctx);
+    const operator = await requireOperator(ctx);
     if (!operator) return;
 
     const { currentPassword, newPassword } = ctx.request.body ?? {};
@@ -384,6 +406,49 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       status: 'published',
     });
     ctx.body = { data: { updated: true } };
+  },
+
+  async resetOperatorPassword(ctx) {
+    const actor = await requireSettingsAdmin(ctx);
+    if (!actor) return;
+
+    const { documentId } = ctx.params;
+    const { newPassword } = ctx.request.body ?? {};
+    if (typeof newPassword !== 'string') return ctx.badRequest('Inserisci la nuova password');
+    if (newPassword.length < 8 || new TextEncoder().encode(newPassword).length > 72) {
+      return ctx.badRequest('La nuova password deve contenere almeno 8 caratteri e non superare 72 byte');
+    }
+
+    const target = await strapi.documents(UID).findOne({
+      documentId,
+      status: 'published',
+      populate: { place: true },
+    });
+    if (!target) return ctx.notFound('Operatore non trovato');
+
+    const actorRole = roleOf(actor);
+    const targetRole = roleOf(target);
+    if (actorRole !== 'super-admin') {
+      if (!['intervistatore', 'operatore'].includes(targetRole)) {
+        return ctx.forbidden('Puoi reimpostare solo le password degli operatori della tua sede');
+      }
+
+      const targetPlaceId = relation(target.place)?.documentId;
+      const allowedPlaceId = actorRole === 'admin-metro'
+        ? (await metroPlace(strapi))?.documentId
+        : relation(actor.place)?.documentId;
+      if (!allowedPlaceId || targetPlaceId !== allowedPlaceId) {
+        return ctx.forbidden('Puoi reimpostare solo le password degli operatori della tua sede');
+      }
+    }
+
+    const updated = await strapi.documents(UID).update({
+      documentId: target.documentId,
+      data: { password: newPassword },
+      status: 'published',
+    });
+    if (!updated) return ctx.notFound('Operatore non trovato');
+    ctx.body = { data: { documentId: target.documentId, updated: true } };
   },
 
   async updatePickupWindow(ctx) {
