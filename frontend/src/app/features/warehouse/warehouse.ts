@@ -1,6 +1,7 @@
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Api } from '@core/services/api';
+import { can } from '@core/models/permissions';
 import { Auth } from '@core/services/auth';
 import { CountUp } from '@shared/directives/count-up';
 
@@ -92,7 +93,8 @@ export class Warehouse {
   protected readonly stockRow = signal<WarehouseRow | null>(null);
   protected readonly stockQuantity = signal(1);
   protected readonly stockPlace = signal('');
-  protected readonly canManageInventory = computed(() => this.auth.operator()?.role?.replace(/,+$/, '').trim() === 'admin-metro');
+  protected readonly canManageInventory = computed(() => can(this.auth.operator(), 'manageWarehouse'));
+  protected readonly canRequest = computed(() => can(this.auth.operator(), 'createRequests'));
   protected readonly canReserve = computed(() => this.auth.operator()?.role?.replace(/,+$/, '').trim() === 'admin-negozio');
   protected readonly totalUnits = computed(() => this.rows().reduce((sum, row) => sum + row.quantity, 0));
   protected readonly rows = computed(() => this.products().flatMap((product) => {

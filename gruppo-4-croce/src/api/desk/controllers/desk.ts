@@ -5,6 +5,8 @@
 
 import type { Core } from '@strapi/strapi';
 import { notify, operatorName } from '../../../utils/notify';
+import { canonicalStatus } from '../../../utils/order-status';
+import * as permissions from '../../../utils/permissions';
 import { type StockLine, suggestPickup } from '../../../utils/pickup-suggestions';
 
 // Giorni minimi tra due ritiri se il negozio non ha una configurazione.
@@ -15,29 +17,6 @@ const RECENT_SIZE = 6;
 
 // Stati degli ordini che il negozio sta ancora aspettando.
 const INCOMING = ['approved', 'preparing'];
-
-const STATUS_ALIASES: Record<string, string> = {
-  'in attesa': 'pending',
-  approvato: 'approved',
-  approvata: 'approved',
-  'in preparazione': 'preparing',
-  completato: 'delivered',
-  completata: 'delivered',
-  consegnato: 'delivered',
-  consegnata: 'delivered',
-  rifiutato: 'rejected',
-  rifiutata: 'rejected',
-};
-
-const canonicalStatus = (status: unknown): string => {
-  if (typeof status !== 'string' || !status.trim()) return 'pending';
-  const normalized = status.trim().toLocaleLowerCase('it');
-  return STATUS_ALIASES[normalized] ?? normalized;
-};
-
-// I valori dell'enum dei ruoli hanno una virgola finale: la togliamo prima di confrontarli.
-const isSuperAdmin = (operator: any): boolean =>
-  (operator?.role ?? '').replace(/,+$/, '').trim() === 'super-admin';
 
 const today = (): string => new Date().toISOString().slice(0, 10);
 const italianDate = (iso: string): string => iso.split('-').reverse().join('/');
@@ -63,33 +42,11 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
   const published = (uid: any, params: any = {}): Promise<any[]> =>
     strapi.documents(uid).findMany({ status: 'published', ...params });
 
-  const currentOperator = (ctx: any): Promise<any> =>
-    strapi.documents('api::operator.operator').findOne({
-      documentId: ctx.state.operatorDocumentId,
-      status: 'published',
-      populate: { place: { populate: { config: true } } },
-    });
+  const currentOperator = (ctx: any): Promise<any> => permissions.currentOperator(strapi, ctx);
+  const metroPlace = (): Promise<any> => permissions.metroPlace(strapi);
 
-  // Il magazzino centrale è la sede degli operatori admin-metro.
-  const metroPlace = async (): Promise<any> => {
-    const admins = await published('api::operator.operator', {
-      filters: { role: { $startsWith: 'admin-metro' } },
-      populate: { place: true },
-    });
-    return admins.find((admin) => admin.place)?.place ?? null;
-  };
-
-  // Sede su cui lavora l'operatore: la propria. Solo il super admin può sceglierne un'altra.
-  const placeOf = async (ctx: any, operator: any): Promise<any> => {
-    const requested = ctx.query.place;
-    if (isSuperAdmin(operator) && typeof requested === 'string' && requested) {
-      return strapi.documents('api::place.place').findOne({
-        documentId: requested,
-        populate: { config: true },
-      });
-    }
-    return operator?.place ?? null;
-  };
+  // Ognuno lavora solo sulla propria sede: nemmeno il super admin gestisce i negozi degli altri.
+  const placeOf = (operator: any): any => operator?.place ?? null;
 
   const windowOf = (place: any): number => place?.config?.window_days ?? DEFAULT_WINDOW_DAYS;
 
@@ -206,18 +163,10 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
     // Situazione del negozio: attività di oggi, ordini in arrivo, giacenze e ultimi ritiri.
     async overview(ctx: any) {
       const operator = await currentOperator(ctx);
-      const shop = await placeOf(ctx, operator);
-      // Il super admin riceve l'elenco delle sedi tra cui scegliere.
-      const places = isSuperAdmin(operator)
-        ? (await strapi.documents('api::place.place').findMany({ sort: 'name' })).map((place) => ({
-            documentId: place.documentId,
-            name: place.name,
-          }))
-        : [];
+      const shop = await placeOf(operator);
       if (!shop) {
         ctx.body = {
           shop: null,
-          places,
           today: { pickups: 0, people: 0 },
           arrivals: [],
           stock: [],
@@ -254,7 +203,6 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
 
       ctx.body = {
         shop: { documentId: shop.documentId, name: shop.name, windowDays: windowOf(shop) },
-        places,
         today: {
           pickups: todays.length,
           people: [...families.values()].reduce((sum, size) => sum + size, 0),
@@ -278,7 +226,7 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
     async suggestions(ctx: any) {
       const operator = await currentOperator(ctx);
       const [shop, beneficiary] = await Promise.all([
-        placeOf(ctx, operator),
+        placeOf(operator),
         strapi.documents('api::beneficiary.beneficiary').findOne({
           documentId: ctx.params.documentId,
           status: 'published',
@@ -336,7 +284,7 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
         published('api::beneficiary.beneficiary', { fields: ['code'] }),
       ]);
       const verifiedIds = new Set(verified.map((row) => row.documentId));
-      const windowDays = windowOf(await placeOf(ctx, operator));
+      const windowDays = windowOf(await placeOf(operator));
 
       ctx.body = {
         beneficiaries: await Promise.all(
@@ -350,7 +298,7 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
       const { beneficiary: beneficiaryId, items, report, motivation } = ctx.request.body ?? {};
 
       const operator = await currentOperator(ctx);
-      const shop = await placeOf(ctx, operator);
+      const shop = await placeOf(operator);
       if (!shop) return ctx.forbidden('Non sei assegnato a nessun negozio');
 
       const beneficiary =
@@ -468,7 +416,7 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
     // Il negozio conferma che la merce spedita da Metro è arrivata: la giacenza passa al negozio.
     async receive(ctx: any) {
       const operator = await currentOperator(ctx);
-      const shop = await placeOf(ctx, operator);
+      const shop = await placeOf(operator);
       if (!shop) return ctx.forbidden('Non sei assegnato a nessun negozio');
 
       const order: any = await strapi.documents('api::order.order').findOne({

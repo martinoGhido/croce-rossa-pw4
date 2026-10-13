@@ -53,7 +53,6 @@ export interface RequestsPayload {
 }
 
 export interface NewRequest {
-  place: string;
   product: string;
   quantity: number;
   mode: RequestMode;

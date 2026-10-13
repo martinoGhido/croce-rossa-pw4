@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Api } from '@core/services/api';
+import { can } from '@core/models/permissions';
 import { Auth } from '@core/services/auth';
 import { Observable, map, tap } from 'rxjs';
 import {
@@ -13,9 +14,6 @@ import {
 } from './request';
 
 export const PAGE_SIZE = 8;
-
-// Chi gestisce Metro vede e decide le richieste di tutti i negozi; gli altri solo quelle del proprio.
-const METRO_ROLES = ['super-admin', 'admin-metro'];
 
 /** Stato della pagina delle richieste, condiviso tra elenco, dettaglio e modulo. */
 @Injectable()
@@ -37,9 +35,10 @@ export class RequestStore {
   readonly page = signal(1);
   readonly selectedId = signal<string | null>(null);
 
-  // Nell'enum di Strapi i ruoli hanno una virgola finale.
-  private readonly role = computed(() => (this.auth.operator()?.role ?? '').replace(/,$/, ''));
-  readonly canDecide = computed(() => METRO_ROLES.includes(this.role()));
+  /** Chi gestisce Metro decide sulle richieste di tutti i negozi. */
+  readonly canDecide = computed(() => can(this.auth.operator(), 'manageRequests'));
+  /** Solo l'admin di un negozio manda richieste, e solo per il proprio. */
+  readonly canCreate = computed(() => can(this.auth.operator(), 'createRequests'));
   /** Negozio dell'operatore, se può vedere solo quello. */
   readonly ownShop = computed(() => (this.canDecide() ? null : (this.auth.operator()?.place ?? null)));
 
@@ -132,7 +131,7 @@ export class RequestStore {
     this.saving.set(true);
     this.error.set('');
     this.api
-      .put(`requests/${request.documentId}`, { ...changes, operator: this.auth.operator()?.documentId })
+      .put(`requests/${request.documentId}`, changes)
       .subscribe({
         next: () => this.load(),
         error: (response: HttpErrorResponse) => {
@@ -145,10 +144,7 @@ export class RequestStore {
   /** Crea una richiesta e la seleziona. L'errore, già leggibile, arriva a chi chiama. */
   create(request: NewRequest): Observable<void> {
     return this.api
-      .post<{ request: ShopRequest }>('requests', {
-        ...request,
-        operator: this.auth.operator()?.documentId,
-      })
+      .post<{ request: ShopRequest }>('requests', request)
       .pipe(
         tap({
           next: ({ request: created }) => {

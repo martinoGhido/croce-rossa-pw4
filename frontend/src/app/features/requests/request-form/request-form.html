@@ -10,17 +10,8 @@
     </div>
 
     @if (store.freeProducts().length) {
-      <label for="request-place">Negozio</label>
-      @if (store.ownShop(); as shop) {
-        <p class="fixed">{{ shop.name }}</p>
-      } @else {
-        <select id="request-place" formControlName="place" autofocus>
-          <option value="" disabled>Scegli un negozio</option>
-          @for (shop of store.shops(); track shop.documentId) {
-            <option [value]="shop.documentId">{{ shop.name }}</option>
-          }
-        </select>
-      }
+      <label>Negozio</label>
+      <p class="fixed">{{ store.ownShop()?.name }}</p>
 
       <label for="request-product">Prodotto</label>
       <select id="request-product" formControlName="product" autofocus>

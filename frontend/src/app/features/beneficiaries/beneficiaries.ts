@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Api } from '@core/services/api';
+import { can } from '@core/models/permissions';
 import { Auth } from '@core/services/auth';
 import { CountUp } from '@shared/directives/count-up';
 import {
@@ -18,9 +19,6 @@ const PAGE_SIZE = 8;
 const PENDING_PREVIEW = 3;
 const CHART_MONTHS = 6;
 const MONTHS = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
-
-// Chi può approvare un'iscrizione in attesa.
-const VERIFIER_ROLES = ['super-admin', 'admin-metro', 'admin-negozio'];
 
 const monthKey = (date: Date): string => `${date.getFullYear()}-${date.getMonth()}`;
 
@@ -56,10 +54,9 @@ export class Beneficiaries {
   protected readonly selected = signal<ReadonlySet<string>>(new Set());
   protected readonly formOpen = signal(false);
 
-  // Nell'enum di Strapi i ruoli hanno una virgola finale.
-  protected readonly canVerify = computed(() =>
-    VERIFIER_ROLES.includes((this.auth.operator()?.role ?? '').replace(/,+$/, '').trim()),
-  );
+  protected readonly canVerify = computed(() => can(this.auth.operator(), 'verifyBeneficiaries'));
+  /** Gli operatori semplici consultano i beneficiari ma non li iscrivono. */
+  protected readonly canRegister = computed(() => can(this.auth.operator(), 'registerBeneficiaries'));
 
   protected readonly filtered = computed(() => {
     const query = this.query().trim().toLowerCase();

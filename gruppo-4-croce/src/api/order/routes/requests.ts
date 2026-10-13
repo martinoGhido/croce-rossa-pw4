@@ -2,8 +2,8 @@
  * request routes: le richieste dei negozi, cioè gli ordini come li vede la pagina "Richieste".
  */
 
-// Pubbliche come il login: l'accesso degli operatori non rilascia un token da verificare.
-const config = { auth: false as const };
+// L'accesso passa dal token degli operatori, non dai permessi di Strapi.
+const config = { auth: false as const, middlewares: ['global::operator-auth'] };
 
 export default {
   routes: [

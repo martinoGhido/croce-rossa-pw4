@@ -4,16 +4,12 @@
 
 import { factories } from '@strapi/strapi';
 import { notify, operatorName } from '../../../utils/notify';
+import { can, currentOperator } from '../../../utils/permissions';
 
 const UID = 'api::beneficiary.beneficiary';
 
-// Chi può approvare un'iscrizione in attesa.
-const VERIFIER_ROLES = ['super-admin', 'admin-metro', 'admin-negozio'];
-
 const CODE_PATTERN = /^BEN-(\d+)$/;
 
-// I valori dell'enum dei ruoli hanno una virgola finale: la togliamo prima di confrontarli.
-const roleOf = (operator: any): string => (operator?.role ?? '').replace(/,+$/, '').trim();
 const today = (): string => new Date().toISOString().slice(0, 10);
 const isCount = (value: unknown, min: number): value is number =>
   Number.isInteger(value) && (value as number) >= min;
@@ -82,6 +78,11 @@ export default factories.createCoreController(UID, ({ strapi }) => {
     async register(ctx) {
       const { birthDate, familySize, childrenCount } = ctx.request.body ?? {};
 
+      const operator = await currentOperator(strapi, ctx);
+      if (!can(operator, 'registerBeneficiaries')) {
+        return ctx.forbidden('Gli operatori possono consultare i beneficiari ma non iscriverli');
+      }
+
       if (typeof birthDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || birthDate > today()) {
         return ctx.badRequest('La data di nascita non è valida');
       }
@@ -100,11 +101,6 @@ export default factories.createCoreController(UID, ({ strapi }) => {
         data: { code, birth_date: birthDate, family_size: familySize, children_count: childrenCount },
       });
 
-      const operator: any = await strapi.documents('api::operator.operator').findOne({
-        documentId: ctx.state.operatorDocumentId,
-        status: 'published',
-        populate: { place: true },
-      });
       await notify(strapi, {
         type: 'beneficiary.registered',
         category: 'beneficiaries',
@@ -130,7 +126,7 @@ export default factories.createCoreController(UID, ({ strapi }) => {
         strapi.documents(UID).findOne({ documentId, status: 'draft' }),
       ]);
 
-      if (!VERIFIER_ROLES.includes(roleOf(operator))) {
+      if (!can(operator, 'verifyBeneficiaries')) {
         return ctx.forbidden('Solo gli amministratori possono verificare le iscrizioni');
       }
       if (!beneficiary) return ctx.notFound('Beneficiario non trovato');

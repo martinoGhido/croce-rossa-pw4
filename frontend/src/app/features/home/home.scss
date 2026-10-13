@@ -81,25 +81,6 @@ svg {
   margin-top: 6px;
 }
 
-.place select {
-  height: 36px;
-  padding: 0 8px;
-  font: inherit;
-  font-weight: 600;
-  color: $ink;
-  cursor: pointer;
-  background: $color-background;
-  border: 1px solid $line-strong;
-  border-radius: 6px;
-  @include field;
-
-  &:focus {
-    border-color: $color-accent;
-    outline: none;
-    box-shadow: 0 0 0 3px rgba($color-accent, 0.12);
-  }
-}
-
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -1,0 +1,131 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Personale</h1>
+      <p>Gli account che possono accedere e il ruolo di ciascuno.</p>
+    </div>
+    @if (options().length) {
+      <button type="button" class="btn btn--primary" (click)="open()">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 3.3v9.4M3.4 8h9.2" />
+        </svg>
+        Nuovo account
+      </button>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="alert" role="alert">
+      <span>{{ error() }}</span>
+      <button type="button" class="btn" (click)="load()">Ricarica</button>
+    </div>
+  }
+
+  <section class="card" [attr.aria-busy]="loading()">
+    <div class="card-head">
+      <h2 id="staff-title">Account</h2>
+      <span class="muted">{{ staff().length }} in elenco</span>
+    </div>
+    <div class="table-wrap">
+      <table aria-labelledby="staff-title">
+        <thead>
+          <tr>
+            <th scope="col">Nome</th>
+            <th scope="col">Nome utente</th>
+            <th scope="col">Email</th>
+            <th scope="col">Ruolo</th>
+            <th scope="col">Sede</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (member of staff(); track member.documentId) {
+            <tr>
+              <td class="name">{{ member.name }}</td>
+              <td>{{ member.username }}</td>
+              <td>{{ member.email }}</td>
+              <td>
+                <span class="pill" [class]="'pill--' + tones[member.role]">{{ roles[member.role] }}</span>
+              </td>
+              <td>{{ member.place ?? '—' }}</td>
+            </tr>
+          } @empty {
+            <tr class="empty">
+              <td colspan="5">{{ loading() ? 'Caricamento del personale…' : 'Nessun account da mostrare' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<dialog #dialog aria-labelledby="staff-form-title">
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="head">
+      <h2 id="staff-form-title">Nuovo account</h2>
+      <button type="button" class="icon-btn" aria-label="Chiudi" (click)="close()">
+        <svg viewBox="0 0 10 10" aria-hidden="true">
+          <path d="M9 1 1 9M1 1l8 8" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="pair">
+      <div>
+        <label for="staff-name">Nome</label>
+        <input id="staff-name" type="text" formControlName="name" autocomplete="off" />
+      </div>
+      <div>
+        <label for="staff-surname">Cognome</label>
+        <input id="staff-surname" type="text" formControlName="surname" autocomplete="off" />
+      </div>
+    </div>
+
+    <div class="pair">
+      <div>
+        <label for="staff-role">Ruolo</label>
+        <select id="staff-role" formControlName="role">
+          @for (option of options(); track option.role) {
+            <option [value]="option.role">{{ roles[option.role] }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="staff-place">Sede</label>
+        <select id="staff-place" formControlName="place">
+          @if (places().length !== 1) {
+            <option value="" disabled>Scegli una sede</option>
+          }
+          @for (place of places(); track place.documentId) {
+            <option [value]="place.documentId">{{ place.name }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <label for="staff-username">Nome utente</label>
+    <input id="staff-username" type="text" formControlName="username" autocomplete="off" />
+
+    <label for="staff-email">Email</label>
+    <input id="staff-email" type="email" formControlName="email" autocomplete="off" />
+
+    <label for="staff-password">Password provvisoria</label>
+    <input id="staff-password" type="text" formControlName="password" autocomplete="off" />
+
+    @if (form.invalid && form.touched) {
+      <p class="error" role="alert">
+        Compila tutti i campi: nome utente di almeno 3 caratteri, email valida e password di almeno 4.
+      </p>
+    }
+    @if (formError()) {
+      <p class="error" role="alert">{{ formError() }}</p>
+    }
+
+    <div class="actions">
+      <button type="button" class="btn" (click)="close()">Annulla</button>
+      <button type="submit" class="btn btn--primary" [disabled]="saving()">
+        {{ saving() ? 'Creazione…' : 'Crea account' }}
+      </button>
+    </div>
+  </form>
+</dialog>

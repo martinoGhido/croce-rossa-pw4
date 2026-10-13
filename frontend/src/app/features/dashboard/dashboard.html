@@ -1,0 +1,234 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Dashboard</h1>
+      <p>L'andamento generale di tutte le sedi e l'apertura di nuovi negozi.</p>
+    </div>
+    <button type="button" class="btn btn--primary" (click)="open()">
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M8 3.3v9.4M3.4 8h9.2" />
+      </svg>
+      Nuovo negozio
+    </button>
+  </div>
+
+  <section class="stats" aria-label="Riepilogo">
+    <div class="stat">
+      <span class="stat-icon blue" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 9v11h16V9M9 20v-6h6v6M3 9l1.5-5h15L21 9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" />
+        </svg>
+      </span>
+      <div>
+        <h2>Negozi</h2>
+        <p class="value" [appCountUp]="totals().shops"></p>
+        <p class="hint">{{ totals().staff }} account del personale</p>
+      </div>
+    </div>
+
+    <div class="stat">
+      <span class="stat-icon green" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.1a4 4 0 0 1 0 7.8M22 21c0-3-1.5-5-4-5.7" />
+        </svg>
+      </span>
+      <div>
+        <h2>Beneficiari iscritti</h2>
+        <p class="value" [appCountUp]="totals().beneficiaries"></p>
+        <p class="hint">{{ totals().pendingBeneficiaries }} in attesa di verifica</p>
+      </div>
+    </div>
+
+    <div class="stat">
+      <span class="stat-icon amber" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM8 12l3 3 5-6" />
+        </svg>
+      </span>
+      <div>
+        <h2>Ritiri di questo mese</h2>
+        <p class="value" [appCountUp]="totals().pickupsThisMonth"></p>
+        <p class="hint">{{ totals().alertsThisMonth }} segnalati</p>
+      </div>
+    </div>
+
+    <div class="stat">
+      <span class="stat-icon red" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M9 4h6v3H9zM9 5H6v16h12V5h-3M9 12h6M9 16h6" />
+        </svg>
+      </span>
+      <div>
+        <h2>Richieste aperte</h2>
+        <p class="value" [appCountUp]="totals().openRequests"></p>
+        <p class="hint">Dai negozi verso Metro</p>
+      </div>
+    </div>
+  </section>
+
+  @if (error()) {
+    <div class="alert" role="alert">
+      <span>{{ error() }}</span>
+      <button type="button" class="btn" (click)="load()">Ricarica</button>
+    </div>
+  }
+
+  <div class="charts">
+    <section class="card" aria-labelledby="trend-title">
+      <div class="card-head">
+        <h2 id="trend-title">Ritiri al giorno</h2>
+        <span class="muted">Ultimi 14 giorni · {{ pickupsInTrend() }} in totale</span>
+      </div>
+      <div class="plot">
+        <span class="peak" aria-hidden="true">{{ peakDay() }}</span>
+        <ol class="bars">
+          @for (day of days(); track day.date) {
+            <li [attr.aria-label]="day.label + ': ' + day.count + ' ritiri'">
+              <span class="tip" aria-hidden="true">
+                <strong>{{ day.count }}</strong> {{ day.count === 1 ? 'ritiro' : 'ritiri' }}<br />{{ day.label }}
+              </span>
+              <span class="track"><span class="bar" [style.height.%]="day.height"></span></span>
+              <span class="tick" aria-hidden="true">{{ day.day }}<small>{{ day.month }}</small></span>
+            </li>
+          }
+        </ol>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="requests-title">
+      <div class="card-head">
+        <h2 id="requests-title">Richieste a Metro</h2>
+        <span class="muted">{{ requestTotal() }} in totale</span>
+      </div>
+      <ul class="breakdown">
+        @for (status of statuses; track status.key) {
+          <li>
+            <span class="pill" [class]="'pill--' + status.tone">{{ status.label }}</span>
+            <span class="meter" aria-hidden="true">
+              <span [style.width.%]="share(overview().requests[status.key])"></span>
+            </span>
+            <strong>{{ overview().requests[status.key] }}</strong>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  <section class="card" [attr.aria-busy]="loading()">
+    <div class="card-head">
+      <h2 id="places-title">Sedi</h2>
+      <span class="muted">Ritiri e persone servite negli ultimi 30 giorni</span>
+    </div>
+    <div class="table-wrap">
+      <table aria-labelledby="places-title">
+        <thead>
+          <tr>
+            <th scope="col">Sede</th>
+            <th scope="col">Amministratori</th>
+            <th scope="col">Personale</th>
+            <th scope="col">Giorni tra i ritiri</th>
+            <th scope="col">Ritiri</th>
+            <th scope="col">Persone servite</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (place of places(); track place.documentId) {
+            <tr>
+              <td>
+                <span class="name">{{ place.name }}</span>
+                @if (place.metro) {
+                  <span class="tag">Magazzino centrale</span>
+                }
+                <small>{{ place.address || 'Indirizzo non indicato' }}</small>
+              </td>
+              <td>{{ place.admins.join(', ') || '—' }}</td>
+              <td>{{ place.staff }}</td>
+              <td>{{ place.windowDays }}</td>
+              <td>
+                <span class="inline-bar">
+                  <span class="meter" aria-hidden="true"><span [style.width.%]="place.share"></span></span>
+                  <strong>{{ place.pickups }}</strong>
+                </span>
+              </td>
+              <td>{{ place.people }}</td>
+            </tr>
+          } @empty {
+            <tr class="empty">
+              <td colspan="6">{{ loading() ? 'Caricamento delle sedi…' : 'Nessuna sede registrata' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<dialog #dialog aria-labelledby="shop-form-title">
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="head">
+      <h2 id="shop-form-title">Nuovo negozio</h2>
+      <button type="button" class="icon-btn" aria-label="Chiudi" (click)="close()">
+        <svg viewBox="0 0 10 10" aria-hidden="true">
+          <path d="M9 1 1 9M1 1l8 8" />
+        </svg>
+      </button>
+    </div>
+
+    <label for="shop-name">Nome del negozio</label>
+    <input id="shop-name" type="text" formControlName="name" autocomplete="off" />
+
+    <div class="pair">
+      <div>
+        <label for="shop-address">Indirizzo</label>
+        <input id="shop-address" type="text" formControlName="address" autocomplete="off" />
+      </div>
+      <div>
+        <label for="shop-window">Giorni tra due ritiri</label>
+        <input id="shop-window" type="number" min="1" max="365" step="1" formControlName="windowDays" />
+      </div>
+    </div>
+
+    <h3>Amministratore del negozio</h3>
+    <div formGroupName="admin">
+      <div class="pair">
+        <div>
+          <label for="shop-admin-name">Nome</label>
+          <input id="shop-admin-name" type="text" formControlName="name" autocomplete="off" />
+        </div>
+        <div>
+          <label for="shop-admin-surname">Cognome</label>
+          <input id="shop-admin-surname" type="text" formControlName="surname" autocomplete="off" />
+        </div>
+      </div>
+      <div class="pair">
+        <div>
+          <label for="shop-admin-username">Nome utente</label>
+          <input id="shop-admin-username" type="text" formControlName="username" autocomplete="off" />
+        </div>
+        <div>
+          <label for="shop-admin-password">Password provvisoria</label>
+          <input id="shop-admin-password" type="text" formControlName="password" autocomplete="off" />
+        </div>
+      </div>
+      <label for="shop-admin-email">Email</label>
+      <input id="shop-admin-email" type="email" formControlName="email" autocomplete="off" />
+    </div>
+
+    @if (form.invalid && form.touched) {
+      <p class="error" role="alert">
+        Indica il nome del negozio e tutti i dati dell'amministratore: nome utente di almeno 3 caratteri,
+        email valida e password di almeno 4.
+      </p>
+    }
+    @if (formError()) {
+      <p class="error" role="alert">{{ formError() }}</p>
+    }
+
+    <div class="actions">
+      <button type="button" class="btn" (click)="close()">Annulla</button>
+      <button type="submit" class="btn btn--primary" [disabled]="saving()">
+        {{ saving() ? 'Apertura…' : 'Apri negozio' }}
+      </button>
+    </div>
+  </form>
+</dialog>

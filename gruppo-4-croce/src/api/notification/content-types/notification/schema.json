@@ -23,7 +23,8 @@
         "requests",
         "pickups",
         "beneficiaries",
-        "warehouse"
+        "warehouse",
+        "staff"
       ]
     },
     "tone": {

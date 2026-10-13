@@ -9,10 +9,12 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v4h16v-4" /></svg>
         Esporta
       </button>
+      @if (canRequest()) {
       <a class="button button--outline" routerLink="/richieste">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5" /></svg>
         Nuova richiesta
       </a>
+      }
       @if (canManageInventory()) {
         <button type="button" class="button button--primary" (click)="openProductDialog()" [disabled]="!categories().length">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>

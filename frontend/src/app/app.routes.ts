@@ -1,6 +1,10 @@
 import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth';
+<<<<<<< HEAD
 import { metroAdminGuard } from '@core/guards/metro-admin';
+=======
+import { permissionGuard } from '@core/guards/permission';
+>>>>>>> e731d9a890173c9675290e86714713da2881d5b8
 import { shopAdminGuard } from '@core/guards/shop-admin';
 
 export const routes: Routes = [
@@ -32,8 +36,21 @@ export const routes: Routes = [
         loadComponent: () => import('@features/orders/orders').then((m) => m.Orders),
       },
       {
+        path: 'dashboard',
+        title: 'Dashboard | Gruppo 4 Croce',
+        canActivate: [permissionGuard('viewDashboard')],
+        loadComponent: () => import('@features/dashboard/dashboard').then((m) => m.Dashboard),
+      },
+      {
+        path: 'personale',
+        title: 'Personale | Gruppo 4 Croce',
+        canActivate: [permissionGuard('manageStaff')],
+        loadComponent: () => import('@features/staff/staff').then((m) => m.Staff),
+      },
+      {
         path: 'richieste',
         title: 'Richieste | Gruppo 4 Croce',
+        canActivate: [permissionGuard('viewRequests')],
         loadComponent: () => import('@features/requests/requests').then((m) => m.Requests),
       },
       {
