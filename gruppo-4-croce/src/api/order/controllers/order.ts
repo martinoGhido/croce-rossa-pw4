@@ -4,6 +4,7 @@
 
 import { factories } from '@strapi/strapi';
 import { notify, operatorName } from '../../../utils/notify';
+import { can, currentOperator } from '../../../utils/permissions';
 
 const UID = 'api::order.order';
 
@@ -29,11 +30,6 @@ const STATUS_ALIASES: Record<string, string> = {
   rifiutata: 'rejected',
 };
 
-// Solo chi gestisce Metro può decidere sulle richieste dei negozi.
-const METRO_ROLES = ['super-admin', 'admin-metro'];
-
-// I valori dell'enum dei ruoli hanno una virgola finale: la togliamo prima di confrontarli.
-const roleOf = (operator: any): string => (operator?.role ?? '').replace(/,$/, '');
 const fullName = (operator: any): string | null =>
   operator ? [operator.name, operator.surname].filter(Boolean).join(' ') || operator.username : null;
 const today = (): string => new Date().toISOString().slice(0, 10);
@@ -188,9 +184,18 @@ export default factories.createCoreController(UID, ({ strapi }) => {
   return {
     // Tutto ciò che serve alla pagina delle richieste, in una sola chiamata.
     async requests(ctx) {
+      const viewer = await currentOperator(strapi, ctx);
+      if (!can(viewer, 'viewRequests')) {
+        return ctx.forbidden('Non hai accesso alle richieste');
+      }
+      // Chi gestisce Metro vede le richieste di tutti i negozi, l'admin di un negozio solo le proprie.
+      const own = can(viewer, 'manageRequests')
+        ? {}
+        : { filters: { place: { documentId: viewer.place?.documentId ?? '' } } };
+
       const metro = await metroPlace();
       const [orders, codes, stock, places, products, distributions] = await Promise.all([
-        published(UID, { populate: ORDER_POPULATE }),
+        published(UID, { populate: ORDER_POPULATE, ...own }),
         requestCodes(),
         metroStock(metro),
         strapi.documents('api::place.place').findMany({ sort: 'name' }) as Promise<any[]>,
@@ -232,7 +237,15 @@ export default factories.createCoreController(UID, ({ strapi }) => {
     },
 
     async createRequest(ctx) {
-      const { place, product, quantity, mode, operator } = ctx.request.body ?? {};
+      const { product, quantity, mode } = ctx.request.body ?? {};
+
+      // La richiesta parte sempre dal negozio di chi la manda.
+      const author = await currentOperator(strapi, ctx);
+      if (!can(author, 'createRequests')) {
+        return ctx.forbidden('Solo gli amministratori dei negozi possono mandare richieste a Metro');
+      }
+      const shop = author.place;
+      if (!shop) return ctx.badRequest('Il tuo profilo non è associato a un negozio');
 
       if (!isQuantity(quantity)) {
         return ctx.badRequest('La quantità deve essere un numero intero maggiore di zero');
@@ -241,15 +254,8 @@ export default factories.createCoreController(UID, ({ strapi }) => {
         return ctx.badRequest('Modalità non valida');
       }
 
-      const [shop, requested, author] = await Promise.all([
-        findPublished('api::place.place', place),
-        findPublished('api::product.product', product, { order: true }),
-        findPublished('api::operator.operator', operator),
-      ]);
-
-      if (!shop) return ctx.badRequest('Negozio non trovato');
+      const requested = await findPublished('api::product.product', product, { order: true });
       if (!requested) return ctx.badRequest('Prodotto non trovato');
-      if (!author) return ctx.badRequest('Operatore non trovato');
       if (requested.order) return ctx.badRequest('Il prodotto è già presente in un\'altra richiesta');
       const pending = await findOrCreateStatus('pending');
 
@@ -285,17 +291,17 @@ export default factories.createCoreController(UID, ({ strapi }) => {
     // Cambia la quantità di una richiesta in attesa e/o la porta allo stato successivo.
     async updateRequest(ctx) {
       const { documentId } = ctx.params;
-      const { status, quantity, operator } = ctx.request.body ?? {};
+      const { status, quantity } = ctx.request.body ?? {};
 
       const [order, author] = await Promise.all([
         findPublished(UID, documentId, ORDER_POPULATE),
-        findPublished('api::operator.operator', operator),
+        currentOperator(strapi, ctx),
       ]);
 
-      if (!order) return ctx.notFound('Richiesta non trovata');
-      if (!author || !METRO_ROLES.includes(roleOf(author))) {
+      if (!can(author, 'manageRequests')) {
         return ctx.forbidden('Solo gli amministratori di Metro possono gestire le richieste');
       }
+      if (!order) return ctx.notFound('Richiesta non trovata');
 
       const current = canonicalStatus(order.status_id?.name);
       const data: Record<string, unknown> = {};

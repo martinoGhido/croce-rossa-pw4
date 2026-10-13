@@ -63,8 +63,6 @@ export interface Arrival {
 export interface DeskOverview {
   /** Sede su cui lavora l'operatore, `null` se non ne ha una. */
   shop: { documentId: string; name: string; windowDays: number } | null;
-  /** Sedi tra cui può scegliere il super admin; vuoto per gli altri ruoli. */
-  places: { documentId: string; name: string }[];
   today: { pickups: number; people: number };
   arrivals: Arrival[];
   stock: StockRow[];
@@ -73,11 +71,6 @@ export interface DeskOverview {
 
 /** Sotto questa quantità un prodotto è considerato in esaurimento. */
 export const LOW_STOCK = 10;
-
-/** Aggiunge al percorso la sede scelta dal super admin; per gli altri ruoli vale la propria. */
-export function withPlace(path: string, place: string): string {
-  return place ? `${path}?place=${encodeURIComponent(place)}` : path;
-}
 
 /** Da `2026-10-09` a `09/10/2026`. */
 export function formatDate(date: string | null): string {

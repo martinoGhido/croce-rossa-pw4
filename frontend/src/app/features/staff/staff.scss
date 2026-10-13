@@ -1,0 +1,15 @@
+@use 'motion' as *;
+@use 'variables' as *;
+@use 'admin' as *;
+
+:host {
+  display: block;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: $ink;
+}
+
+@include admin-page(1040px);
+@include admin-card;
+@include admin-table;
+@include admin-dialog;

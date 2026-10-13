@@ -34,8 +34,6 @@ export class RequestForm {
   protected readonly error = signal('');
 
   protected readonly form = this.fb.group({
-    // Chi lavora in un negozio può chiedere merce solo per il proprio.
-    place: [this.store.ownShop()?.documentId ?? '', Validators.required],
     product: ['', Validators.required],
     quantity: [1, [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)]],
     mode: ['delivered' as RequestMode, Validators.required],
@@ -48,7 +46,8 @@ export class RequestForm {
   );
   protected readonly quota = computed(() => {
     const product = this.product();
-    return product ? quotaOf(product, this.value().place) : null;
+    // La richiesta parte sempre dal negozio di chi la manda.
+    return product ? quotaOf(product, this.store.ownShop()?.documentId) : null;
   });
 
   constructor() {

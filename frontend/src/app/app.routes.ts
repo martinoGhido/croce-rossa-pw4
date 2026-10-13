@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth';
+import { permissionGuard } from '@core/guards/permission';
 import { shopAdminGuard } from '@core/guards/shop-admin';
 
 export const routes: Routes = [
@@ -31,8 +32,21 @@ export const routes: Routes = [
         loadComponent: () => import('@features/orders/orders').then((m) => m.Orders),
       },
       {
+        path: 'dashboard',
+        title: 'Dashboard | Gruppo 4 Croce',
+        canActivate: [permissionGuard('viewDashboard')],
+        loadComponent: () => import('@features/dashboard/dashboard').then((m) => m.Dashboard),
+      },
+      {
+        path: 'personale',
+        title: 'Personale | Gruppo 4 Croce',
+        canActivate: [permissionGuard('manageStaff')],
+        loadComponent: () => import('@features/staff/staff').then((m) => m.Staff),
+      },
+      {
         path: 'richieste',
         title: 'Richieste | Gruppo 4 Croce',
+        canActivate: [permissionGuard('viewRequests')],
         loadComponent: () => import('@features/requests/requests').then((m) => m.Requests),
       },
       {

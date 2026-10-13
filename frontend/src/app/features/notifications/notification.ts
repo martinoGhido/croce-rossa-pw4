@@ -1,4 +1,4 @@
-export type NotificationCategory = 'requests' | 'pickups' | 'beneficiaries' | 'warehouse';
+export type NotificationCategory = 'requests' | 'pickups' | 'beneficiaries' | 'warehouse' | 'staff';
 export type NotificationTone = 'info' | 'success' | 'warning';
 
 /** Nome e icona (tracciato SVG su una griglia 24×24) di ogni tipo di notifica. */
@@ -10,6 +10,10 @@ export const NOTIFICATION_CATEGORY: Record<NotificationCategory, { label: string
     icon: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.1a4 4 0 0 1 0 7.8M22 21c0-3-1.5-5-4-5.7',
   },
   warehouse: { label: 'Magazzino', icon: 'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8' },
+  staff: {
+    label: 'Personale',
+    icon: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6',
+  },
 };
 
 /** Tono grafico (vedi `$tones`) per ogni tipo di notifica. */

@@ -11,12 +11,14 @@
         </svg>
         Esporta
       </button>
-      <button type="button" class="btn btn--primary" [disabled]="store.loading()" (click)="formOpen.set(true)">
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M8 3.3v9.4M3.4 8h9.2" />
-        </svg>
-        Nuova richiesta
-      </button>
+      @if (store.canCreate()) {
+        <button type="button" class="btn btn--primary" [disabled]="store.loading()" (click)="formOpen.set(true)">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 3.3v9.4M3.4 8h9.2" />
+          </svg>
+          Nuova richiesta
+        </button>
+      }
     </div>
   </div>
 

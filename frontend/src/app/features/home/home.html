@@ -11,27 +11,14 @@
       </p>
     </div>
     <div class="actions">
-      @if (overview().places.length) {
-        <label class="place">
-          <span class="visually-hidden">Sede su cui lavorare</span>
-          <select #placeField (change)="choosePlace(placeField.value)">
-            @if (!shop()) {
-              <option value="" selected disabled>Scegli una sede</option>
-            }
-            @for (option of overview().places; track option.documentId) {
-              <option [value]="option.documentId" [selected]="option.documentId === shop()?.documentId">
-                {{ option.name }}
-              </option>
-            }
-          </select>
-        </label>
+      @if (canRegister()) {
+        <a class="btn" routerLink="/beneficiari">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 3.3v9.4M3.4 8h9.2" />
+          </svg>
+          Nuova iscrizione
+        </a>
       }
-      <a class="btn" routerLink="/beneficiari">
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M8 3.3v9.4M3.4 8h9.2" />
-        </svg>
-        Nuova iscrizione
-      </a>
     </div>
   </div>
 
@@ -91,12 +78,8 @@
     </section>
   } @else if (!loading()) {
     <div class="info" role="note">
-      @if (overview().places.length) {
-        Scegli in alto la sede su cui lavorare: puoi operare su tutte.
-      } @else {
-        Non sei assegnato a nessuna sede: puoi consultare le schede dei beneficiari, ma non registrare
-        ritiri o arrivi della merce.
-      }
+      Non sei assegnato a nessuna sede: puoi consultare le schede dei beneficiari, ma non registrare
+      ritiri o arrivi della merce.
     </div>
   }
 
@@ -111,7 +94,6 @@
     <app-beneficiary-desk
       [stock]="overview().stock"
       [canServe]="!!shop()"
-      [place]="place()"
       [shopName]="shop()?.name ?? ''"
       (registered)="load()"
     />

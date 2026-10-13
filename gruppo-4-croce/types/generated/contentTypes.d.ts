@@ -704,7 +704,7 @@ export interface ApiNotificationNotification
   };
   attributes: {
     category: Schema.Attribute.Enumeration<
-      ['requests', 'pickups', 'beneficiaries', 'warehouse']
+      ['requests', 'pickups', 'beneficiaries', 'warehouse', 'staff']
     > &
       Schema.Attribute.Required;
     createdAt: Schema.Attribute.DateTime;

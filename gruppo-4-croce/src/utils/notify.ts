@@ -3,7 +3,7 @@ import type { Core } from '@strapi/strapi';
 export interface NotificationEvent {
   /** Identificativo dell'azione, ad esempio `pickup.registered`. */
   type: string;
-  category: 'requests' | 'pickups' | 'beneficiaries' | 'warehouse';
+  category: 'requests' | 'pickups' | 'beneficiaries' | 'warehouse' | 'staff';
   tone?: 'info' | 'success' | 'warning';
   title: string;
   message: string;

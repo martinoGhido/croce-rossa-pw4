@@ -2,10 +2,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Api } from '@core/services/api';
+import { can } from '@core/models/permissions';
 import { Auth } from '@core/services/auth';
 import { CountUp } from '@shared/directives/count-up';
 import { BeneficiaryDesk } from './beneficiary-desk/beneficiary-desk';
-import { Arrival, DeskOverview, LOW_STOCK, formatDate, piecesOf, withPlace } from './desk';
+import { Arrival, DeskOverview, LOW_STOCK, formatDate, piecesOf } from './desk';
 
 const MODES: Record<Arrival['mode'], string> = {
   delivered: 'Consegna al negozio',
@@ -14,7 +15,6 @@ const MODES: Record<Arrival['mode'], string> = {
 
 const EMPTY: DeskOverview = {
   shop: null,
-  places: [],
   today: { pickups: 0, people: 0 },
   arrivals: [],
   stock: [],
@@ -42,8 +42,6 @@ export class Home {
     month: 'long',
   });
 
-  /** Sede scelta dal super admin; vuota per lavorare sulla propria. */
-  protected readonly place = signal('');
   protected readonly overview = signal<DeskOverview>(EMPTY);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
@@ -51,6 +49,7 @@ export class Home {
   protected readonly receiving = signal<string | null>(null);
 
   protected readonly shop = computed(() => this.overview().shop);
+  protected readonly canRegister = computed(() => can(this.operator(), 'registerBeneficiaries'));
   /** Ordini che il negozio può segnare come arrivati, prima degli altri. */
   protected readonly arrivals = computed(() =>
     [...this.overview().arrivals].sort((a, b) => b.status.localeCompare(a.status)),
@@ -68,7 +67,7 @@ export class Home {
   }
 
   protected load(): void {
-    this.api.get<DeskOverview>(withPlace('desk', this.place())).subscribe({
+    this.api.get<DeskOverview>('desk').subscribe({
       next: (overview) => {
         this.overview.set(overview);
         this.loading.set(false);
@@ -79,20 +78,13 @@ export class Home {
     });
   }
 
-  protected choosePlace(place: string): void {
-    this.place.set(place);
-    this.load();
-  }
-
   /** Conferma l'arrivo della merce: la giacenza passa da Metro al negozio. */
   protected receive(arrival: Arrival): void {
     this.receiving.set(arrival.documentId);
-    this.api
-      .put(withPlace(`desk/orders/${arrival.documentId}/receive`, this.place()), {})
-      .subscribe({
-        next: () => this.load(),
-        error: (response: HttpErrorResponse) => this.fail(response),
-      });
+    this.api.put(`desk/orders/${arrival.documentId}/receive`, {}).subscribe({
+      next: () => this.load(),
+      error: (response: HttpErrorResponse) => this.fail(response),
+    });
   }
 
   private fail(response: HttpErrorResponse): void {

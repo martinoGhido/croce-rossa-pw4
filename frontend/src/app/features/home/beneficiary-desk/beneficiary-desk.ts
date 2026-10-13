@@ -2,12 +2,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   computed,
-  effect,
   inject,
   input,
   output,
   signal,
-  untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Api } from '@core/services/api';
@@ -19,7 +17,6 @@ import {
   daysAgo,
   formatDate,
   piecesOf,
-  withPlace,
 } from '../desk';
 
 const SEARCH_DELAY_MS = 250;
@@ -38,8 +35,6 @@ export class BeneficiaryDesk {
   readonly stock = input.required<StockRow[]>();
   /** `false` per chi non ha una sede: può solo consultare. */
   readonly canServe = input.required<boolean>();
-  /** Sede scelta dal super admin; vuota per lavorare sulla propria. */
-  readonly place = input('');
   /** Nome della sede, mostrato come luogo del ritiro. */
   readonly shopName = input('');
   /** Emesso dopo ogni ritiro registrato, per aggiornare il resto della pagina. */
@@ -98,14 +93,6 @@ export class BeneficiaryDesk {
     this.lines().reduce((sum, line) => sum + line.quantity, 0),
   );
 
-  constructor() {
-    // Cambiando sede cambiano giacenze e finestra dei ritiri: si riparte dalla ricerca.
-    effect(() => {
-      this.place();
-      untracked(() => this.clear());
-    });
-  }
-
   protected search(query: string): void {
     this.query.set(query);
     this.notice.set('');
@@ -121,7 +108,7 @@ export class BeneficiaryDesk {
     this.searchTimer = setTimeout(() => {
       const count = ++this.searchCount;
       this.api
-        .get<{ beneficiaries: DeskBeneficiary[] }>(withPlace('desk/beneficiaries', this.place()), {
+        .get<{ beneficiaries: DeskBeneficiary[] }>('desk/beneficiaries', {
           query: query.trim(),
         })
         .subscribe({
@@ -194,7 +181,7 @@ export class BeneficiaryDesk {
     this.error.set('');
     this.api
       .post<{ alerted: boolean; beneficiary: DeskBeneficiary }>(
-        withPlace('desk/pickups', this.place()),
+        'desk/pickups',
         {
           beneficiary: beneficiary.documentId,
           items: this.lines(),
@@ -225,7 +212,7 @@ export class BeneficiaryDesk {
     if (!beneficiary.verified || !this.canServe()) return;
 
     const path = `desk/beneficiaries/${beneficiary.documentId}/suggestions`;
-    this.api.get<{ suggestions: Suggestion[] }>(withPlace(path, this.place())).subscribe({
+    this.api.get<{ suggestions: Suggestion[] }>(path).subscribe({
       // I consigli sono un aiuto: se non arrivano si lavora comunque dall'elenco dei prodotti.
       next: ({ suggestions }) => {
         if (this.selected()?.documentId === beneficiary.documentId)

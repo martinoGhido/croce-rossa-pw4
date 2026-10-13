@@ -1,0 +1,252 @@
+@use 'sass:list';
+@use 'motion' as *;
+@use 'variables' as *;
+@use 'admin' as *;
+
+:host {
+  display: block;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: $ink;
+}
+
+@include admin-page;
+@include admin-card;
+@include admin-table;
+@include admin-dialog;
+
+// ---------- Riepilogo ----------
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 91px;
+  padding: 0 16px;
+  background: $color-background;
+  border: 1px solid $line;
+  border-radius: 8px;
+  @include lift;
+
+  h2 {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: $ink-2;
+  }
+}
+
+.stat-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: ui-scale-in $motion-enter $ease-out 220ms backwards;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@each $name, $tone in $tones {
+  .stat-icon.#{$name} {
+    color: list.nth($tone, 2);
+    background: list.nth($tone, 1);
+  }
+}
+
+.value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 30px;
+}
+
+.hint {
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: $ink-muted;
+}
+
+// ---------- Grafici ----------
+
+.charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+// Una sola serie in un solo colore: il titolo dice cosa misura, quindi non serve la legenda.
+.plot {
+  position: relative;
+  padding: 8px 18px 14px 40px;
+}
+
+// Valore massimo dell'asse: l'unica tacca che serve per leggere le altezze.
+.peak {
+  position: absolute;
+  top: 2px;
+  left: 18px;
+  font-size: 0.6875rem;
+  color: $ink-muted;
+}
+
+.bars {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 190px;
+  border-top: 1px dashed $line;
+
+  li {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+  }
+}
+
+.track {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  border-bottom: 1px solid $line-strong;
+}
+
+.bar {
+  width: min(18px, 70%);
+  min-height: 2px;
+  background: $color-accent;
+  border-radius: 4px 4px 0 0;
+  transform-origin: bottom;
+  transition:
+    height $motion-slow $ease-out,
+    background-color $motion-fast $ease-standard;
+  animation: ui-grow-up 700ms $ease-out backwards;
+  animation-delay: calc(var(--ui-index, 0) * 35ms + 350ms);
+}
+
+li:hover .bar {
+  background: $color-accent-hover;
+}
+
+.tick {
+  margin-top: 6px;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  color: $ink-muted;
+  text-align: center;
+
+  small {
+    display: block;
+    height: 12px;
+    font-size: 0.625rem;
+  }
+}
+
+// Dettaglio del giorno al passaggio del mouse.
+.tip {
+  position: absolute;
+  bottom: calc(100% - 24px);
+  z-index: 1;
+  padding: 6px 10px;
+  font-size: 0.6875rem;
+  color: $color-on-primary;
+  white-space: nowrap;
+  pointer-events: none;
+  background: $ink;
+  border-radius: 6px;
+  opacity: 0;
+  transition: opacity $motion-fast $ease-standard;
+}
+
+li:hover .tip {
+  opacity: 1;
+}
+
+.breakdown {
+  padding: 2px 18px 14px;
+
+  li {
+    display: grid;
+    grid-template-columns: 124px minmax(0, 1fr) 28px;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+  }
+
+  strong {
+    text-align: right;
+  }
+}
+
+// Barra orizzontale di proporzione, sempre accompagnata dal numero.
+.meter {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  background: #f3f4f6;
+  border-radius: 4px;
+
+  span {
+    display: block;
+    height: 100%;
+    background: $ink-faint;
+    border-radius: 4px;
+    transition: width 700ms $ease-out;
+  }
+}
+
+// ---------- Sedi ----------
+
+td small {
+  display: block;
+  font-size: 0.6875rem;
+  color: $ink-muted;
+}
+
+td {
+  height: 56px;
+}
+
+.tag {
+  margin-left: 8px;
+  padding: 1px 8px;
+  font-size: 0.6875rem;
+  color: $ink-3;
+  background: #f3f4f6;
+  border-radius: 9px;
+}
+
+.inline-bar {
+  display: grid;
+  grid-template-columns: 90px auto;
+  align-items: center;
+  gap: 10px;
+
+  .meter span {
+    background: $color-accent;
+  }
+}
+
+@media (max-width: 1240px) {
+  .charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
