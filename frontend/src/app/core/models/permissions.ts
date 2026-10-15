@@ -27,8 +27,8 @@ export const PERMISSIONS = {
    * e l'iscrizione è attiva subito, senza verifica di un amministratore.
    */
   registerBeneficiaries: ['intervistatore'],
-  /** Consegnare la merce ai beneficiari: tutti tranne gli intervistatori. */
-  registerPickups: [...ADMINS, 'operatore'],
+  /** Consegnare la merce ai beneficiari. */
+  registerPickups: [...ADMINS, 'intervistatore', 'operatore'],
   /** Gestire le schede anagrafiche dei beneficiari. */
   manageBeneficiaries: [...ADMINS, 'intervistatore'],
   /** Attivare le iscrizioni rimaste in attesa da prima che la verifica venisse tolta. */
