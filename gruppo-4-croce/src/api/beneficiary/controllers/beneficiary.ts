@@ -45,7 +45,14 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       `${b.delivery_date} ${b.createdAt}`.localeCompare(`${a.delivery_date} ${a.createdAt}`),
     );
     const last = latestFirst[0] ?? null;
-    const alerted = latestFirst.filter((distribution) => distribution.alert);
+    const alerted = latestFirst.flatMap((distribution) => {
+      const motivation = distribution.alert?.motivation?.match(
+        /^(Il beneficiario .+? ha già ritirato un pacco il \d{2}\/\d{2}\/\d{4}(?: presso .+?)?: sono passati \d+ giorni, meno dei \d+ previsti\.)/,
+      )?.[1];
+      return distribution.alert?.beneficiary_visible !== false && motivation
+        ? [{ distribution, motivation }]
+        : [];
+    });
     const alerts = alerted.length;
     return {
       documentId: beneficiary.documentId,
@@ -63,9 +70,9 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       // La segnalazione più recente, con il motivo: deve essere sempre leggibile.
       lastAlert: alerted[0]
         ? {
-            date: alerted[0].delivery_date,
-            shop: alerted[0].place?.name ?? null,
-            motivation: alerted[0].alert.motivation || 'Ritiro segnalato senza motivo',
+            date: alerted[0].distribution.delivery_date,
+            shop: alerted[0].distribution.place?.name ?? null,
+            motivation: alerted[0].motivation,
           }
         : null,
     };

@@ -10,6 +10,7 @@
 const { createStrapi, compileStrapi } = require('@strapi/strapi');
 
 const PASSWORD = 'test';
+const MIN_RECORDS = 20;
 
 const PLACES = [
   { key: 'metro', name: 'Metro - Magazzino Centrale', addres: 'Via Marcello Pucci 7, 20145 Milano' },
@@ -200,6 +201,243 @@ async function seed(strapi) {
       await run(strapi);
     }
   }
+
+  await topUpToMinimum(strapi);
+}
+
+async function topUpToMinimum(strapi) {
+  const list = (uid, populate) => strapi.documents(uid).findMany({
+    limit: 1000,
+    ...(populate ? { populate } : {}),
+  });
+  const create = (uid, data, draftAndPublish = true) => strapi.documents(uid).create({
+    data,
+    ...(draftAndPublish ? { status: 'published' } : {}),
+  });
+  const relationId = (relation) => relation?.documentId ?? relation?.[0]?.documentId ?? null;
+
+  let configs = await list('api::config.config');
+  while (configs.length < MIN_RECORDS) {
+    configs.push(await create('api::config.config', { window_days: 15 + (configs.length % 46) }));
+  }
+
+  let places = await list('api::place.place');
+  const placeNames = new Set(places.map((place) => place.name));
+  while (places.length < MIN_RECORDS) {
+    const number = places.length + 1;
+    let name = `Punto demo ${String(number).padStart(2, '0')}`;
+    while (placeNames.has(name)) name += ' demo';
+    const place = await create('api::place.place', {
+      name,
+      addres: `Via della Solidarieta ${number}, Milano`,
+      config: configs[number % configs.length].documentId,
+    }, false);
+    places.push(place);
+    placeNames.add(name);
+  }
+
+  let categories = await list('api::category.category');
+  const categoryNames = new Set(categories.map((category) => category.name));
+  while (categories.length < MIN_RECORDS) {
+    const number = categories.length + 1;
+    let name = `Categoria demo ${String(number).padStart(2, '0')}`;
+    while (categoryNames.has(name)) name += ' demo';
+    const category = await create('api::category.category', { name });
+    categories.push(category);
+    categoryNames.add(name);
+  }
+
+  let statuses = await list('api::status.status');
+  const statusNames = ['pending', 'approved', 'preparing', 'delivered', 'rejected'];
+  while (statuses.length < MIN_RECORDS) {
+    statuses.push(await create('api::status.status', {
+      name: statusNames[statuses.length % statusNames.length],
+    }));
+  }
+
+  let operators = await list('api::operator.operator');
+  const roleValues = strapi.contentType('api::operator.operator').attributes.role.enum;
+  while (operators.length < MIN_RECORDS) {
+    const number = operators.length + 1;
+    const roleName = number % 2 ? 'intervistatore' : 'operatore';
+    const role = roleValues.find((value) => value.replace(/,$/, '') === roleName);
+    operators.push(await create('api::operator.operator', {
+      username: `demo.operatore${String(number).padStart(2, '0')}`,
+      email: `demo.operatore${String(number).padStart(2, '0')}@crocerossa.example`,
+      password: PASSWORD,
+      name: 'Operatore',
+      surname: `Demo ${number}`,
+      role,
+      place: places[number % places.length].documentId,
+    }));
+  }
+
+  let beneficiaries = await list('api::beneficiary.beneficiary');
+  const beneficiaryCodes = new Set(beneficiaries.map((beneficiary) => beneficiary.code));
+  let nextCode = Math.max(0, ...[...beneficiaryCodes].map((code) => Number(/^BEN-(\d+)$/.exec(code)?.[1] ?? 0))) + 1;
+  while (beneficiaries.length < MIN_RECORDS) {
+    let code = `BEN-${String(nextCode++).padStart(4, '0')}`;
+    while (beneficiaryCodes.has(code)) code = `BEN-${String(nextCode++).padStart(4, '0')}`;
+    const familySize = 1 + (beneficiaries.length % 5);
+    beneficiaries.push(await create('api::beneficiary.beneficiary', {
+      code,
+      birth_date: `19${70 + (beneficiaries.length % 30)}-${String((beneficiaries.length % 12) + 1).padStart(2, '0')}-15`,
+      family_size: familySize,
+      children_count: Math.min(familySize - 1, beneficiaries.length % 3),
+      place: places[beneficiaries.length % places.length].documentId,
+    }));
+    beneficiaryCodes.add(code);
+  }
+
+  let products = await list('api::product.product', { order: true, transfer_limit: true });
+  const createProduct = async (number) => create('api::product.product', {
+    name: `Prodotto demo ${String(number).padStart(3, '0')}`,
+    unit: 1 + (number % 24),
+    unit_value: 0.5 + (number % 20),
+    category: categories[number % categories.length].documentId,
+  });
+  while (products.length < MIN_RECORDS) {
+    products.push(await createProduct(products.length + 1));
+  }
+
+  let transferLimits = await list('api::transfer-limit.transfer-limit');
+  while (transferLimits.length < MIN_RECORDS) {
+    const number = transferLimits.length + 1;
+    const product = await createProduct(products.length + 1);
+    products.push(product);
+    transferLimits.push(await create('api::transfer-limit.transfer-limit', {
+      max_quantity: 20 + (number % 101),
+      products: [product.documentId],
+      places: places.map((place) => place.documentId),
+    }));
+  }
+
+  let inbounds = await list('api::inbound.inbound');
+  while (inbounds.length < MIN_RECORDS) {
+    const number = inbounds.length + 1;
+    inbounds.push(await create('api::inbound.inbound', {
+      quantity: 10 + number,
+      source: SOURCES[number % SOURCES.length].name,
+      unit_cost: number % 2 ? 0 : 1.25,
+      received_at: isoDate(new Date(Date.UTC(2026, 0, 1 + number))),
+      product: products[number % products.length].documentId,
+      place: places[0].documentId,
+      operator: operators[number % operators.length].documentId,
+    }));
+  }
+
+  let storages = await list('api::storage.storage', { product: true, place: true });
+  const storagePairs = new Set(storages.map((storage) =>
+    `${relationId(storage.product)}:${relationId(storage.place)}`,
+  ));
+  let storageIndex = 0;
+  while (storages.length < MIN_RECORDS) {
+    const product = products[storageIndex % products.length];
+    const place = places[Math.floor(storageIndex / products.length) % places.length];
+    storageIndex++;
+    const pair = `${product.documentId}:${place.documentId}`;
+    if (storagePairs.has(pair)) continue;
+    const storage = await create('api::storage.storage', {
+      quantity: 10 + (storageIndex % 91),
+      product: product.documentId,
+      place: place.documentId,
+    });
+    storages.push(storage);
+    storagePairs.add(pair);
+  }
+
+  let orders = await list('api::order.order');
+  const shops = places.filter((place) => !/metro/i.test(place.name));
+  while (orders.length < MIN_RECORDS) {
+    const number = orders.length + 1;
+    const date = isoDate(new Date(Date.UTC(2026, 0, 1 + number)));
+    const order = await create('api::order.order', {
+      quantity: 10 + number,
+      mode: number % 2 ? 'delivered' : 'withdrawn',
+      creation_date: date,
+      decidet_at: date,
+      place: shops[number % shops.length].documentId,
+      operator: operators[number % operators.length].documentId,
+      status_id: statuses[number % statuses.length].documentId,
+      decided_by: operators[0].documentId,
+    });
+    const product = await createProduct(products.length + 1);
+    products.push(product);
+    await strapi.documents('api::product.product').update({
+      documentId: product.documentId,
+      data: { order: order.documentId },
+      status: 'published',
+    });
+    orders.push(order);
+  }
+
+  let distributions = await list('api::distribution.distribution');
+  const createDistribution = async (number) => {
+    const date = isoDate(new Date(Date.UTC(2026, 0, 1 + number)));
+    return create('api::distribution.distribution', {
+      created_date: date,
+      delivery_date: date,
+      beneficiary: beneficiaries[number % beneficiaries.length].documentId,
+      place: shops[number % shops.length].documentId,
+      operator: operators[number % operators.length].documentId,
+    });
+  };
+  while (distributions.length < MIN_RECORDS) {
+    distributions.push(await createDistribution(distributions.length + 1));
+  }
+
+  let distributionItems = await list('api::distribution-item.distribution-item');
+  while (distributionItems.length < MIN_RECORDS) {
+    const number = distributionItems.length + 1;
+    distributionItems.push(await create('api::distribution-item.distribution-item', {
+      quantity: 1 + (number % 8),
+      product: products[number % products.length].documentId,
+      distributions: [distributions[number % distributions.length].documentId],
+    }));
+  }
+
+  let alerts = await list('api::alert.alert');
+  let distributionsWithAlerts = await list('api::distribution.distribution', { alert: true });
+  let availableDistributions = distributionsWithAlerts.filter((distribution) => !distribution.alert);
+  while (alerts.length < MIN_RECORDS) {
+    if (!availableDistributions.length) {
+      const distribution = await createDistribution(distributions.length + 1);
+      distributions.push(distribution);
+      availableDistributions.push(distribution);
+    }
+    const distribution = availableDistributions.shift();
+    const number = alerts.length + 1;
+    alerts.push(await create('api::alert.alert', {
+      motivation: `Segnalazione demo ${number}: verifica della distribuzione.`,
+      created_date: isoDate(new Date(Date.UTC(2026, 0, 1 + number))),
+      distribution: distribution.documentId,
+      operator: operators[number % operators.length].documentId,
+    }));
+  }
+
+  let notifications = await list('api::notification.notification');
+  const notificationCategories = ['requests', 'pickups', 'beneficiaries', 'warehouse', 'staff'];
+  while (notifications.length < MIN_RECORDS) {
+    const number = notifications.length + 1;
+    notifications.push(await create('api::notification.notification', {
+      type: 'demo.activity',
+      category: notificationCategories[number % notificationCategories.length],
+      tone: number % 3 === 0 ? 'success' : 'info',
+      title: `Attivita demo ${number}`,
+      message: `Notifica dimostrativa numero ${number}.`,
+      places: [places[number % places.length].documentId],
+      operator: operators[number % operators.length].documentId,
+    }, false));
+  }
+
+  const totals = await Promise.all([
+    'api::alert.alert', 'api::beneficiary.beneficiary', 'api::category.category',
+    'api::config.config', 'api::distribution.distribution', 'api::distribution-item.distribution-item',
+    'api::inbound.inbound', 'api::notification.notification', 'api::operator.operator',
+    'api::order.order', 'api::place.place', 'api::product.product', 'api::status.status',
+    'api::storage.storage', 'api::transfer-limit.transfer-limit',
+  ].map(async (uid) => [uid, (await list(uid)).length]));
+  console.log('Record presenti per content type:', Object.fromEntries(totals));
 }
 
 async function seedWarehouse(strapi) {

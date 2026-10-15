@@ -11,6 +11,10 @@
   },
   "pluginOptions": {},
   "attributes": {
+    "beneficiary_visible": {
+      "type": "boolean",
+      "default": true
+    },
     "motivation": {
       "type": "text",
       "required": false

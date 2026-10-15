@@ -454,6 +454,8 @@ export interface ApiAlertAlert extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
+    beneficiary_visible: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<true>;
     created_date: Schema.Attribute.Date & Schema.Attribute.Required;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &

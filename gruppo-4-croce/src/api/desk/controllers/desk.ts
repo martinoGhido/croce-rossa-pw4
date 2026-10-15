@@ -381,12 +381,13 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
       }
 
       const last = before.history[0];
-      const reasons = [
-        before.early && last
+      const earlyReason = before.early && last
           ? `Il beneficiario ${beneficiary.code} ha già ritirato un pacco il ${italianDate(last.date)}` +
             `${last.shop ? ` presso ${last.shop}` : ''}: sono passati ${before.daysSince} giorni, ` +
             `meno dei ${windowDays} previsti.`
-          : '',
+          : '';
+      const reasons = [
+        earlyReason,
         report ? note : '',
       ].filter(Boolean);
 
@@ -394,7 +395,8 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
         await strapi.documents('api::alert.alert').create({
           data: {
             created_date: today(),
-            motivation: reasons.join(' '),
+            motivation: earlyReason || note,
+            beneficiary_visible: !!earlyReason,
             distribution: distribution.documentId,
             operator: operator.documentId,
           },
