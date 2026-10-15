@@ -61,8 +61,8 @@ export interface Arrival {
 }
 
 export interface DeskOverview {
-  /** Sede su cui lavora l'operatore, `null` se non ne ha una. */
-  shop: { documentId: string; name: string; windowDays: number } | null;
+  /** Sede su cui lavora l'operatore, `null` se non ne ha una. `isMetro`: non riceve merce da Metro. */
+  shop: { documentId: string; name: string; windowDays: number; isMetro: boolean } | null;
   today: { pickups: number; people: number };
   arrivals: Arrival[];
   stock: StockRow[];

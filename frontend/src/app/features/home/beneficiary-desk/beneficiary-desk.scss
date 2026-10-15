@@ -283,6 +283,12 @@ h3 {
   .pill {
     justify-self: end;
   }
+
+  // Il motivo occupa una riga intera sotto il ritiro segnalato.
+  .history-flag {
+    grid-column: 1 / -1;
+    margin: 0 0 8px;
+  }
 }
 
 .notice {

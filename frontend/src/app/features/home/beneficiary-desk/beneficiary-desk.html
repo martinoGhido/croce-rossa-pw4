@@ -54,7 +54,7 @@
     @if (!person.verified) {
       <div class="banner banner--red" role="status">
         <strong>Non può ancora ritirare</strong>
-        L'iscrizione è in attesa di verifica: un amministratore deve approvarla dalla pagina
+        L'iscrizione è ancora in attesa: va attivata dalla pagina
         <a routerLink="/beneficiari">Beneficiari</a>.
       </div>
     } @else if (person.early) {
@@ -110,7 +110,8 @@
             <span>{{ pickup.shop ?? '—' }}</span>
             <span>{{ piecesOf(pickup) }} pezzi</span>
             @if (pickup.alert) {
-              <span class="pill pill--red" [title]="pickup.alert">Segnalato</span>
+              <span class="pill pill--red">Segnalato</span>
+              <p class="flag history-flag">Motivo: {{ pickup.alert }}</p>
             }
           </li>
         }

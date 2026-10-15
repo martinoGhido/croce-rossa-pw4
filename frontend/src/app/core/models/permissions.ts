@@ -22,15 +22,17 @@ export const PERMISSIONS = {
   /** Mandare a Metro una richiesta di merce per il proprio negozio. */
   createRequests: ['admin-negozio'],
   viewRequests: ADMINS,
-  /** Solo gli intervistatori possono registrare nuovi beneficiari. */
+  /**
+   * Solo gli intervistatori registrano nuovi beneficiari: controllano loro i dati,
+   * e l'iscrizione è attiva subito, senza verifica di un amministratore.
+   */
   registerBeneficiaries: ['intervistatore'],
-  /** Cercare e filtrare i beneficiari. */
-  filterBeneficiaries: ['intervistatore'],
-  /** Registrare ritiri nelle sedi di negozio. */
-  registerPickups: ['admin-negozio', 'operatore'],
+  /** Consegnare la merce ai beneficiari: tutti tranne gli intervistatori. */
+  registerPickups: [...ADMINS, 'operatore'],
   /** Gestire le schede anagrafiche dei beneficiari. */
   manageBeneficiaries: [...ADMINS, 'intervistatore'],
-  verifyBeneficiaries: ADMINS,
+  /** Attivare le iscrizioni rimaste in attesa da prima che la verifica venisse tolta. */
+  verifyBeneficiaries: [...ADMINS, 'intervistatore'],
   /** Vedere il magazzino, esclusi gli intervistatori. */
   viewWarehouse: [...ADMINS, 'operatore'],
   /** Creare, modificare ed eliminare i prodotti e caricare merce nel magazzino di Metro. */

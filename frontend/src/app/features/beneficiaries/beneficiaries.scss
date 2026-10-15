@@ -59,6 +59,28 @@ svg {
   }
 }
 
+// Motivo della segnalazione: va sempre a capo, così si legge per intero.
+.alert-reason {
+  display: block;
+  max-width: 280px;
+  margin: 4px auto 0;
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: #b91c1c !important;
+  white-space: normal;
+}
+
+.person .alert-reason {
+  max-width: none;
+  margin: 10px 0 0;
+  text-align: left;
+}
+
+.pending .alert-reason {
+  max-width: none;
+  margin: 2px 0 0;
+}
+
 .page-head {
   display: flex;
   align-items: flex-start;

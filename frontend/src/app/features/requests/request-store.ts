@@ -127,7 +127,10 @@ export class RequestStore {
   }
 
   /** Cambia quantità e/o stato di una richiesta, poi ricarica i dati (le giacenze possono cambiare). */
-  update(request: ShopRequest, changes: { status?: RequestStatus; quantity?: number }): void {
+  update(
+    request: ShopRequest,
+    changes: { status?: RequestStatus; quantity?: number; reason?: string },
+  ): void {
     this.saving.set(true);
     this.error.set('');
     this.api

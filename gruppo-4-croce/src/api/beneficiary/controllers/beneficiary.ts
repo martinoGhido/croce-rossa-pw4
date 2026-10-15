@@ -41,11 +41,12 @@ export default factories.createCoreController(UID, ({ strapi }) => {
   // Un'iscrizione è in attesa finché la scheda resta in bozza: verificarla significa pubblicarla.
   // Un beneficiario è segnalato se almeno uno dei suoi ritiri ha generato un alert.
   const toBeneficiary = (beneficiary: any, verified: boolean, distributions: any[]) => {
-    const last = distributions.reduce(
-      (latest, current) => (!latest || current.delivery_date > latest.delivery_date ? current : latest),
-      null,
+    const latestFirst = [...distributions].sort((a, b) =>
+      `${b.delivery_date} ${b.createdAt}`.localeCompare(`${a.delivery_date} ${a.createdAt}`),
     );
-    const alerts = distributions.filter((distribution) => distribution.alert).length;
+    const last = latestFirst[0] ?? null;
+    const alerted = latestFirst.filter((distribution) => distribution.alert);
+    const alerts = alerted.length;
     return {
       documentId: beneficiary.documentId,
       code: beneficiary.code,
@@ -59,8 +60,23 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       lastDelivery: last?.delivery_date ?? null,
       deliveries: distributions.length,
       alerts,
+      // La segnalazione più recente, con il motivo: deve essere sempre leggibile.
+      lastAlert: alerted[0]
+        ? {
+            date: alerted[0].delivery_date,
+            shop: alerted[0].place?.name ?? null,
+            motivation: alerted[0].alert.motivation || 'Ritiro segnalato senza motivo',
+          }
+        : null,
     };
   };
+
+  const distributionsOf = (filters: any = {}): Promise<any[]> =>
+    strapi.documents('api::distribution.distribution').findMany({
+      status: 'published',
+      filters,
+      populate: { beneficiary: true, place: true, alert: true },
+    }) as Promise<any[]>;
 
   return {
     // Tutto ciò che serve alla pagina dei beneficiari, in una sola chiamata.
@@ -68,10 +84,7 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       const [beneficiaries, verified, distributions, places, metro] = await Promise.all([
         drafts(),
         publishedIds(),
-        strapi.documents('api::distribution.distribution').findMany({
-          status: 'published',
-          populate: { beneficiary: true, place: true, alert: true },
-        }) as Promise<any[]>,
+        distributionsOf(),
         strapi.documents('api::place.place').findMany({ sort: 'name' }) as Promise<any[]>,
         metroPlace(strapi),
       ]);
@@ -96,17 +109,31 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       };
     },
 
-    // Registra una nuova iscrizione, che resta in attesa di verifica.
+    // Una sola scheda, per la pagina di dettaglio.
+    async show(ctx) {
+      const { documentId } = ctx.params;
+      const [beneficiary, published, distributions] = await Promise.all([
+        strapi.documents(UID).findOne({ documentId, status: 'draft', populate: { place: true } }),
+        strapi.documents(UID).findOne({ documentId, status: 'published', fields: ['documentId'] }),
+        distributionsOf({ beneficiary: { documentId } }),
+      ]);
+      if (!beneficiary) return ctx.notFound('Beneficiario non trovato');
+
+      ctx.body = { beneficiary: toBeneficiary(beneficiary, !!published, distributions) };
+    },
+
+    // Registra una nuova iscrizione: l'intervistatore ha già controllato i dati, quindi è subito attiva.
     async register(ctx) {
-      const { birthDate, familySize, childrenCount, place } = ctx.request.body ?? {};
+      const { birthDate, familySize, childrenCount, place, checked } = ctx.request.body ?? {};
 
       const operator = await currentOperator(strapi, ctx);
       if (!can(operator, 'registerBeneficiaries')) {
-        return ctx.forbidden('Gli operatori possono consultare i beneficiari ma non iscriverli');
+        return ctx.forbidden('Solo gli intervistatori possono iscrivere i beneficiari');
       }
 
       const problem = inputProblem({ birthDate, familySize, childrenCount, place });
       if (problem) return ctx.badRequest(problem);
+      if (checked !== true) return ctx.badRequest('Conferma di aver verificato i dati del beneficiario');
 
       const [placeRecord, metro] = await Promise.all([
         strapi.documents('api::place.place').findOne({ documentId: place }),
@@ -128,19 +155,21 @@ export default factories.createCoreController(UID, ({ strapi }) => {
           children_count: childrenCount,
           place: placeRecord.documentId,
         },
+        status: 'published',
       });
 
       await notify(strapi, {
         type: 'beneficiary.registered',
         category: 'beneficiaries',
-        title: 'Nuova iscrizione da verificare',
-        message: `${operatorName(operator)} ha registrato il beneficiario ${code}: nucleo di ${familySize}, ${childrenCount === 1 ? '1 minore' : childrenCount + ' minori'}.`,
+        tone: 'success',
+        title: 'Nuovo beneficiario iscritto',
+        message: `${operatorName(operator)} ha iscritto il beneficiario ${code}: nucleo di ${familySize}, ${childrenCount === 1 ? '1 minore' : childrenCount + ' minori'}. Può già ritirare.`,
         places: [placeRecord.documentId],
         operator: operator?.documentId,
       });
 
       ctx.status = 201;
-      ctx.body = { beneficiary: toBeneficiary(created, false, []) };
+      ctx.body = { beneficiary: toBeneficiary({ ...created, place: placeRecord }, true, []) };
     },
 
     async update(ctx) {
@@ -195,7 +224,11 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       }
 
       const { documentId } = ctx.params;
-      const beneficiary = await strapi.documents(UID).findOne({ documentId, status: 'draft' });
+      const beneficiary: any = await strapi.documents(UID).findOne({
+        documentId,
+        status: 'draft',
+        populate: { place: true },
+      });
       if (!beneficiary) return ctx.notFound('Beneficiario non trovato');
 
       await strapi.documents(UID).delete({ documentId });
@@ -205,7 +238,8 @@ export default factories.createCoreController(UID, ({ strapi }) => {
         tone: 'warning',
         title: 'Beneficiario eliminato',
         message: `${operatorName(operator)} ha eliminato la scheda ${beneficiary.code}.`,
-        places: [operator?.place?.documentId],
+        // Lo deve sapere la sede a cui il beneficiario era affiliato, oltre a quella di chi elimina.
+        places: [beneficiary.place?.documentId, operator?.place?.documentId],
         operator: operator?.documentId,
       });
 
@@ -225,7 +259,7 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       ]);
 
       if (!can(operator, 'verifyBeneficiaries')) {
-        return ctx.forbidden('Solo gli amministratori possono verificare le iscrizioni');
+        return ctx.forbidden('Non puoi attivare le iscrizioni');
       }
       if (!beneficiary) return ctx.notFound('Beneficiario non trovato');
 

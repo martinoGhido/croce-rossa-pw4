@@ -24,11 +24,8 @@
       <label for="request-pieces">Pezzi</label>
       <input id="request-pieces" type="number" min="1" step="1" formControlName="quantity" />
       @if (product(); as product) {
-        <p class="hint" [class.warn]="quota() !== null && form.controls.quantity.value > quota()!">
-          {{ product.stock }} pezzi in Metro
-          @if (quota() !== null) {
-            · quota di {{ quota() }} pezzi per richiesta
-          }
+        <p class="hint">
+          {{ product.stock }} pezzi in Metro · Metro può modificare la quantità richiesta
         </p>
       }
 

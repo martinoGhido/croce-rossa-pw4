@@ -60,13 +60,13 @@
     <div class="stat">
       <span class="stat-icon amber" aria-hidden="true">
         <svg viewBox="0 0 24 24">
-          <path d="M6 2h8l5 5v15H6zM14 2v5h5M9 13h6M9 17h6" />
+          <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17v.1" />
         </svg>
       </span>
       <div>
-        <h2>In attesa di verifica</h2>
-        <p class="value" [appCountUp]="pending().length"></p>
-        <p class="hint">Iscrizioni da approvare</p>
+        <h2>Beneficiari segnalati</h2>
+        <p class="value" [appCountUp]="flagged().length"></p>
+        <p class="hint">Con almeno un ritiro segnalato</p>
       </div>
     </div>
   </section>
@@ -79,54 +79,52 @@
   }
 
   <section class="toolbar" aria-label="Filtri">
-    @if (canFilterBeneficiaries()) {
-      <div class="filter-panel">
-        <div class="filter-panel-head">
-          <strong>Filtra beneficiari</strong>
-          <button type="button" class="clear-filters" [disabled]="!hasFilters()" (click)="clearFilters()">Azzera filtri</button>
-        </div>
-        <div class="filter-grid">
-          <label class="field-filter">Codice
-            <input type="search" [value]="filters().code" (input)="setFilter('code', $any($event.target).value)" />
-          </label>
-          <label class="field-filter">Data di nascita
-            <input type="search" placeholder="gg/mm/aaaa" [value]="filters().birthDate" (input)="setFilter('birthDate', $any($event.target).value)" />
-          </label>
-          <label class="field-filter">Età
-            <input type="search" inputmode="numeric" [value]="filters().age" (input)="setFilter('age', $any($event.target).value)" />
-          </label>
-          <label class="field-filter">Sede affiliata
-            <input type="search" [value]="filters().place" (input)="setFilter('place', $any($event.target).value)" />
-          </label>
-          <label class="field-filter">Familiari
-            <input type="search" inputmode="numeric" [value]="filters().familySize" (input)="setFilter('familySize', $any($event.target).value)" />
-          </label>
-          <label class="field-filter">Minori
-            <input type="search" inputmode="numeric" [value]="filters().childrenCount" (input)="setFilter('childrenCount', $any($event.target).value)" />
-          </label>
-          <label class="field-filter">Data iscrizione
-            <input type="search" placeholder="gg/mm/aaaa" [value]="filters().registeredAt" (input)="setFilter('registeredAt', $any($event.target).value)" />
-          </label>
-          <label class="field-filter">Stato
-            <select [value]="filters().status" (change)="setFilter('status', $any($event.target).value)">
-              <option value="">Tutti gli stati</option>
-              @for (option of statusOptions; track option[0]) {
-                <option [value]="option[0]">{{ option[1].label }}</option>
-              }
-            </select>
-          </label>
-          <label class="field-filter">Ultimo ritiro
-            <input type="search" placeholder="gg/mm/aaaa" [value]="filters().lastDelivery" (input)="setFilter('lastDelivery', $any($event.target).value)" />
-          </label>
-          <label class="field-filter">Numero ritiri
-            <input type="search" inputmode="numeric" [value]="filters().deliveries" (input)="setFilter('deliveries', $any($event.target).value)" />
-          </label>
-          <label class="field-filter">Segnalazioni
-            <input type="search" inputmode="numeric" [value]="filters().alerts" (input)="setFilter('alerts', $any($event.target).value)" />
-          </label>
-        </div>
+    <div class="filter-panel">
+      <div class="filter-panel-head">
+        <strong>Filtra beneficiari</strong>
+        <button type="button" class="clear-filters" [disabled]="!hasFilters()" (click)="clearFilters()">Azzera filtri</button>
       </div>
-    }
+      <div class="filter-grid">
+        <label class="field-filter">Codice
+          <input type="search" [value]="filters().code" (input)="setFilter('code', $any($event.target).value)" />
+        </label>
+        <label class="field-filter">Data di nascita
+          <input type="search" placeholder="gg/mm/aaaa" [value]="filters().birthDate" (input)="setFilter('birthDate', $any($event.target).value)" />
+        </label>
+        <label class="field-filter">Età
+          <input type="search" inputmode="numeric" [value]="filters().age" (input)="setFilter('age', $any($event.target).value)" />
+        </label>
+        <label class="field-filter">Sede affiliata
+          <input type="search" [value]="filters().place" (input)="setFilter('place', $any($event.target).value)" />
+        </label>
+        <label class="field-filter">Familiari
+          <input type="search" inputmode="numeric" [value]="filters().familySize" (input)="setFilter('familySize', $any($event.target).value)" />
+        </label>
+        <label class="field-filter">Minori
+          <input type="search" inputmode="numeric" [value]="filters().childrenCount" (input)="setFilter('childrenCount', $any($event.target).value)" />
+        </label>
+        <label class="field-filter">Data iscrizione
+          <input type="search" placeholder="gg/mm/aaaa" [value]="filters().registeredAt" (input)="setFilter('registeredAt', $any($event.target).value)" />
+        </label>
+        <label class="field-filter">Stato
+          <select [value]="filters().status" (change)="setFilter('status', $any($event.target).value)">
+            <option value="">Tutti gli stati</option>
+            @for (option of statusOptions; track option[0]) {
+              <option [value]="option[0]">{{ option[1].label }}</option>
+            }
+          </select>
+        </label>
+        <label class="field-filter">Ultimo ritiro
+          <input type="search" placeholder="gg/mm/aaaa" [value]="filters().lastDelivery" (input)="setFilter('lastDelivery', $any($event.target).value)" />
+        </label>
+        <label class="field-filter">Numero ritiri
+          <input type="search" inputmode="numeric" [value]="filters().deliveries" (input)="setFilter('deliveries', $any($event.target).value)" />
+        </label>
+        <label class="field-filter">Segnalazioni
+          <input type="search" inputmode="numeric" [value]="filters().alerts" (input)="setFilter('alerts', $any($event.target).value)" />
+        </label>
+      </div>
+    </div>
 
     <div class="view-toggle" role="group" aria-label="Vista">
       <button type="button" [attr.aria-pressed]="view() === 'list'" (click)="view.set('list')">Elenco</button>
@@ -192,6 +190,9 @@
                   <td class="num">{{ row.deliveries }}</td>
                   <td>
                     <span class="pill" [class]="'pill--' + statuses[row.status].tone">{{ statuses[row.status].label }}</span>
+                    @if (row.lastAlert; as alert) {
+                      <small class="alert-reason">{{ formatDate(alert.date) }}: {{ alert.motivation }}</small>
+                    }
                   </td>
                   @if (canManageBeneficiaries()) {
                     <td class="row-actions">
@@ -257,6 +258,11 @@
                   <dd>{{ row.alerts }}</dd>
                 </div>
               </dl>
+              @if (row.lastAlert; as alert) {
+                <p class="alert-reason">
+                  Ultima segnalazione, {{ formatDate(alert.date) }}: {{ alert.motivation }}
+                </p>
+              }
               @if (canManageBeneficiaries()) {
                 <div class="person-actions">
                   <button type="button" (click)="$event.stopPropagation(); openForm(row)" (keydown.enter)="$event.stopPropagation()">Modifica</button>
@@ -314,28 +320,52 @@
     <aside class="side">
       <section class="card">
         <div class="card-head">
-          <h2>Iscrizioni in attesa <span class="count">{{ pending().length }}</span></h2>
-          @if (pending().length > pendingPreview().length && canFilterBeneficiaries()) {
-            <button type="button" class="link" (click)="setFilter('status', 'pending')">Vedi tutte →</button>
+          <h2>Ultime segnalazioni <span class="count">{{ flagged().length }}</span></h2>
+          @if (flagged().length > flaggedPreview().length) {
+            <button type="button" class="link" (click)="setFilter('status', 'flagged')">Vedi tutte →</button>
           }
         </div>
         <ul class="pending">
-          @for (row of pendingPreview(); track row.documentId) {
+          @for (row of flaggedPreview(); track row.documentId) {
             <li>
               <div>
-                <strong>{{ row.code }}</strong>
-                <small>{{ formatDateTime(row.registeredAt) }}</small>
-                <small>{{ familyOf(row) }}</small>
+                <a class="beneficiary-link" [routerLink]="['/beneficiari', row.documentId]"><strong>{{ row.code }}</strong></a>
+                @if (row.lastAlert; as alert) {
+                  <small>{{ formatDate(alert.date) }}{{ alert.shop ? ' · ' + alert.shop : '' }}</small>
+                  <small class="alert-reason">{{ alert.motivation }}</small>
+                }
               </div>
-              @if (canVerify()) {
-                <button type="button" class="verify" [disabled]="saving()" (click)="verify(row)">Verifica</button>
-              }
             </li>
           } @empty {
-            <li class="none">Nessuna iscrizione in attesa</li>
+            <li class="none">Nessun beneficiario segnalato</li>
           }
         </ul>
       </section>
+
+      @if (pending().length) {
+        <section class="card">
+          <div class="card-head">
+            <h2>Iscrizioni in attesa <span class="count">{{ pending().length }}</span></h2>
+            @if (pending().length > pendingPreview().length) {
+              <button type="button" class="link" (click)="setFilter('status', 'pending')">Vedi tutte →</button>
+            }
+          </div>
+          <ul class="pending">
+            @for (row of pendingPreview(); track row.documentId) {
+              <li>
+                <div>
+                  <strong>{{ row.code }}</strong>
+                  <small>{{ formatDateTime(row.registeredAt) }}</small>
+                  <small>{{ familyOf(row) }}</small>
+                </div>
+                @if (canVerify()) {
+                  <button type="button" class="verify" [disabled]="saving()" (click)="verify(row)">Attiva</button>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
 
       <section class="card">
         <div class="card-head">

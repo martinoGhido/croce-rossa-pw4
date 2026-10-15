@@ -6,7 +6,6 @@ import {
   RequestStatus,
   ShopRequest,
   formatDate,
-  isOverQuota,
   totalPieces,
 } from './request';
 import { RequestDetail } from './request-detail/request-detail';
@@ -30,7 +29,7 @@ export class Requests {
   protected readonly approved = computed(() => this.withStatus('approved'));
   protected readonly preparing = computed(() => this.withStatus('preparing'));
 
-  protected readonly overQuota = computed(() => this.pending().filter(isOverQuota).length);
+  protected readonly pendingPieces = computed(() => this.pieces(this.pending()));
   protected readonly approvedPieces = computed(() => this.pieces(this.approved()));
   protected readonly preparingPieces = computed(() => this.pieces(this.preparing()));
 

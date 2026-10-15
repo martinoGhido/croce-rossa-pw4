@@ -184,7 +184,7 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
       }
 
       const atShop = { place: { documentId: shop.documentId } };
-      const [todays, recent, storages, orders, products] = await Promise.all([
+      const [todays, recent, storages, orders, products, metro] = await Promise.all([
         published('api::distribution.distribution', {
           filters: { ...atShop, delivery_date: today() },
           populate: { beneficiary: true },
@@ -202,7 +202,10 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
           populate: { products: true, status_id: true },
         }),
         published('api::product.product', { populate: { category: true } }),
+        metroPlace(),
       ]);
+      // Metro spedisce la merce, non la riceve: per chi lavora lì non ci sono arrivi.
+      const isMetro = shop.documentId === metro?.documentId;
 
       // Persone servite oggi: i nuclei dei beneficiari che hanno ritirato, contati una volta.
       const families = new Map<string, number>();
@@ -211,12 +214,12 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
       }
 
       ctx.body = {
-        shop: { documentId: shop.documentId, name: shop.name, windowDays: windowOf(shop) },
+        shop: { documentId: shop.documentId, name: shop.name, windowDays: windowOf(shop), isMetro },
         today: {
           pickups: todays.length,
           people: [...families.values()].reduce((sum, size) => sum + size, 0),
         },
-        arrivals: orders
+        arrivals: (isMetro ? [] : orders)
           .map((order) => ({
             documentId: order.documentId,
             status: canonicalStatus(order.status_id?.name),

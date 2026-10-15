@@ -9,6 +9,7 @@ export default {
   routes: [
     { method: 'GET', path: '/beneficiary-registry', handler: 'beneficiary.registry', config },
     { method: 'POST', path: '/beneficiary-registry', handler: 'beneficiary.register', config },
+    { method: 'GET', path: '/beneficiary-registry/:documentId', handler: 'beneficiary.show', config },
     { method: 'PUT', path: '/beneficiary-registry/:documentId', handler: 'beneficiary.update', config },
     { method: 'DELETE', path: '/beneficiary-registry/:documentId', handler: 'beneficiary.remove', config },
     {

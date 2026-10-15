@@ -50,18 +50,20 @@
         </div>
       </div>
 
-      <div class="stat">
-        <span class="stat-icon amber" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path d="M1.5 4h13v12h-13zM14.5 8h4l3 3.5V16h-7zM5.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />
-          </svg>
-        </span>
-        <div>
-          <h2>Ordini in arrivo</h2>
-          <p class="value" [appCountUp]="arrivals().length"></p>
-          <p class="hint">In partenza da Metro</p>
+      @if (showArrivals()) {
+        <div class="stat">
+          <span class="stat-icon amber" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M1.5 4h13v12h-13zM14.5 8h4l3 3.5V16h-7zM5.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />
+            </svg>
+          </span>
+          <div>
+            <h2>Ordini in arrivo</h2>
+            <p class="value" [appCountUp]="arrivals().length"></p>
+            <p class="hint">In partenza da Metro</p>
+          </div>
         </div>
-      </div>
+      }
 
       <div class="stat">
         <span class="stat-icon red" aria-hidden="true">
@@ -100,6 +102,7 @@
 
     @if (shop()) {
       <aside class="side">
+        @if (showArrivals()) {
         <section class="card" aria-labelledby="arrivals-title">
           <div class="card-head">
             <h2 id="arrivals-title">Merce in arrivo da Metro <span class="count">{{ arrivals().length }}</span></h2>
@@ -133,6 +136,7 @@
             }
           </ul>
         </section>
+        }
 
         <section class="card" aria-labelledby="recent-title">
           <div class="card-head">
@@ -144,9 +148,12 @@
                 <div>
                   <strong>{{ pickup.beneficiary ?? 'Beneficiario non indicato' }}</strong>
                   <small>{{ formatDate(pickup.date) }} · {{ piecesOf(pickup) }} pezzi</small>
+                  @if (pickup.alert) {
+                    <small class="alert-reason">Motivo della segnalazione: {{ pickup.alert }}</small>
+                  }
                 </div>
                 @if (pickup.alert) {
-                  <span class="pill pill--red" [title]="pickup.alert">Segnalato</span>
+                  <span class="pill pill--red">Segnalato</span>
                 }
               </li>
             } @empty {

@@ -171,13 +171,6 @@ small {
   }
 }
 
-.over {
-  small,
-  .requested {
-    color: $amber-ink;
-  }
-}
-
 .notice {
   display: flex;
   gap: 10px;
@@ -233,7 +226,17 @@ small {
     color: $ink-2;
   }
 
-  input {
+  .reason-label {
+    margin-top: 4px;
+
+    small {
+      font-weight: 400;
+      color: $ink-muted;
+    }
+  }
+
+  input,
+  textarea {
     flex: 1;
     min-width: 80px;
     height: 36px;
@@ -251,6 +254,13 @@ small {
       outline: none;
       box-shadow: 0 0 0 3px rgba($color-accent, 0.12);
     }
+  }
+
+  textarea {
+    flex-basis: 100%;
+    height: auto;
+    padding: 8px 10px;
+    resize: vertical;
   }
 }
 

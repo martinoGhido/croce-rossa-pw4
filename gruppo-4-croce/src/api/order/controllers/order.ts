@@ -35,8 +35,12 @@ const fullName = (operator: any): string | null =>
 const today = (): string => new Date().toISOString().slice(0, 10);
 const isQuantity = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 1;
 
+// Stati in cui Metro può ancora cambiare i pezzi: la merce non è ancora arrivata al negozio.
+const EDITABLE = ['pending', 'approved', 'preparing'];
+const MAX_REASON = 500;
+
 const ORDER_POPULATE = {
-  products: { populate: { transfer_limit: { populate: { places: true } } } },
+  products: true,
   place: true,
   operator: true,
   status_id: true,
@@ -108,17 +112,11 @@ export default factories.createCoreController(UID, ({ strapi }) => {
     );
   };
 
+  // Un negozio non ha un massimo di pezzi richiedibili: decide Metro se ridurli.
   const toProduct = (product: any, stock: Map<string, number>) => ({
     documentId: product.documentId,
     name: product.name,
     stock: stock.get(product.documentId) ?? 0,
-    // Massimo richiedibile e negozi a cui si applica.
-    limit: product.transfer_limit
-      ? {
-          max: product.transfer_limit.max_quantity,
-          places: (product.transfer_limit.places ?? []).map((place: any) => place.documentId),
-        }
-      : null,
   });
 
   const toRequest = (order: any, code: string | undefined, stock: Map<string, number>) => {
@@ -201,7 +199,7 @@ export default factories.createCoreController(UID, ({ strapi }) => {
         strapi.documents('api::place.place').findMany({ sort: 'name' }) as Promise<any[]>,
         published('api::product.product', {
           sort: 'name',
-          populate: { order: true, transfer_limit: { populate: { places: true } } },
+          populate: { order: true },
         }),
         published('api::distribution.distribution', { populate: { beneficiary: true, place: true } }),
       ]);
@@ -288,10 +286,10 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       ctx.body = { request: await loadRequest(created.documentId) };
     },
 
-    // Cambia la quantità di una richiesta in attesa e/o la porta allo stato successivo.
+    // Cambia la quantità di una richiesta non ancora consegnata e/o la porta allo stato successivo.
     async updateRequest(ctx) {
       const { documentId } = ctx.params;
-      const { status, quantity } = ctx.request.body ?? {};
+      const { status, quantity, reason } = ctx.request.body ?? {};
 
       const [order, author] = await Promise.all([
         findPublished(UID, documentId, ORDER_POPULATE),
@@ -306,15 +304,26 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       const current = canonicalStatus(order.status_id?.name);
       const data: Record<string, unknown> = {};
 
-      if (quantity !== undefined) {
+      if (reason !== undefined && typeof reason !== 'string') {
+        return ctx.badRequest('La motivazione non è valida');
+      }
+      const note = (reason ?? '').trim();
+      if (note.length > MAX_REASON) {
+        return ctx.badRequest(`La motivazione può avere al massimo ${MAX_REASON} caratteri`);
+      }
+
+      if (quantity !== undefined && quantity !== order.quantity) {
         if (!isQuantity(quantity)) {
           return ctx.badRequest('La quantità deve essere un numero intero maggiore di zero');
         }
-        if (current !== 'pending') {
-          return ctx.badRequest('La quantità si può modificare solo se la richiesta è in attesa');
+        if (!EDITABLE.includes(current)) {
+          return ctx.badRequest('La quantità non si può più modificare: la richiesta è chiusa');
         }
         data.quantity = quantity;
       }
+      const previousQuantity = order.quantity;
+      // Una consegna nello stesso salvataggio deve spostare i pezzi nuovi, non quelli vecchi.
+      if (data.quantity !== undefined) order.quantity = data.quantity;
 
       if (status !== undefined) {
         if (!TRANSITIONS[current]?.includes(status)) {
@@ -354,16 +363,29 @@ export default factories.createCoreController(UID, ({ strapi }) => {
         preparing: { title: 'Richiesta in preparazione', verb: 'ha messo in preparazione' },
         delivered: { title: 'Merce consegnata al negozio', verb: 'ha segnato come consegnata', tone: 'success' },
       };
-      const change = changes[status];
-      if (change || data.quantity !== undefined) {
+      // La modifica dei pezzi ha una notifica sua, con la motivazione per l'admin del negozio.
+      if (data.quantity !== undefined) {
         await notify(strapi, {
-          type: change ? `request.${status}` : 'request.quantity',
+          type: 'request.quantity',
           category: 'requests',
-          tone: change?.tone,
-          title: change?.title ?? 'Quantità della richiesta modificata',
+          tone: 'warning',
+          title: 'Quantità della richiesta modificata',
           message:
-            `${operatorName(author)} ${change?.verb ?? 'ha modificato'} ${subject}` +
-            (data.quantity !== undefined ? `: ${data.quantity} pezzi invece di ${order.quantity}.` : ` (${order.quantity} pezzi).`),
+            `${operatorName(author)} ha modificato ${subject}: ${data.quantity} pezzi invece di ${previousQuantity}.` +
+            (note ? ` Motivazione: ${note}` : ' Nessuna motivazione indicata.'),
+          places: [order.place?.documentId],
+          metro: true,
+          operator: author.documentId,
+        });
+      }
+      const change = changes[status];
+      if (change) {
+        await notify(strapi, {
+          type: `request.${status}`,
+          category: 'requests',
+          tone: change.tone,
+          title: change.title,
+          message: `${operatorName(author)} ${change.verb} ${subject} (${order.quantity} pezzi).`,
           places: [order.place?.documentId],
           metro: true,
           operator: author.documentId,

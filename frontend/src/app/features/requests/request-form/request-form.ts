@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { REQUEST_MODE, RequestMode, quotaOf } from '../request';
+import { REQUEST_MODE, RequestMode } from '../request';
 import { RequestStore } from '../request-store';
 
 /** Finestra per inviare una nuova richiesta a Metro. */
@@ -44,11 +44,6 @@ export class RequestForm {
   protected readonly product = computed(() =>
     this.store.freeProducts().find((product) => product.documentId === this.value().product),
   );
-  protected readonly quota = computed(() => {
-    const product = this.product();
-    // La richiesta parte sempre dal negozio di chi la manda.
-    return product ? quotaOf(product, this.store.ownShop()?.documentId) : null;
-  });
 
   constructor() {
     afterNextRender(() => this.dialog().nativeElement.showModal());

@@ -74,11 +74,8 @@ export class Beneficiaries {
   protected readonly editing = signal<Beneficiary | null>(null);
 
   protected readonly canVerify = computed(() => can(this.auth.operator(), 'verifyBeneficiaries'));
-  /** Gli operatori semplici consultano i beneficiari ma non li iscrivono. */
+  /** Solo gli intervistatori iscrivono i beneficiari. */
   protected readonly canRegister = computed(() => can(this.auth.operator(), 'registerBeneficiaries'));
-  protected readonly canFilterBeneficiaries = computed(() =>
-    can(this.auth.operator(), 'filterBeneficiaries'),
-  );
   protected readonly canManageBeneficiaries = computed(() =>
     can(this.auth.operator(), 'manageBeneficiaries'),
   );
@@ -136,7 +133,14 @@ export class Beneficiaries {
     const total = this.beneficiaries().length;
     return total ? ((this.active() / total) * 100).toFixed(1).replace('.', ',') : '0';
   });
-  /** Iscrizioni in attesa, dalla più recente. */
+  /** Beneficiari segnalati, dalla segnalazione più recente. */
+  protected readonly flagged = computed(() =>
+    this.withStatus('flagged').sort((a, b) =>
+      (b.lastAlert?.date ?? '').localeCompare(a.lastAlert?.date ?? ''),
+    ),
+  );
+  protected readonly flaggedPreview = computed(() => this.flagged().slice(0, PENDING_PREVIEW));
+  /** Iscrizioni rimaste in attesa da prima che la verifica venisse tolta, dalla più recente. */
   protected readonly pending = computed(() =>
     this.withStatus('pending').sort((a, b) => b.registeredAt.localeCompare(a.registeredAt)),
   );
@@ -258,7 +262,7 @@ export class Beneficiaries {
     const selected = this.selected();
     const chosen = this.beneficiaries().filter((row) => selected.has(row.documentId));
     const rows = [
-      ['Codice', 'Sede affiliata', 'Nucleo', 'Minori', 'Data di nascita', 'Ultimo ritiro', 'Ritiri', 'Stato'],
+      ['Codice', 'Sede affiliata', 'Nucleo', 'Minori', 'Data di nascita', 'Ultimo ritiro', 'Ritiri', 'Stato', 'Ultima segnalazione'],
       ...(chosen.length ? chosen : this.filtered()).map((row) => [
         row.code,
         row.shop ?? '',
@@ -268,6 +272,7 @@ export class Beneficiaries {
         row.lastDelivery ? formatDate(row.lastDelivery) : '',
         row.deliveries,
         BENEFICIARY_STATUS[row.status].label,
+        row.lastAlert ? `${formatDate(row.lastAlert.date)}: ${row.lastAlert.motivation}` : '',
       ]),
     ];
     const csv = rows

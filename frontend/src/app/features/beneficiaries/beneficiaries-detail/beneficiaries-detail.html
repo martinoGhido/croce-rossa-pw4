@@ -15,6 +15,15 @@
   } @else if (loading()) {
     <p class="state" role="status">Caricamento della scheda…</p>
   } @else {
+    @if (beneficiary()?.lastAlert; as alert) {
+      <div class="alert-box" role="note">
+        <strong>
+          Segnalato {{ beneficiary()!.alerts === 1 ? '1 volta' : beneficiary()!.alerts + ' volte' }} ·
+          ultima il {{ formatDate(alert.date) }}{{ alert.shop ? ' presso ' + alert.shop : '' }}
+        </strong>
+        <span>Motivo: {{ alert.motivation }}</span>
+      </div>
+    }
     <app-beneficiary-desk
       [initialCode]="code()"
       [stock]="overview().stock"

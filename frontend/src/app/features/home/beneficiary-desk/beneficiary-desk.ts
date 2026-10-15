@@ -205,7 +205,9 @@ export class BeneficiaryDesk implements OnInit {
           this.resetPickup();
           this.loadSuggestions(updated);
           this.notice.set(
-            alerted ? 'Ritiro registrato e segnalato.' : 'Ritiro registrato correttamente.',
+            alerted
+              ? `Ritiro registrato e segnalato. Motivo: ${updated.history[0]?.alert ?? 'non indicato'}`
+              : 'Ritiro registrato correttamente.',
           );
           this.registered.emit();
         },

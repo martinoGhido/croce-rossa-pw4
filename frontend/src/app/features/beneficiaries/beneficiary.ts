@@ -22,11 +22,19 @@ export interface Beneficiary {
   /** Data e ora dell'iscrizione, in formato ISO. */
   registeredAt: string;
   status: BeneficiaryStatus;
-  /** Negozio dell'ultimo ritiro. */
+  /** Sede affiliata o, se manca, negozio dell'ultimo ritiro. */
   shop: string | null;
   lastDelivery: string | null;
   deliveries: number;
   alerts: number;
+  /** Segnalazione più recente, con il motivo da mostrare. */
+  lastAlert: BeneficiaryAlert | null;
+}
+
+export interface BeneficiaryAlert {
+  date: string;
+  shop: string | null;
+  motivation: string;
 }
 
 export interface NewBeneficiary {
@@ -34,6 +42,8 @@ export interface NewBeneficiary {
   place: string;
   familySize: number;
   childrenCount: number;
+  /** L'intervistatore conferma di aver controllato i dati: l'iscrizione è subito attiva. */
+  checked: boolean;
 }
 
 /** Da `2026-10-09` a `09/10/2026`. */

@@ -20,9 +20,10 @@ export interface RequestProduct {
   name: string;
   /** Pezzi disponibili in Metro. */
   stock: number;
-  /** Massimo richiedibile in una richiesta e negozi a cui si applica. */
-  limit: { max: number; places: string[] } | null;
 }
+
+/** Stati in cui Metro può ancora cambiare i pezzi di una richiesta. */
+export const EDITABLE_STATUSES: RequestStatus[] = ['pending', 'approved', 'preparing'];
 
 export interface Shop {
   documentId: string;
@@ -56,23 +57,6 @@ export interface NewRequest {
   product: string;
   quantity: number;
   mode: RequestMode;
-}
-
-/** Quota di un prodotto per un negozio, o `null` se non ha limiti. */
-export function quotaOf(product: RequestProduct, shopId: string | undefined): number | null {
-  return product.limit && shopId && product.limit.places.includes(shopId) ? product.limit.max : null;
-}
-
-/** Quantità massima che rispetta la quota di tutti i prodotti della richiesta. */
-export function fairQuantity(request: ShopRequest): number {
-  const quotas = request.products
-    .map((product) => quotaOf(product, request.shop?.documentId))
-    .filter((quota) => quota !== null);
-  return Math.min(request.quantity, ...quotas);
-}
-
-export function isOverQuota(request: ShopRequest): boolean {
-  return fairQuantity(request) < request.quantity;
 }
 
 export function totalPieces(request: ShopRequest): number {

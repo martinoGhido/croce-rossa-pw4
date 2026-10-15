@@ -12,7 +12,7 @@
     @if (beneficiary()) {
       <p class="intro">Il codice anonimo {{ beneficiary()?.code }} non viene modificato.</p>
     } @else {
-      <p class="intro">Il codice anonimo viene assegnato in automatico. L'iscrizione resta in attesa finché non viene verificata.</p>
+      <p class="intro">Il codice anonimo viene assegnato in automatico. Controlla i dati: una volta registrato, il beneficiario può subito ritirare.</p>
     }
 
     <label for="beneficiary-birth">Data di nascita</label>
@@ -32,6 +32,13 @@
     <label for="beneficiary-children">Di cui minori</label>
     <input id="beneficiary-children" type="number" min="0" step="1" formControlName="childrenCount" />
 
+    @if (!beneficiary()) {
+      <label class="confirm">
+        <input type="checkbox" [checked]="checked()" (change)="checked.set(!checked()); error.set('')" />
+        Ho verificato che i dati sono corretti
+      </label>
+    }
+
     @if (form.invalid && form.touched) {
       <p class="error" role="alert">Indica data di nascita, sede affiliata e numeri validi per nucleo e minori.</p>
     }
@@ -42,7 +49,7 @@
     <div class="actions">
       <button type="button" class="btn" (click)="dialog.close()">Annulla</button>
       <button type="submit" class="btn btn--primary" [disabled]="saving()">
-        {{ saving() ? 'Salvataggio…' : beneficiary() ? 'Salva modifiche' : 'Registra iscrizione' }}
+        {{ saving() ? 'Salvataggio…' : beneficiary() ? 'Salva modifiche' : 'Registra beneficiario' }}
       </button>
     </div>
   </form>

@@ -49,6 +49,8 @@ export class Home {
   protected readonly receiving = signal<string | null>(null);
 
   protected readonly shop = computed(() => this.overview().shop);
+  /** Chi lavora a Metro spedisce la merce: non ha arrivi da seguire. */
+  protected readonly showArrivals = computed(() => !!this.shop() && !this.shop()!.isMetro);
   protected readonly canRegister = computed(() => can(this.operator(), 'registerBeneficiaries'));
   protected readonly canRegisterPickups = computed(() => can(this.operator(), 'registerPickups'));
   protected readonly canViewWarehouse = computed(() => can(this.operator(), 'viewWarehouse'));

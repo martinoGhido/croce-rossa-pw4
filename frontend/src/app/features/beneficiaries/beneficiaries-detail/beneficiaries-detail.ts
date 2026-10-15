@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { can } from '@core/models/permissions';
 import { Api } from '@core/services/api';
 import { Auth } from '@core/services/auth';
-import { Beneficiary } from '@features/beneficiaries/beneficiary';
+import { Beneficiary, formatDate } from '@features/beneficiaries/beneficiary';
 import { BeneficiaryDesk } from '@features/home/beneficiary-desk/beneficiary-desk';
 import { DeskOverview } from '@features/home/desk';
 
@@ -31,6 +31,8 @@ export class BeneficiariesDetail {
   protected readonly loading = signal(true);
   protected readonly error = signal('');
   protected readonly code = signal('');
+  protected readonly beneficiary = signal<Beneficiary | null>(null);
+  protected readonly formatDate = formatDate;
   protected readonly canRegisterPickups = computed(() => can(this.operator(), 'registerPickups'));
 
   constructor() {
@@ -40,15 +42,9 @@ export class BeneficiariesDetail {
   protected load(): void {
     this.loading.set(true);
     this.error.set('');
-    this.api.get<{ beneficiaries: Beneficiary[] }>('beneficiary-registry').subscribe({
-      next: ({ beneficiaries }) => {
-        const beneficiary = beneficiaries.find((row) => row.documentId === this.documentId);
-        if (!beneficiary) {
-          this.loading.set(false);
-          this.error.set('Beneficiario non trovato nell’elenco');
-          return;
-        }
-
+    this.api.get<{ beneficiary: Beneficiary }>(`beneficiary-registry/${this.documentId}`).subscribe({
+      next: ({ beneficiary }) => {
+        this.beneficiary.set(beneficiary);
         this.code.set(beneficiary.code);
         this.loadOverview();
       },
@@ -56,8 +52,12 @@ export class BeneficiariesDetail {
     });
   }
 
+  /** Dopo un ritiro cambiano le giacenze e, se è stato segnalato, la segnalazione più recente. */
   protected refreshStock(): void {
     this.loadOverview();
+    this.api.get<{ beneficiary: Beneficiary }>(`beneficiary-registry/${this.documentId}`).subscribe({
+      next: ({ beneficiary }) => this.beneficiary.set(beneficiary),
+    });
   }
 
   private loadOverview(): void {

@@ -36,6 +36,8 @@ export class BeneficiaryForm implements OnInit {
   protected readonly today = new Date().toISOString().slice(0, 10);
   protected readonly saving = signal(false);
   protected readonly error = signal('');
+  /** L'intervistatore conferma di aver controllato i dati: senza, la nuova iscrizione non parte. */
+  protected readonly checked = signal(false);
 
   protected readonly form = this.fb.group({
     birthDate: ['', Validators.required],
@@ -72,13 +74,17 @@ export class BeneficiaryForm implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
+    const beneficiary = this.beneficiary();
+    if (!beneficiary && !this.checked()) {
+      this.error.set('Conferma di aver verificato i dati prima di registrare il beneficiario.');
+      return;
+    }
 
     this.saving.set(true);
     this.error.set('');
-    const beneficiary = this.beneficiary();
     const request = beneficiary
       ? this.api.put(`beneficiary-registry/${beneficiary.documentId}`, this.form.getRawValue())
-      : this.api.post('beneficiary-registry', this.form.getRawValue());
+      : this.api.post('beneficiary-registry', { ...this.form.getRawValue(), checked: true });
     request.subscribe({
       next: () => {
         this.saved.emit();
