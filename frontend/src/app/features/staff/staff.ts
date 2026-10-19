@@ -26,8 +26,8 @@ interface StaffOption {
 
 const ROLE_TONE: Record<Role, string> = {
   'super-admin': 'red',
-  'admin-metro': 'amber',
-  'admin-negozio': 'blue',
+  'admin-croce rossa': 'amber',
+  'admin-sede': 'blue',
   intervistatore: 'green',
   operatore: 'slate',
 };

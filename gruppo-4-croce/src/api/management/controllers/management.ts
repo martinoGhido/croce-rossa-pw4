@@ -137,7 +137,7 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
         data: { name, addres: address, config: config.documentId },
       });
       try {
-        await createOperator(strapi, admin, 'admin-negozio', place.documentId);
+        await createOperator(strapi, admin, 'admin-sede', place.documentId);
       } catch (error) {
         // Senza il suo admin il negozio resterebbe inutilizzabile: si annulla tutto.
         await strapi.documents('api::place.place').delete({ documentId: place.documentId });

@@ -32,10 +32,10 @@
     "role": {
       "type": "enumeration",
       "enum": [
-        "super-admin,",
-        "admin-metro,",
-        "admin-negozio,",
-        "intervistatore,",
+        "super-admin",
+        "admin-croce rossa",
+        "admin-sede",
+        "intervistatore",
         "operatore"
       ]
     },

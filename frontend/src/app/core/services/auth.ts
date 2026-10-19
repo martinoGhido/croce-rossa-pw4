@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Operator } from '@core/models/operator';
+import { normalizeRole } from '@core/models/permissions';
 import { Observable, map, tap } from 'rxjs';
 import { Api } from './api';
 
@@ -18,7 +19,7 @@ export class Auth {
   login(identifier: string, password: string): Observable<Operator> {
     return this.api.post<{ operator: Operator; token: string }>('operators/login', { identifier, password }).pipe(
       tap(({ token }) => sessionStorage.setItem(TOKEN_KEY, token)),
-      map((response) => response.operator),
+      map((response) => this.normalizeOperator(response.operator)),
       tap((operator) => {
         this.current.set(operator);
         sessionStorage.setItem(STORAGE_KEY, JSON.stringify(operator));
@@ -33,16 +34,25 @@ export class Auth {
   }
   
   updateOperator(operator: Operator): void {
-    this.current.set(operator);
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(operator));
+    const normalized = this.normalizeOperator(operator);
+    this.current.set(normalized);
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
   }
 
   private restore(): Operator | null {
     try {
       if (!sessionStorage.getItem(TOKEN_KEY)) return null;
-      return JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null');
+      const operator = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null') as Operator | null;
+      if (!operator) return null;
+      const normalized = this.normalizeOperator(operator);
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+      return normalized;
     } catch {
       return null;
     }
+  }
+
+  private normalizeOperator(operator: Operator): Operator {
+    return { ...operator, role: normalizeRole(operator.role) };
   }
 }

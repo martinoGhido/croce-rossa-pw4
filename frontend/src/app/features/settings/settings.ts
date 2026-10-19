@@ -78,7 +78,7 @@ export class Settings {
   });
   protected readonly canManageStaff = computed(() => can(this.operator(), 'manageStaff'));
   protected readonly isShopAdmin = computed(
-    () => this.operator()?.role?.trim().replace(/,+$/, '').trim() === 'admin-negozio',
+    () => this.operator()?.role?.trim().replace(/,+$/, '').trim() === 'admin-sede',
   );
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
@@ -298,8 +298,8 @@ export class Settings {
   protected roleLabel(role: string | null | undefined): string {
     const labels: Record<string, string> = {
       'super-admin': 'Super amministratore',
-      'admin-metro': 'Amministratore Metro',
-      'admin-negozio': 'Amministratore negozio',
+      'admin-croce rossa': 'Amministratore Croce Rossa',
+      'admin-sede': 'Amministratore sede',
       intervistatore: 'Intervistatore',
       operatore: 'Operatore',
     };

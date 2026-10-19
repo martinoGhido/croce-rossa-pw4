@@ -8,7 +8,7 @@ import { notify, operatorName } from '../../../utils/notify';
 import { can, metroPlace, roleOf } from '../../../utils/permissions';
 
 const UID = 'api::operator.operator';
-const SHOP_ADMIN_ROLE = 'admin-negozio';
+const SHOP_ADMIN_ROLE = 'admin-sede';
 type OperatorWithPlace = { place?: { documentId: string; name: string } | null };
 
 const relation = (value: any): any => value?.data ?? value ?? null;
@@ -164,7 +164,7 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       strapi.documents('api::place.place').findMany({ sort: 'name' }),
       strapi.documents(UID).findMany({
         status: 'published',
-        filters: { role: { $eq: 'admin-metro,' } },
+        filters: { role: { $eq: 'admin-croce rossa' } },
         populate: { place: true },
       }) as unknown as Promise<OperatorWithPlace[]>,
     ]);
@@ -280,7 +280,7 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       return;
     }
 
-    const scopedPlaceId = role === 'admin-metro' ? (await metroPlace(strapi))?.documentId : placeId;
+    const scopedPlaceId = role === 'admin-croce rossa' ? (await metroPlace(strapi))?.documentId : placeId;
     const scopedOperators = role === 'super-admin'
       ? strapi.documents(UID).findMany({ status: 'published', sort: 'name', populate: { place: true } })
       : scopedPlaceId
@@ -436,7 +436,7 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       }
 
       const targetPlaceId = relation(target.place)?.documentId;
-      const allowedPlaceId = actorRole === 'admin-metro'
+      const allowedPlaceId = actorRole === 'admin-croce rossa'
         ? (await metroPlace(strapi))?.documentId
         : relation(actor.place)?.documentId;
       if (!allowedPlaceId || targetPlaceId !== allowedPlaceId) {
@@ -755,7 +755,7 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       }),
       strapi.documents(UID).findMany({
         status: 'published',
-        filters: { role: { $eq: 'admin-metro,' } },
+        filters: { role: { $eq: 'admin-croce rossa' } },
         populate: { place: true },
       }) as unknown as Promise<OperatorWithPlace[]>,
     ]);
@@ -825,7 +825,7 @@ export default factories.createCoreController(UID, ({ strapi }) => {
       strapi.documents('api::status.status').findMany({ status: 'published' }),
       strapi.documents(UID).findMany({
         status: 'published',
-        filters: { role: { $eq: 'admin-metro,' } },
+        filters: { role: { $eq: 'admin-croce rossa' } },
         populate: { place: true },
       }) as unknown as Promise<OperatorWithPlace[]>,
     ]);

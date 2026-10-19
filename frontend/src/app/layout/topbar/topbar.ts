@@ -1,5 +1,6 @@
 import { Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { roleLabel } from '@core/models/permissions';
 import { Auth } from '@core/services/auth';
 import { NotificationCenter } from '@core/services/notification-center';
 
@@ -22,6 +23,7 @@ export class Topbar {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly operator = this.auth.operator;
+  protected readonly roleLabel = roleLabel;
   protected readonly menuOpen = signal(false);
   protected readonly unread = inject(NotificationCenter).unread;
 

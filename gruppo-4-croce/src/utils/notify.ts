@@ -19,12 +19,12 @@ export interface NotificationEvent {
 export const operatorName = (operator: any): string =>
   [operator?.name, operator?.surname].filter(Boolean).join(' ') || operator?.username || 'Un operatore';
 
-// Il magazzino centrale è la sede degli operatori admin-metro.
+// Il magazzino centrale è la sede degli operatori admin-croce rossa.
 const metroPlaceId = async (strapi: Core.Strapi): Promise<string | null> => {
   const admins: any[] = await strapi.documents('api::operator.operator').findMany({
     status: 'published',
     // Nell'enum i ruoli hanno una virgola finale, quindi si confronta l'inizio.
-    filters: { role: { $startsWith: 'admin-metro' } } as any,
+    filters: { role: { $startsWith: 'admin-croce rossa' } } as any,
     populate: { place: true },
   });
   return admins.find((admin) => admin.place)?.place.documentId ?? null;

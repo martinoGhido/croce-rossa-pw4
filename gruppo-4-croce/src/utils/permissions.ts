@@ -7,15 +7,15 @@
 
 import type { Core } from '@strapi/strapi';
 
-export type Role = 'super-admin' | 'admin-metro' | 'admin-negozio' | 'intervistatore' | 'operatore';
+export type Role = 'super-admin' | 'admin-croce rossa' | 'admin-sede' | 'intervistatore' | 'operatore';
 
-const ADMINS: Role[] = ['super-admin', 'admin-metro', 'admin-negozio'];
+const ADMINS: Role[] = ['super-admin', 'admin-croce rossa', 'admin-sede'];
 
 export const PERMISSIONS = {
   /** Approvare, rifiutare e far avanzare le richieste che Metro riceve dai negozi. */
-  manageRequests: ['super-admin', 'admin-metro'],
+  manageRequests: ['super-admin', 'admin-croce rossa'],
   /** Mandare a Metro una richiesta di merce per il proprio negozio. */
-  createRequests: ['admin-negozio'],
+  createRequests: ['admin-sede'],
   viewRequests: ADMINS,
   /**
    * Solo gli intervistatori registrano nuovi beneficiari: controllano loro i dati,
@@ -31,7 +31,7 @@ export const PERMISSIONS = {
   /** Vedere il magazzino, esclusi gli intervistatori. */
   viewWarehouse: [...ADMINS, 'operatore'],
   /** Creare, modificare ed eliminare i prodotti e caricare merce nel magazzino di Metro. */
-  manageWarehouse: ['super-admin', 'admin-metro'],
+  manageWarehouse: ['super-admin', 'admin-croce rossa'],
   /** Creare gli account del personale, nei limiti di `staffOptions`. */
   manageStaff: ADMINS,
   /** Vedere l'andamento generale e aprire nuovi negozi. */
@@ -54,11 +54,11 @@ export const currentOperator = (strapi: Core.Strapi, ctx: any): Promise<any> =>
     populate: { place: { populate: { config: true } } },
   });
 
-/** Il magazzino centrale: è la sede degli operatori admin-metro. */
+/** Il magazzino centrale: è la sede degli operatori admin-croce rossa. */
 export const metroPlace = async (strapi: Core.Strapi): Promise<any> => {
   const admins: any[] = await strapi.documents('api::operator.operator').findMany({
     status: 'published',
-    filters: { role: { $startsWith: 'admin-metro' } } as any,
+    filters: { role: { $startsWith: 'admin-croce rossa' } } as any,
     populate: { place: true },
   });
   return admins.find((admin) => admin.place)?.place ?? null;
@@ -74,8 +74,8 @@ export interface StaffOption {
  * Account che un operatore può creare e in quali sedi.
  * - Super admin: tutti i tipi di admin (quelli di negozio in qualsiasi negozio) e,
  *   solo per Metro, intervistatori e operatori. Il personale dei negozi spetta ai loro admin.
- * - Admin Metro: intervistatori e operatori di Metro.
- * - Admin negozio: intervistatori e operatori del proprio negozio.
+ * - Admin Croce Rossa: intervistatori e operatori di Metro.
+ * - Admin sede: intervistatori e operatori della propria sede.
  */
 export function staffOptions(operator: any, metro: any, places: any[]): StaffOption[] {
   const pick = (list: any[]) =>
@@ -87,17 +87,17 @@ export function staffOptions(operator: any, metro: any, places: any[]): StaffOpt
     case 'super-admin':
       return [
         { role: 'super-admin', places: atMetro },
-        { role: 'admin-metro', places: atMetro },
-        { role: 'admin-negozio', places: shops },
+        { role: 'admin-croce rossa', places: atMetro },
+        { role: 'admin-sede', places: shops },
         { role: 'intervistatore', places: atMetro },
         { role: 'operatore', places: atMetro },
       ];
-    case 'admin-metro':
+    case 'admin-croce rossa':
       return [
         { role: 'intervistatore', places: atMetro },
         { role: 'operatore', places: atMetro },
       ];
-    case 'admin-negozio': {
+    case 'admin-sede': {
       const own = pick([operator.place]);
       return [
         { role: 'intervistatore', places: own },

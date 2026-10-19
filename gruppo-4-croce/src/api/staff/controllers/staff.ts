@@ -24,9 +24,9 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
   const canEditMember = (operator: any, member: any, metro: any): boolean => {
     const actorRole = roleOf(operator);
     if (actorRole === 'super-admin') return true;
-    if (!['admin-metro', 'admin-negozio'].includes(actorRole)) return false;
+    if (!['admin-croce rossa', 'admin-sede'].includes(actorRole)) return false;
     if (!['intervistatore', 'operatore'].includes(roleOf(member))) return false;
-    const allowedPlace = actorRole === 'admin-metro' ? metro : operator?.place;
+    const allowedPlace = actorRole === 'admin-croce rossa' ? metro : operator?.place;
     return !!allowedPlace && member.place?.documentId === allowedPlace.documentId;
   };
 
@@ -56,7 +56,7 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
       // Il super admin vede tutti gli admin e il personale di Metro; gli altri admin il
       // personale della propria sede. Il personale di un negozio lo vede solo il suo admin.
       const actorRole = roleOf(operator);
-      const ownPlace = actorRole === 'admin-metro' ? metro : operator.place;
+      const ownPlace = actorRole === 'admin-croce rossa' ? metro : operator.place;
       const visible = everyone.filter(
         (member) => actorRole === 'super-admin' || (!!ownPlace && member.place?.documentId === ownPlace.documentId),
       );

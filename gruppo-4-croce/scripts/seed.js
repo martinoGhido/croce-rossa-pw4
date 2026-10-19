@@ -27,8 +27,8 @@ const STATUSES = ['pending', 'approved', 'preparing', 'delivered', 'rejected'];
 // Un operatore per ruolo. `role` è il nome del ruolo senza l'eventuale virgola finale dell'enum.
 const OPERATORS = [
   { key: 'superadmin', role: 'super-admin', username: 'superadmin', name: 'Alessandra', surname: 'Rinaldi', place: 'metro' },
-  { key: 'adminmetro', role: 'admin-metro', username: 'adminmetro', name: 'Marco', surname: 'Bianchi', place: 'metro' },
-  { key: 'adminnegozio', role: 'admin-negozio', username: 'adminnegozio', name: 'Giulia', surname: 'Ferrari', place: 'nord' },
+  { key: 'adminmetro', role: 'admin-croce rossa', username: 'adminmetro', name: 'Marco', surname: 'Bianchi', place: 'metro' },
+  { key: 'adminnegozio', role: 'admin-sede', username: 'adminnegozio', name: 'Giulia', surname: 'Ferrari', place: 'nord' },
   { key: 'intervistatore', role: 'intervistatore', username: 'intervistatore', name: 'Luca', surname: 'Moretti', place: 'est' },
   { key: 'operatore', role: 'operatore', username: 'operatore', name: 'Sara', surname: 'Conti', place: 'sud' },
 ];

@@ -770,10 +770,10 @@ export interface ApiOperatorOperator extends Struct.CollectionTypeSchema {
     publishedAt: Schema.Attribute.DateTime;
     role: Schema.Attribute.Enumeration<
       [
-        'super-admin,',
-        'admin-metro,',
-        'admin-negozio,',
-        'intervistatore,',
+        'super-admin',
+        'admin-croce rossa',
+        'admin-sede',
+        'intervistatore',
         'operatore',
       ]
     >;

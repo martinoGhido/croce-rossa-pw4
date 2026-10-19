@@ -73,7 +73,7 @@ export class Sidebar {
     const role = this.auth.operator()?.role?.replace(/,+$/, '').trim();
     const allowed = this.allItems.filter(
       (item) =>
-        (!item.adminOnly || role === 'admin-negozio') &&
+        (!item.adminOnly || role === 'admin-sede') &&
         (!item.permission || can(this.auth.operator(), item.permission)),
     );
     // Le voci mai ordinate restano in coda, nella posizione predefinita.

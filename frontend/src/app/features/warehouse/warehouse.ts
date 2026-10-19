@@ -94,7 +94,7 @@ export class Warehouse {
   protected readonly stockPlace = signal('');
   protected readonly canManageInventory = computed(() => can(this.auth.operator(), 'manageWarehouse'));
   protected readonly canRequest = computed(() => can(this.auth.operator(), 'createRequests'));
-  protected readonly canReserve = computed(() => this.auth.operator()?.role?.replace(/,+$/, '').trim() === 'admin-negozio');
+  protected readonly canReserve = computed(() => this.auth.operator()?.role?.replace(/,+$/, '').trim() === 'admin-sede');
   protected readonly totalUnits = computed(() => this.rows().reduce((sum, row) => sum + row.quantity, 0));
   protected readonly rows = computed(() => this.products().flatMap((product) => {
     const storages = this.relatedMany(product.storages);

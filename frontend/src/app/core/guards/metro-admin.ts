@@ -4,7 +4,7 @@ import { Auth } from '@core/services/auth';
 
 export const metroAdminGuard: CanActivateFn = () => {
   const role = inject(Auth).operator()?.role?.trim().replace(/,+$/, '').trim();
-  return role === 'admin-metro' || role === 'super-admin' || role === 'admin-negozio'
+  return role === 'admin-croce rossa' || role === 'super-admin' || role === 'admin-sede'
     ? true
     : inject(Router).parseUrl('/home');
 };

@@ -71,10 +71,10 @@ export default factories.createCoreController(UID, ({ strapi }) => {
     });
   };
 
-  // Il magazzino centrale è la sede degli operatori admin-metro.
+  // Il magazzino centrale è la sede degli operatori admin-croce rossa.
   const metroPlace = async (): Promise<any> => {
     const admins = await published('api::operator.operator', {
-      filters: { role: { $startsWith: 'admin-metro' } },
+      filters: { role: { $startsWith: 'admin-croce rossa' } },
       populate: { place: true },
     });
     return admins.find((admin) => admin.place)?.place ?? null;
