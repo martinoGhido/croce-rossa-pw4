@@ -319,6 +319,42 @@ tbody tr:hover .go svg {
   }
 }
 
+@media (max-width: 640px) {
+  .head {
+    gap: 8px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .head h2 {
+    width: 100%;
+    white-space: normal;
+  }
+
+  .search {
+    flex-basis: 100%;
+    width: auto;
+  }
+
+  .filter {
+    flex: 1 1 100%;
+  }
+
+  .tabs {
+    gap: 16px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .foot {
+    height: auto;
+    min-height: 47px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 8px 12px;
+  }
+}
+
 // ---------- Animazioni ----------
 
 tbody tr {

@@ -7,3 +7,10 @@
   color: $color-text-muted;
   border-top: 1px solid $color-border;
 }
+
+@media (max-width: 520px) {
+  .footer {
+    padding: $space-sm;
+    font-size: 0.75rem;
+  }
+}

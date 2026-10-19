@@ -28,3 +28,22 @@ a {
 nav a.active {
   text-decoration: underline;
 }
+
+@media (max-width: 640px) {
+  .header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: $space-sm;
+  }
+
+  nav {
+    width: 100%;
+    gap: $space-sm;
+    overflow-x: auto;
+  }
+
+  nav a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}

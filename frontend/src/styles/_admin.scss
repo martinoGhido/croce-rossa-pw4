@@ -93,6 +93,22 @@
       flex-direction: column;
     }
   }
+
+  @media (max-width: 520px) {
+    .page {
+      padding: 20px 12px 28px;
+    }
+
+    .page-head h1 {
+      font-size: 1.5rem;
+      line-height: 1.2;
+    }
+
+    .page-head .btn {
+      width: 100%;
+      margin-top: 0;
+    }
+  }
 }
 
 @mixin admin-card {
@@ -255,6 +271,20 @@
       justify-content: flex-end;
       gap: 9px;
       margin-top: 18px;
+    }
+
+    @media (max-width: 520px) {
+      .pair {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .actions {
+        flex-direction: column-reverse;
+      }
+
+      .actions .btn {
+        width: 100%;
+      }
     }
   }
 }

@@ -18,3 +18,15 @@
   max-width: none;
   padding: 0;
 }
+
+@media (max-width: 960px) {
+  .content {
+    padding: $space-md;
+  }
+}
+
+@media (max-width: 520px) {
+  .content {
+    padding: $space-sm;
+  }
+}

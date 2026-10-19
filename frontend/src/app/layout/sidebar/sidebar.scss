@@ -115,14 +115,84 @@ nav.sorting .nav-item:not(.dragging):not(.active):hover {
 
 @media (max-width: 960px) {
   .sidebar {
-    position: static;
+    position: sticky;
+    z-index: 5;
+    top: 0;
     width: 100%;
     height: auto;
-    padding-top: 16px;
+    padding: 8px 12px;
+  }
+
+  .brand {
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .brand img:first-child {
+    width: 42px;
+    height: 42px;
+  }
+
+  .brand img:last-child {
+    width: min(150px, 40vw);
+    height: auto;
+  }
+
+  nav {
+    flex-direction: row;
+    gap: 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  .nav-item {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 42px;
+    height: 42px;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 12px;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .nav-item svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .nav-item .grip {
+    display: none;
   }
 
   .legal {
     display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .sidebar {
+    padding: 6px 8px;
+  }
+
+  .brand {
+    margin-bottom: 5px;
+  }
+
+  .brand img:first-child {
+    width: 34px;
+    height: 34px;
+  }
+
+  .nav-item {
+    min-width: 38px;
+    height: 38px;
+    padding: 0 10px;
+    font-size: 0.8125rem;
   }
 }
 
