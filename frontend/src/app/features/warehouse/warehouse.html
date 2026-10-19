@@ -2,7 +2,7 @@
   <header class="page-heading">
     <div>
       <h1>Magazzino</h1>
-      <p>Giacenze, categorie e disponibilità per ubicazione.</p>
+      <p>Giacenze e disponibilità del magazzino{{ placeName() ? ' di ' + placeName() : '' }}.</p>
     </div>
     <div class="page-actions">
       <button type="button" class="button button--quiet" (click)="exportCsv()" [disabled]="loading() || !filteredRows().length">
@@ -42,15 +42,6 @@
           <option value="">Tutte le categorie</option>
           @for (category of categories(); track category.documentId) {
             <option [value]="category.name">{{ category.name }}</option>
-          }
-        </select>
-      </label>
-      <label class="filter-field">
-        <span class="visually-hidden">Magazzino</span>
-        <select aria-label="Filtra per ubicazione" [value]="locationFilter()" (change)="locationFilter.set($any($event.target).value)">
-          <option value="">Tutte le ubicazioni</option>
-          @for (location of locations(); track location) {
-            <option [value]="location">{{ location }}</option>
           }
         </select>
       </label>

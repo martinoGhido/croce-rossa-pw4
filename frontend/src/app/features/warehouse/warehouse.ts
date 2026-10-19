@@ -80,7 +80,6 @@ export class Warehouse {
   protected readonly places = signal<Place[]>([]);
   protected readonly query = signal('');
   protected readonly categoryFilter = signal('');
-  protected readonly locationFilter = signal('');
   protected readonly statusFilter = signal('');
   protected readonly view = signal<'list' | 'grid'>('list');
   protected readonly newName = signal('');
@@ -126,11 +125,10 @@ export class Warehouse {
     return this.rows().filter((row) =>
       (!term || `${row.productId} ${row.name} ${row.category} ${row.location}`.toLocaleLowerCase('it').includes(term)) &&
       (!this.categoryFilter() || row.category === this.categoryFilter()) &&
-      (!this.locationFilter() || row.location === this.locationFilter()) &&
       (!this.statusFilter() || row.status === this.statusFilter()),
     );
   });
-  protected readonly locations = computed(() => [...new Set(this.rows().map((row) => row.location))].sort((a, b) => a.localeCompare(b, 'it')));
+  protected readonly placeName = computed(() => this.auth.operator()?.place?.name ?? '');
 
   constructor() {
     this.load();
