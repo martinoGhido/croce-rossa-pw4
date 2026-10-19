@@ -366,29 +366,6 @@
           </ul>
         </section>
       }
-
-      <section class="card">
-        <div class="card-head">
-          <h2 id="beneficiary-chart-title">Nuovi beneficiari</h2>
-          <span class="muted">Ultimi 6 mesi</span>
-        </div>
-        <ol class="chart" aria-labelledby="beneficiary-chart-title">
-          @for (month of months(); track month.label) {
-            <li>
-              <b>{{ month.count }}</b>
-              <span class="track">
-                <span
-                  class="bar"
-                  [class.current]="month.current"
-                  [style.height.%]="month.height"
-                  [style.--i]="$index"
-                ></span>
-              </span>
-              <small>{{ month.label }}</small>
-            </li>
-          }
-        </ol>
-      </section>
     </aside>
   </div>
 </div>
