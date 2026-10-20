@@ -95,7 +95,6 @@ nav {
     font-weight: 700;
     color: $accent-text;
     background: $page-bg;
-    view-transition-name: nav-tab;
 
     &::before,
     &::after {
@@ -217,22 +216,19 @@ nav.sorting .nav-item:not(.dragging):not(.active):hover {
     width: min(300px, 86vw);
     height: 100dvh;
     padding: max(22px, env(safe-area-inset-top)) 14px 18px;
-    box-shadow: none;
+    box-shadow: 24px 0 60px rgb(0 0 0 / 0.45);
     transform: translateX(-102%);
     visibility: hidden;
     transition:
-      transform $motion-slow $ease-out,
-      visibility 0s linear $motion-slow,
-      box-shadow $motion-slow $ease-out;
+      transform $motion-base $ease-out,
+      visibility 0s linear $motion-base;
 
     &.open {
-      box-shadow: 24px 0 60px rgb(0 0 0 / 0.45);
       transform: none;
       visibility: visible;
       transition:
-        transform $motion-slow $ease-out,
-        visibility 0s,
-        box-shadow $motion-slow $ease-out;
+        transform $motion-base $ease-out,
+        visibility 0s;
     }
   }
 
@@ -242,7 +238,6 @@ nav.sorting .nav-item:not(.dragging):not(.active):hover {
     inset: 0;
     display: block;
     background: var(--backdrop);
-    backdrop-filter: blur(2px);
     animation: ui-fade-in $motion-slow $ease-standard;
   }
 
@@ -252,8 +247,6 @@ nav.sorting .nav-item:not(.dragging):not(.active):hover {
     border-radius: $radius;
 
     &.active {
-      view-transition-name: none;
-
       &::before,
       &::after {
         display: none;
@@ -287,14 +280,9 @@ nav.reordered .nav-item {
 }
 
 .nav-item {
-  transition:
-    color $motion-base $ease-standard,
-    background-color $motion-base $ease-standard;
-
   svg {
     transition:
       transform $motion-base $ease-out,
-      color $motion-base $ease-standard,
       opacity $motion-base $ease-standard;
   }
 

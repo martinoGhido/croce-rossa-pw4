@@ -173,24 +173,6 @@ dialog[open] {
   }
 }
 
-// Cambio pagina (View Transitions del router): la linguetta del menu scivola sulla voce
-// nuova mentre il foglio sfuma; le sezioni della pagina hanno poi le loro entrate.
-::view-transition-group(nav-tab) {
-  animation-duration: 460ms;
-  animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1);
-}
-
-// La linguetta viaggia già con l'etichetta della pagina nuova: niente dissolvenza
-// tra le due scritte, che sovrapposte non si leggerebbero.
-::view-transition-old(nav-tab) {
-  display: none;
-}
-
-::view-transition-new(nav-tab) {
-  height: 100%;
-  animation: none;
-}
-
 // Durante il sipario dell'accesso la transizione del router non deve finirgli sopra.
 :root:has(app-page-transition .overlay)::view-transition {
   display: none;
