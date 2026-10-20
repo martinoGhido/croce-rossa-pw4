@@ -9,11 +9,12 @@ dialog {
   color: $ink;
   background: $color-background;
   border: 1px solid $line;
-  border-radius: 8px;
-  box-shadow: 0 20px 50px rgba(#111827, 0.25);
+  border-radius: $radius;
+  box-shadow: $shadow-lg;
 
   &::backdrop {
-    background: rgba(#111827, 0.45);
+    background: var(--backdrop);
+    backdrop-filter: blur(3px);
   }
 }
 
@@ -69,7 +70,7 @@ select {
   color: $ink;
   background: $color-background;
   border: 1px solid $line-strong;
-  border-radius: 6px;
+  border-radius: $radius-sm;
   transition:
     border-color $motion-fast $ease-standard,
     box-shadow $motion-fast $ease-standard;
@@ -77,7 +78,7 @@ select {
   &:focus {
     border-color: $color-accent;
     outline: none;
-    box-shadow: 0 0 0 3px rgba($color-accent, 0.12);
+    box-shadow: 0 0 0 3px alpha($color-accent, 0.12);
   }
 }
 
@@ -99,7 +100,7 @@ select {
 .error {
   margin-top: 12px;
   font-size: 0.75rem;
-  color: #b91c1c;
+  color: var(--red-ink);
 }
 
 .actions {

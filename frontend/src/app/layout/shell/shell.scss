@@ -1,16 +1,33 @@
+@use 'variables' as *;
+
+// Struttura a cornice: il menu sta direttamente sulla cornice blu notte, il lavoro su un
+// foglio chiaro staccato dai bordi. La voce attiva del menu si innesta nel foglio come una
+// linguetta (vedi sidebar.scss), così si capisce a colpo d'occhio dove ci si trova.
 .shell {
   display: flex;
   min-height: 100dvh;
-  background: #f0f0f0;
+  background: $frame;
 }
 
 .main {
+  position: relative;
+  display: flex;
   flex: 1;
+  flex-direction: column;
   min-width: 0;
+  margin: 10px 10px 10px 0;
+  background: $page-bg;
+  border-radius: $radius-sheet;
 }
 
-@media (max-width: 960px) {
+// Tablet e telefono: niente cornice, il foglio occupa tutto lo schermo.
+@include tablet {
   .shell {
-    flex-direction: column;
+    background: $page-bg;
+  }
+
+  .main {
+    margin: 0;
+    border-radius: 0;
   }
 }

@@ -1,8 +1,13 @@
-<aside class="sidebar">
-  <a class="brand" routerLink="/home" aria-label="Croce Rossa Italiana, pagina iniziale">
-    <img src="/images/cri-emblema.png" width="78" height="78" alt="" />
-    <img src="/images/cri-scritta.png" width="177" height="13" alt="" />
+@if (drawer.open()) {
+  <div class="scrim" aria-hidden="true" (click)="drawer.close()"></div>
+}
+
+<aside class="sidebar" id="main-nav" [class.open]="drawer.open()">
+  <a class="brand" routerLink="/home" aria-label="Food Network Aid Project, pagina iniziale">
+    <img src="/images/fnap-logo-white.png" width="906" height="491" alt="" />
   </a>
+
+  <p class="nav-label" aria-hidden="true">Area operativa</p>
 
   <nav
     aria-label="Navigazione principale"
@@ -39,11 +44,17 @@
   </nav>
   <span class="visually-hidden" aria-live="polite">{{ announcement() }}</span>
 
-  <p class="legal">
-    Associazione della Croce Rossa Italiana<br />
-    Organizzazione di Volontariato<br />
-    Iscrizione n. 1157/2016 Registro Persone Giuridiche Prefettura di Roma<br />
-    Sede legale: Via Toscana, 12 - 00187 Roma<br />
-    C.F. e P.IVA 13669721006
-  </p>
+  <div class="partner">
+    <div class="cri">
+      <img class="emblem" src="/images/cri-emblema.png" width="78" height="78" alt="" />
+      <img class="wordmark" src="/images/cri-scritta.png" width="177" height="13" alt="Croce Rossa Italiana" />
+    </div>
+    <p class="legal">
+      Associazione della Croce Rossa Italiana<br />
+      Organizzazione di Volontariato<br />
+      Iscrizione n. 1157/2016 Registro Persone Giuridiche Prefettura di Roma<br />
+      Sede legale: Via Toscana, 12 - 00187 Roma<br />
+      C.F. e P.IVA 13669721006
+    </p>
+  </div>
 </aside>

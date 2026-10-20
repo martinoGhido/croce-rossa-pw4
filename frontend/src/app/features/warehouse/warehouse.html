@@ -76,20 +76,20 @@
     } @else if (!filteredRows().length) {
       <p class="state-message">Nessun prodotto corrisponde ai filtri selezionati.</p>
     } @else if (view() === 'list') {
-      <div class="table-scroll">
+      <div class="table-scroll table-cards">
         <table>
           <thead><tr><th>ID prodotto</th><th>Prodotto</th><th>Categoria</th><th>Ubicazione</th><th>Quantità</th><th>Stato</th><th>Ordine</th><th>Azioni</th></tr></thead>
           <tbody>
             @for (row of filteredRows(); track row.id) {
               <tr>
-                <td class="product-id">{{ row.productId.slice(-8).toUpperCase() }}</td>
-                <td class="product-name">{{ row.name }}</td>
-                <td>{{ row.category }}</td>
-                <td>{{ row.location }}</td>
-                <td class="quantity">{{ row.quantity.toLocaleString('it-IT') }}</td>
-                <td><span class="status" [class.status--available]="row.status === 'available'" [class.status--empty]="row.status === 'empty'"><i></i>{{ statusLabel(row.status) }}</span></td>
-                <td>@if (canReserve()) { <button type="button" class="booking-link" [disabled]="!row.bookable" [title]="row.bookable ? 'Prenota questo prodotto' : 'Nessuna giacenza disponibile nel magazzino Metro'" (click)="reserveProduct(row.productId)">{{ row.bookable ? 'Prenota' : 'Non disponibile' }}</button> }</td>
-                <td class="row-actions">@if (canManageInventory()) { <button type="button" (click)="openEditDialog(row)">Modifica</button><button type="button" (click)="openStockDialog(row)">Aggiungi</button> }</td>
+                <td class="product-id" data-label="ID prodotto">{{ row.productId.slice(-8).toUpperCase() }}</td>
+                <td class="product-name" data-label="Prodotto">{{ row.name }}</td>
+                <td data-label="Categoria">{{ row.category }}</td>
+                <td data-label="Ubicazione">{{ row.location }}</td>
+                <td class="quantity" data-label="Quantità">{{ row.quantity.toLocaleString('it-IT') }}</td>
+                <td data-label="Stato"><span class="status" [class.status--available]="row.status === 'available'" [class.status--empty]="row.status === 'empty'"><i></i>{{ statusLabel(row.status) }}</span></td>
+                <td class="order-cell" data-label="Ordine">@if (canReserve()) { <button type="button" class="booking-link" [disabled]="!row.bookable" [title]="row.bookable ? 'Prenota questo prodotto' : 'Nessuna giacenza disponibile nel magazzino Metro'" (click)="reserveProduct(row.productId)">{{ row.bookable ? 'Prenota' : 'Non disponibile' }}</button> }</td>
+                <td class="row-actions" data-label="Azioni">@if (canManageInventory()) { <button type="button" (click)="openEditDialog(row)">Modifica</button><button type="button" (click)="openStockDialog(row)">Aggiungi</button> }</td>
               </tr>
             }
           </tbody>

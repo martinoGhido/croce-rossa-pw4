@@ -2,6 +2,7 @@ import { Component, ElementRef, Injector, afterNextRender, computed, inject, sig
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Permission, can } from '@core/models/permissions';
 import { Auth } from '@core/services/auth';
+import { NavDrawer } from '@core/services/nav-drawer';
 
 interface NavItem {
   label: string;
@@ -20,11 +21,16 @@ const MOVE_MS = 220;
   selector: 'app-sidebar',
   styleUrl: './sidebar.scss',
   templateUrl: './sidebar.html',
+  host: {
+    '(document:keydown.escape)': 'drawer.close()',
+  },
 })
 export class Sidebar {
   private readonly auth = inject(Auth);
   private readonly injector = inject(Injector);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** Menu a scomparsa su tablet e telefono (solo interfaccia). */
+  protected readonly drawer = inject(NavDrawer);
   private readonly allItems: NavItem[] = [
     { label: 'Home', icon: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10', link: '/home' },
     {

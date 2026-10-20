@@ -1,67 +1,71 @@
 <div class="login-page">
-  <div class="background" aria-hidden="true">
-    <div class="photo"></div>
-    <span class="corner corner-top"></span>
-    <span class="corner corner-bottom"></span>
-    <svg class="watermark" viewBox="-340 -340 680 680">
-      <circle cx="0" cy="0" r="320" />
-      <path d="M -80,-240 H 80 V -80 H 240 V 80 H 80 V 240 H -80 V 80 H -240 V -80 H -80 Z" />
-    </svg>
-  </div>
+  <section class="brand-panel" aria-label="Croce Rossa Italiana e Food Network Aid Project">
+    <div class="photo" aria-hidden="true"></div>
+    <img class="knot" src="/images/fnap-knot-white.png" width="490" height="462" alt="" aria-hidden="true" />
 
-  <p class="brand-line">
-    <strong>Croce Rossa Italiana</strong>
-    <span class="divider" aria-hidden="true">|</span>
-    <span>Rete Territoriale Legnanese</span>
-  </p>
+    <div class="cri">
+      <img class="emblem" src="/images/cri-emblema.png" width="78" height="78" alt="" />
+      <img class="wordmark" src="/images/cri-scritta.png" width="177" height="13" alt="Croce Rossa Italiana" />
+    </div>
+
+    <div class="pitch">
+      <p class="kicker">Area riservata agli operatori</p>
+      <p class="headline">Rete territoriale<br />Legnanese</p>
+      <p class="lede">Beneficiari, magazzino e ritiri degli empori solidali, in un unico posto.</p>
+    </div>
+
+    <img class="fnap" src="/images/fnap-logo-white.png" width="906" height="491" alt="Food Network Aid Project" />
+  </section>
 
   <div class="login-area">
     <section class="card" aria-labelledby="login-title">
       <img class="logo" src="/images/logo-croce.png" alt="Logo Croce Rossa Italiana" width="149" height="149" />
 
       <h1 id="login-title">Accesso al sistema</h1>
-      <p class="subtitle">Rete territoriale Legnanese</p>
-
-      <p class="intro">Inserisci le credenziali per accedere<br />alla piattaforma</p>
+      <p class="intro">Inserisci le tue credenziali per entrare nella piattaforma.</p>
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-        <div class="field" [class.invalid]="form.controls.username.invalid && form.controls.username.touched">
-          <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
-          </svg>
-          <label class="visually-hidden" for="username">Nome utente</label>
-          <input id="username" type="text" formControlName="username" placeholder="Nome utente" autocomplete="username" />
+        <div class="group">
+          <label class="label" for="username">Nome utente</label>
+          <div class="field" [class.invalid]="form.controls.username.invalid && form.controls.username.touched">
+            <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+            </svg>
+            <input id="username" type="text" formControlName="username" placeholder="Il tuo nome utente" autocomplete="username" />
+          </div>
         </div>
 
-        <div class="field" [class.invalid]="form.controls.password.invalid && form.controls.password.touched">
-          <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="5" y="11" width="14" height="10" rx="2" />
-            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-          </svg>
-          <label class="visually-hidden" for="password">Password</label>
-          <input
-            id="password"
-            [type]="showPassword() ? 'text' : 'password'"
-            formControlName="password"
-            placeholder="Password"
-            autocomplete="current-password"
-          />
-          <button
-            type="button"
-            class="toggle-password"
-            (click)="togglePassword()"
-            [attr.aria-label]="showPassword() ? 'Nascondi password' : 'Mostra password'"
-            [attr.aria-pressed]="showPassword()"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-              <circle cx="12" cy="12" r="3" />
-              @if (showPassword()) {
-                <path d="M3 3l18 18" />
-              }
+        <div class="group">
+          <label class="label" for="password">Password</label>
+          <div class="field" [class.invalid]="form.controls.password.invalid && form.controls.password.touched">
+            <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
             </svg>
-          </button>
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="La tua password"
+              autocomplete="current-password"
+            />
+            <button
+              type="button"
+              class="toggle-password"
+              (click)="togglePassword()"
+              [attr.aria-label]="showPassword() ? 'Nascondi password' : 'Mostra password'"
+              [attr.aria-pressed]="showPassword()"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                <circle cx="12" cy="12" r="3" />
+                @if (showPassword()) {
+                  <path d="M3 3l18 18" />
+                }
+              </svg>
+            </button>
+          </div>
         </div>
 
         @if (error()) {
@@ -71,20 +75,18 @@
         <button type="submit" class="submit" [disabled]="loading()">
           {{ loading() ? 'Accesso in corso…' : 'Accedi' }}
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M10 17l5-5-5-5" />
-            <path d="M15 12H3" />
-            <path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5" />
+            <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
         </button>
       </form>
-    </section>
 
-    <p class="notice">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
-        <path d="M9 12l2 2 4-4" />
-      </svg>
-      Accesso garantito solo al personale autorizzato
-    </p>
+      <p class="notice">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
+          <path d="M9 12l2 2 4-4" />
+        </svg>
+        Accesso garantito solo al personale autorizzato
+      </p>
+    </section>
   </div>
 </div>

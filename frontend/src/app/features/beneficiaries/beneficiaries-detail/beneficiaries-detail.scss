@@ -6,36 +6,7 @@
 }
 
 .page {
-  padding: 64px 24px 76px;
-}
-
-.page-head {
-  margin-bottom: 16px;
-}
-
-.back {
-  display: inline-block;
-  margin-bottom: 8px;
-  color: $color-accent;
-  font-size: 0.8125rem;
-  text-decoration: none;
-
-  &:hover,
-  &:focus-visible {
-    text-decoration: underline;
-  }
-}
-
-h1 {
-  margin: 0;
-  font-size: 1.75rem;
-  line-height: 1.25;
-}
-
-.page-head p {
-  margin: 4px 0 0;
-  color: $ink-3;
-  font-size: 0.875rem;
+  padding: var(--page-pad);
 }
 
 .state,
@@ -43,7 +14,7 @@ h1 {
   padding: 14px 16px;
   background: $color-background;
   border: 1px solid $line;
-  border-radius: 8px;
+  border-radius: $radius;
 }
 
 .alert {
@@ -61,10 +32,10 @@ h1 {
   margin-bottom: 16px;
   padding: 12px 16px;
   font-size: 0.8125rem;
-  color: #991b1b;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 8px;
+  color: var(--red-ink);
+  background: var(--red-bg);
+  border: 1px solid alpha(var(--red), 0.35);
+  border-radius: $radius;
 }
 
 .btn {
@@ -74,7 +45,7 @@ h1 {
   font: inherit;
   background: $color-background;
   border: 1px solid $line;
-  border-radius: 6px;
+  border-radius: $radius-sm;
   cursor: pointer;
 }
 

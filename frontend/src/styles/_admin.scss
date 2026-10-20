@@ -1,18 +1,13 @@
 @use 'motion' as *;
 @use 'variables' as *;
 
-// Pezzi comuni alle pagine di gestione (Personale, Dashboard): intestazione, riquadri,
+// Pezzi comuni alle pagine di gestione (Personale, Dashboard): azzeramenti, distanze,
 // tabelle e finestre di inserimento. Ogni pagina include solo quelli che usa.
 
 @mixin admin-page($max-width: none) {
+  // Margini, intestazione e avvisi sono quelli comuni di _page.scss.
   .page {
     max-width: $max-width;
-    padding: 64px 21px 76px 24px;
-
-    // Le sezioni della pagina entrano una dopo l'altra.
-    > * {
-      @include stagger(5, 90ms);
-    }
   }
 
   h1,
@@ -48,88 +43,12 @@
     font-size: 0.75rem;
     color: $ink-muted;
   }
-
-  .page-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-
-    h1 {
-      font-size: 1.75rem;
-      line-height: 34px;
-    }
-
-    p {
-      margin-top: 3px;
-      font-size: 0.875rem;
-      color: $ink-3;
-    }
-
-    .btn {
-      margin-top: 6px;
-    }
-  }
-
-  .alert {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 16px;
-    padding: 8px 8px 8px 14px;
-    color: #991b1b;
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    border-radius: 8px;
-  }
-
-  @media (max-width: 960px) {
-    .page {
-      padding: 28px 16px 40px;
-    }
-
-    .page-head {
-      flex-direction: column;
-    }
-  }
-
-  @media (max-width: 520px) {
-    .page {
-      padding: 20px 12px 28px;
-    }
-
-    .page-head h1 {
-      font-size: 1.5rem;
-      line-height: 1.2;
-    }
-
-    .page-head .btn {
-      width: 100%;
-      margin-top: 0;
-    }
-  }
 }
 
 @mixin admin-card {
+  // L'aspetto del riquadro è quello comune di _page.scss: qui solo la distanza tra le sezioni.
   .card {
-    min-width: 0;
     margin-top: 24px;
-    background: $color-background;
-    border: 1px solid $line;
-    border-radius: 8px;
-  }
-
-  .card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 14px 18px 12px;
-
-    h2 {
-      font-size: 0.9375rem;
-    }
   }
 }
 
@@ -147,13 +66,13 @@
   th {
     height: 34px;
     padding: 0 18px;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: $ink-3;
     text-align: left;
     text-transform: uppercase;
     letter-spacing: 0.3px;
-    background: #f9fafb;
+    background: $surface-2;
     border-bottom: 1px solid $line;
   }
 
@@ -168,7 +87,7 @@
     @include stagger-rows;
 
     &:hover td {
-      background: #fafafa;
+      background: $surface-2;
     }
 
     &:last-child td {
@@ -197,11 +116,12 @@
     color: $ink;
     background: $color-background;
     border: 1px solid $line;
-    border-radius: 8px;
-    box-shadow: 0 20px 50px rgba(#111827, 0.25);
+    border-radius: $radius;
+    box-shadow: $shadow-lg;
 
     &::backdrop {
-      background: rgba(#111827, 0.45);
+      background: var(--backdrop);
+    backdrop-filter: blur(3px);
     }
 
     .head {
@@ -250,20 +170,20 @@
       color: $ink;
       background: $color-background;
       border: 1px solid $line-strong;
-      border-radius: 6px;
+      border-radius: $radius-sm;
       @include field;
 
       &:focus {
         border-color: $color-accent;
         outline: none;
-        box-shadow: 0 0 0 3px rgba($color-accent, 0.12);
+        box-shadow: 0 0 0 3px alpha($color-accent, 0.12);
       }
     }
 
     .error {
       margin-top: 12px;
       font-size: 0.75rem;
-      color: #b91c1c;
+      color: var(--red-ink);
     }
 
     .actions {

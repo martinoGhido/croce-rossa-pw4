@@ -1,49 +1,73 @@
+@use 'motion' as *;
 @use 'variables' as *;
 
+// Intestazione delle pagine fuori dall'area operativa (oggi solo "pagina non trovata").
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: $space-md;
-  padding: $space-sm $space-md;
-  color: $color-on-primary;
-  background: $color-primary;
+  min-height: 64px;
+  padding: 0 24px;
+  color: $nav-ink;
+  background: $nav-bg;
+  border-bottom: 1px solid $nav-line;
 }
 
 .brand {
-  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.0625rem;
   font-weight: 700;
+  border-radius: $radius-sm;
+
+  img {
+    width: 40px;
+    height: 40px;
+  }
 }
 
 nav {
   display: flex;
-  gap: $space-md;
+  gap: 4px;
 }
 
 a {
   color: inherit;
   text-decoration: none;
+
+  &:focus-visible {
+    outline: 2px solid $nav-ink;
+    outline-offset: 3px;
+  }
 }
 
-nav a.active {
-  text-decoration: underline;
+nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  color: $nav-muted;
+  font-weight: 500;
+  border-radius: $radius-sm;
+  transition:
+    color $motion-fast $ease-standard,
+    background-color $motion-fast $ease-standard;
+
+  &:hover,
+  &.active {
+    color: $nav-ink;
+    background: $nav-hover;
+  }
 }
 
-@media (max-width: 640px) {
+@include phone {
   .header {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: $space-sm;
+    padding: 0 14px;
   }
 
-  nav {
-    width: 100%;
-    gap: $space-sm;
-    overflow-x: auto;
-  }
-
-  nav a {
-    flex: 0 0 auto;
-    white-space: nowrap;
+  .brand span {
+    font-size: 0.9375rem;
   }
 }

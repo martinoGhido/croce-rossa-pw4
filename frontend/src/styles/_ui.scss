@@ -2,6 +2,9 @@
 @use 'motion' as *;
 @use 'variables' as *;
 
+// Componenti condivisi da tutte le pagine. Le classi .btn e .button sono la stessa cosa:
+// i template ne usano due nomi e restano così, senza toccare il markup.
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -11,23 +14,28 @@
   white-space: nowrap;
 }
 
-.btn {
+// --- Pulsanti ---
+.btn,
+.button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 36px;
+  min-height: $control-height;
   padding: 0 16px;
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1;
   color: $ink;
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  background: $color-background;
+  background: $surface;
   border: 1px solid $line-strong;
-  border-radius: 6px;
+  border-radius: $radius-sm + 2px;
+  box-shadow: $shadow-sm;
   transition:
     background-color $motion-fast $ease-standard,
     border-color $motion-fast $ease-standard,
@@ -36,101 +44,153 @@
     box-shadow $motion-base $ease-out,
     transform $motion-fast $ease-standard;
 
-  &:hover {
-    background: #f9fafb;
+  &:hover:not(:disabled) {
+    background: $surface-2;
+    border-color: $ink-faint;
   }
 
   // Un accenno di pressione conferma il clic.
   &:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: scale(0.97);
   }
 
   &:focus-visible {
-    outline: 2px solid $color-accent;
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: $focus-ring;
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.5;
+    box-shadow: none;
   }
 
   svg {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 }
 
-.btn--primary {
-  color: $color-on-primary;
+.btn--primary,
+.button--primary {
+  color: #ffffff;
   background: $color-accent;
   border-color: $color-accent;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 1px 2px alpha($color-accent, 0.35);
 
-  &:hover {
+  &:hover:not(:disabled) {
+    color: #ffffff;
     background: $color-accent-hover;
     border-color: $color-accent-hover;
-  }
-
-  // L'azione principale si solleva leggermente al passaggio del mouse.
-  &:hover:not(:disabled) {
-    box-shadow: 0 6px 16px rgba($color-accent, 0.3);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      0 10px 22px -8px alpha($color-accent, 0.6);
     transform: translateY(-1px);
   }
 
   &:active:not(:disabled) {
     box-shadow: none;
-    transform: scale(0.98);
+    transform: scale(0.97);
+  }
+}
+
+.button--outline {
+  color: $accent-text;
+  background: transparent;
+  border-color: alpha($color-accent, 0.55);
+  box-shadow: none;
+
+  &:hover:not(:disabled) {
+    background: $accent-soft;
+    border-color: $color-accent;
+  }
+}
+
+.button--quiet {
+  color: $ink-2;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+
+  &:hover:not(:disabled) {
+    background: $surface-sunken;
+    border-color: transparent;
   }
 }
 
 .btn--danger {
-  color: #b91c1c;
-  border-color: #fecaca;
+  color: var(--red-ink);
+  background: $surface;
+  border-color: alpha(var(--red), 0.45);
 
-  &:hover {
-    background: #fef2f2;
+  &:hover:not(:disabled) {
+    color: #ffffff;
+    background: var(--red);
+    border-color: var(--red);
   }
 }
 
 .btn--lg {
-  height: 40px;
+  min-height: calc(#{$control-height} + 4px);
+  padding: 0 20px;
+  font-size: 0.9375rem;
 }
 
 .icon-btn {
   display: grid;
   place-items: center;
+  min-width: 36px;
+  min-height: 36px;
   padding: 0;
-  color: $ink-faint;
+  color: $ink-muted;
   cursor: pointer;
   background: none;
   border: none;
-  border-radius: 6px;
-  transition: color $motion-fast $ease-standard;
+  border-radius: $radius-sm;
+  transition:
+    color $motion-fast $ease-standard,
+    background-color $motion-fast $ease-standard;
 
   &:hover {
-    color: $ink-2;
+    color: $ink;
+    background: $surface-sunken;
   }
 
   &:focus-visible {
-    outline: 2px solid $color-accent;
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: $focus-ring;
   }
 }
 
+// --- Etichette di stato ---
 .pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 22px;
-  padding: 0 11px 0 8px;
+  height: 24px;
+  padding: 0 10px 0 8px;
   font-size: 0.75rem;
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
-  border-radius: 11px;
+  border-radius: 999px;
   // Quando lo stato cambia il colore sfuma invece di scattare.
   transition:
     color $motion-base $ease-standard,
     background-color $motion-base $ease-standard;
 
   &::before {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     content: '';
     background: currentColor;
     border-radius: 50%;
@@ -146,6 +206,148 @@
 
     &::before {
       background: list.nth($tone, 2);
+    }
+  }
+}
+
+// --- Finestre di dialogo native ---
+dialog {
+  color: $ink;
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-lg;
+
+  &::backdrop {
+    background: var(--backdrop);
+    backdrop-filter: blur(3px);
+  }
+
+  // Su telefono le finestre occupano tutto lo schermo e si scorrono.
+  @include phone {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+  }
+}
+
+// --- Campi: base comune per tutti i moduli ---
+input:not([type='checkbox'], [type='radio'], [type='range']),
+select,
+textarea {
+  accent-color: $color-accent;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: $color-accent;
+}
+
+// Indicatore di attività per i pulsanti che stanno salvando (aria-busy, oppure testo "...").
+[aria-busy='true'] {
+  cursor: progress;
+}
+
+// --- Tabelle su telefono ---
+// Il contenitore con .table-cards trasforma la tabella in un elenco di schede: ogni cella
+// mostra la propria etichetta (attributo data-label), così non serve scorrere in orizzontale.
+@include phone {
+  .table-cards {
+    padding: 0 12px 12px !important;
+    overflow: visible !important;
+
+    table thead {
+      position: absolute;
+      width: 1px !important;
+      height: 1px !important;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    table,
+    table tbody,
+    table tr,
+    table td {
+      display: block !important;
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    table tbody tr {
+      margin: 0 0 10px !important;
+      padding: 4px 14px !important;
+      background: $surface;
+      border: 1px solid $line;
+      border-radius: $radius;
+      box-shadow: $shadow-sm;
+    }
+
+    table tbody tr:last-child {
+      margin-bottom: 0 !important;
+    }
+
+    // Etichetta a sinistra, valori impilati a destra (anche se la cella ne ha più d'uno).
+    table td {
+      display: grid !important;
+      grid-template-columns: minmax(84px, max-content) minmax(0, 1fr);
+      align-items: center !important;
+      justify-items: end;
+      gap: 0 14px;
+      height: auto !important;
+      min-height: 44px !important;
+      padding: 8px 0 !important;
+      white-space: normal !important;
+      text-align: right !important;
+      background: none !important;
+      border-top: 1px solid $line-soft !important;
+      border-bottom: 0 !important;
+    }
+
+    table td:first-child {
+      border-top: 0 !important;
+    }
+
+    table td > * {
+      grid-column: 2;
+    }
+
+    table td > * + * {
+      margin-top: 2px;
+    }
+
+    table td[data-label='']::before,
+    table td:not([data-label])::before {
+      content: none;
+    }
+
+    table td:not([data-label]),
+    table td[data-label=''] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    table td:not([data-label]) > *,
+    table td[data-label=''] > * {
+      grid-column: 1;
+    }
+
+    table td[data-label]::before {
+      grid-row: 1 / span 6;
+      justify-self: start;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: $ink-muted;
+      text-align: left !important;
+      text-transform: uppercase;
+      content: attr(data-label);
+    }
+
+    table td:empty {
+      display: none !important;
     }
   }
 }

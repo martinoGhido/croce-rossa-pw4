@@ -5,72 +5,129 @@
   display: block;
 }
 
+// Il menu sta direttamente sulla cornice blu notte: niente riquadro, solo il logo FNAP,
+// le voci e in fondo l'emblema CRI. Le voci arrivano fino al bordo del foglio di lavoro.
 .sidebar {
   position: sticky;
   top: 0;
   display: flex;
   flex-direction: column;
-  width: 275px;
+  width: 256px;
   height: 100dvh;
-  padding: 40px 9px 12px;
+  padding: 26px 0 18px 16px;
+  overflow-x: hidden;
   overflow-y: auto;
-  color: $color-on-primary;
-  background: $color-brand;
+  color: $nav-ink;
+  background: $nav-bg;
+  scrollbar-color: $nav-line transparent;
+  scrollbar-width: thin;
 }
 
 .brand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 40px;
+  display: block;
+  align-self: flex-start;
+  margin: 0 0 34px 10px;
+  padding: 4px;
+  border-radius: $radius-sm;
+
+  img {
+    display: block;
+    width: 152px;
+    height: auto;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $nav-ink;
+    outline-offset: 4px;
+  }
+}
+
+.nav-label {
+  margin: 0 0 10px;
+  padding: 0 14px;
+  font-family: $font-display;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $nav-muted;
+  opacity: 0.8;
 }
 
 nav {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 2px;
 }
 
 .nav-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
   width: 100%;
-  height: 41px;
-  padding: 0 17px;
+  min-height: 48px;
+  padding: 0 16px 0 14px;
   font: inherit;
   font-size: 1rem;
-  color: inherit;
+  font-weight: 500;
+  color: $nav-muted;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
   background: none;
   border: none;
-  border-radius: 6px;
-  transition: background-color 0.2s;
+  border-radius: $radius 0 0 $radius;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.12);
+    color: $nav-ink;
+    background: $nav-hover;
   }
 
   &:focus-visible {
-    outline: 2px solid #ffffff;
+    outline: 2px solid $nav-ink;
     outline-offset: -2px;
   }
 
+  // Pagina aperta: la voce prende il colore del foglio e vi si innesta come una linguetta.
+  // I due angoli concavi sopra e sotto raccordano la voce con il bordo del foglio.
   &.active {
-    font-weight: 600;
-    color: $color-brand;
-    background: #d9d9d9;
+    font-weight: 700;
+    color: $accent-text;
+    background: $page-bg;
+    view-transition-name: nav-tab;
+
+    &::before,
+    &::after {
+      position: absolute;
+      right: 0;
+      width: $radius-sheet;
+      height: $radius-sheet;
+      content: '';
+      pointer-events: none;
+    }
+
+    &::before {
+      bottom: 100%;
+      background: radial-gradient(circle at 0 0, transparent calc(#{$radius-sheet} - 0.5px), $page-bg $radius-sheet);
+    }
+
+    &::after {
+      top: 100%;
+      background: radial-gradient(circle at 0 100%, transparent calc(#{$radius-sheet} - 0.5px), $page-bg $radius-sheet);
+    }
+
+    svg:not(.grip) {
+      color: $color-accent;
+    }
   }
 
   svg {
-    width: 26px;
-    height: 26px;
+    width: 22px;
+    height: 22px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.6;
+    stroke-width: 1.7;
     stroke-linecap: round;
     stroke-linejoin: round;
     flex-shrink: 0;
@@ -94,10 +151,15 @@ nav {
 
 // La voce trascinata lascia un segnaposto tratteggiato nel punto in cui verrà rilasciata.
 .nav-item.dragging {
-  color: rgba(255, 255, 255, 0.7);
-  background: rgba(255, 255, 255, 0.08);
-  outline: 1px dashed rgba(255, 255, 255, 0.6);
+  color: rgb(255 255 255 / 0.7);
+  background: rgb(255 255 255 / 0.06);
+  outline: 1px dashed rgb(255 255 255 / 0.5);
   outline-offset: -1px;
+
+  &::before,
+  &::after {
+    display: none;
+  }
 }
 
 // Durante il trascinamento le altre voci non reagiscono al passaggio del mouse.
@@ -105,94 +167,106 @@ nav.sorting .nav-item:not(.dragging):not(.active):hover {
   background: none;
 }
 
-.legal {
-  margin: auto 0 0;
-  padding-top: 20px;
-  font-size: 0.5625rem;
-  line-height: 1.4;
-  opacity: 0.9;
+// In fondo: emblema e scritta della Croce Rossa, poi i dati legali.
+.partner {
+  margin: auto 16px 0 0;
+  padding: 22px 10px 0;
 }
 
-@media (max-width: 960px) {
+.cri {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.emblem {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.wordmark {
+  width: 150px;
+  height: auto;
+}
+
+.legal {
+  margin: 14px 0 0;
+  font-size: 0.625rem;
+  line-height: 1.55;
+  color: $nav-muted;
+  opacity: 0.75;
+}
+
+.scrim {
+  display: none;
+}
+
+@include below-desktop {
   .sidebar {
-    position: sticky;
-    z-index: 5;
-    top: 0;
-    width: 100%;
-    height: auto;
-    padding: 8px 12px;
+    width: 236px;
+  }
+}
+
+// Tablet e telefono: il menu diventa un pannello a scomparsa aperto dal pulsante in alto.
+@include tablet {
+  .sidebar {
+    position: fixed;
+    z-index: 60;
+    inset: 0 auto 0 0;
+    width: min(300px, 86vw);
+    height: 100dvh;
+    padding: max(22px, env(safe-area-inset-top)) 14px 18px;
+    box-shadow: none;
+    transform: translateX(-102%);
+    visibility: hidden;
+    transition:
+      transform $motion-slow $ease-out,
+      visibility 0s linear $motion-slow,
+      box-shadow $motion-slow $ease-out;
+
+    &.open {
+      box-shadow: 24px 0 60px rgb(0 0 0 / 0.45);
+      transform: none;
+      visibility: visible;
+      transition:
+        transform $motion-slow $ease-out,
+        visibility 0s,
+        box-shadow $motion-slow $ease-out;
+    }
   }
 
-  .brand {
-    flex-direction: row;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 8px;
+  .scrim {
+    position: fixed;
+    z-index: 55;
+    inset: 0;
+    display: block;
+    background: var(--backdrop);
+    backdrop-filter: blur(2px);
+    animation: ui-fade-in $motion-slow $ease-standard;
   }
 
-  .brand img:first-child {
-    width: 42px;
-    height: 42px;
-  }
-
-  .brand img:last-child {
-    width: min(150px, 40vw);
-    height: auto;
-  }
-
-  nav {
-    flex-direction: row;
-    gap: 4px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: thin;
-  }
-
+  // Nel pannello non c'è un foglio a cui agganciarsi: la voce attiva è una scheda intera.
   .nav-item {
-    flex: 0 0 auto;
-    width: auto;
-    min-width: 42px;
-    height: 42px;
-    justify-content: center;
-    gap: 8px;
-    padding: 0 12px;
-    font-size: 0.875rem;
-    white-space: nowrap;
-  }
+    min-height: 50px;
+    border-radius: $radius;
 
-  .nav-item svg {
-    width: 21px;
-    height: 21px;
+    &.active {
+      view-transition-name: none;
+
+      &::before,
+      &::after {
+        display: none;
+      }
+    }
   }
 
   .nav-item .grip {
     display: none;
   }
 
-  .legal {
-    display: none;
-  }
-}
-
-@media (max-width: 520px) {
-  .sidebar {
-    padding: 6px 8px;
-  }
-
-  .brand {
-    margin-bottom: 5px;
-  }
-
-  .brand img:first-child {
-    width: 34px;
-    height: 34px;
-  }
-
-  .nav-item {
-    min-width: 38px;
-    height: 38px;
-    padding: 0 10px;
-    font-size: 0.8125rem;
+  .partner {
+    margin-right: 0;
   }
 }
 
@@ -204,7 +278,7 @@ nav.sorting .nav-item:not(.dragging):not(.active):hover {
 }
 
 nav .nav-item {
-  @include stagger(8, 55ms, $motion-enter, ui-slide-in-left);
+  @include stagger(8, 45ms, $motion-enter, ui-slide-in-left);
 }
 
 // Spostare una voce la reinserisce nella pagina: senza questo ripeterebbe l'ingresso.
@@ -215,20 +289,16 @@ nav.reordered .nav-item {
 .nav-item {
   transition:
     color $motion-base $ease-standard,
-    background-color $motion-base $ease-standard,
-    transform $motion-fast $ease-standard;
-
-  &:active {
-    transform: scale(0.98);
-  }
+    background-color $motion-base $ease-standard;
 
   svg {
     transition:
       transform $motion-base $ease-out,
+      color $motion-base $ease-standard,
       opacity $motion-base $ease-standard;
   }
 
   &:hover svg:not(.grip) {
-    transform: scale(1.12);
+    transform: translateX(2px);
   }
 }

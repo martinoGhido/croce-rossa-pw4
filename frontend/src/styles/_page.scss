@@ -1,0 +1,421 @@
+@use 'sass:list';
+@use 'motion' as *;
+@use 'variables' as *;
+
+// Anatomia comune delle pagine dell'area operativa, definita una volta sola:
+// margini, intestazione, striscia dei numeri chiave, riquadri e avvisi.
+// Le pagine tengono nei propri stili solo ciò che è davvero loro.
+
+h1,
+h2 {
+  font-family: $font-display;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+app-shell {
+  --page-pad: 40px 44px 64px;
+
+  @include below-desktop {
+    --page-pad: 32px 28px 52px;
+  }
+
+  @include tablet {
+    --page-pad: 26px 20px 40px;
+  }
+
+  @include phone {
+    --page-pad: 20px 14px 32px;
+  }
+}
+
+app-shell .page {
+  padding: var(--page-pad);
+
+  // Le sezioni della pagina entrano una dopo l'altra.
+  > * {
+    @include stagger(6, 80ms);
+  }
+}
+
+// --- Intestazione ---
+// Titolo grande nel taglio stretto del logo FNAP, in maiuscolo, chiuso da una linea sottile.
+app-shell :is(.page-head, .page-heading, .orders-heading) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 28px;
+  margin-bottom: 4px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid $line;
+
+  > div:first-child {
+    min-width: 0;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: $font-display;
+    font-size: clamp(2.375rem, 1.7rem + 1.5vw, 3.375rem);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: 0.004em;
+    text-transform: uppercase;
+    color: $ink;
+    animation: ui-title-in 760ms $ease-out 60ms backwards;
+  }
+
+  p {
+    max-width: 70ch;
+    margin: 12px 0 0;
+    font-size: 1rem;
+    line-height: 1.45;
+    color: $ink-muted;
+  }
+
+  p strong {
+    font-weight: 600;
+    color: $ink;
+  }
+
+  // L'occhiello sopra il titolo e i collegamenti "indietro" usano lo stesso stile.
+  .eyebrow,
+  .back,
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 12px;
+    font-family: $font-display;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: $accent-text;
+    text-decoration: none;
+  }
+
+  :is(.back, .back-link):hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .actions,
+  .page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+// La pagina iniziale apre con il saluto: la data va con l'iniziale maiuscola.
+app-shell .page-head p::first-letter {
+  text-transform: uppercase;
+}
+
+// --- Numeri chiave ---
+// Una sola striscia divisa da linee sottili. Ogni cella ha in testa una linea del suo colore
+// che si allunga all'ingresso; l'icona sta in alto a destra, il numero è il protagonista.
+app-shell :is(.stats, .summary) {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin-top: 28px;
+  overflow: hidden;
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-sm;
+}
+
+app-shell :is(.stat, .summary > div) {
+  --tone: #{$color-accent};
+
+  position: relative;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 22px 24px 20px;
+  border-left: 1px solid $line-soft;
+  transition: background-color $motion-base $ease-standard;
+
+  &:first-child {
+    border-left: 0;
+  }
+
+  &:hover {
+    background: $surface-2;
+  }
+
+  &::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    content: '';
+    background: var(--tone);
+    transform-origin: left;
+    animation: ui-grow-right 900ms $ease-out backwards;
+    animation-delay: calc(var(--ui-index, 0) * 90ms + 260ms);
+  }
+
+  h2 {
+    margin: 0;
+    font-family: $font-family;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: $ink-muted;
+  }
+}
+
+@each $name, $tone in $tones {
+  app-shell .stat:has(.stat-icon.#{$name}) {
+    --tone: #{list.nth($tone, 2)};
+  }
+}
+
+app-shell .stat-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--tone);
+  background: alpha(var(--tone), 0.1);
+  border-radius: $radius;
+  flex-shrink: 0;
+  animation: ui-scale-in $motion-enter $ease-out 300ms backwards;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.8;
+  }
+}
+
+app-shell .stat .value {
+  margin: 12px 0 0;
+  font-family: $font-display;
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  color: $ink;
+}
+
+app-shell .stat .hint {
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+  color: $ink-muted;
+
+  &.up {
+    color: var(--green-ink);
+  }
+}
+
+// Riepiloghi di magazzino e impostazioni: etichetta sopra, numero sotto.
+app-shell .summary > div {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0;
+
+  span {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: $ink-muted;
+  }
+
+  strong {
+    margin-top: 12px;
+    font-family: $font-display;
+    font-size: 2.625rem;
+    font-weight: 700;
+    line-height: 1;
+    color: $ink;
+  }
+}
+
+app-shell .summary--single {
+  max-width: 360px;
+}
+
+// Nelle pagine a griglia la distanza dall'intestazione la dà già lo spazio tra le righe.
+app-shell :is(.warehouse-page, .settings-page) > .summary {
+  margin-top: 4px;
+}
+
+// --- Riquadri ---
+app-shell .card {
+  min-width: 0;
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-sm;
+}
+
+app-shell .card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 16px 22px 12px;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: $ink;
+  }
+}
+
+// Titoli di sezione delle singole pagine: stesso maiuscolo stretto dei riquadri.
+app-shell :is(.list-heading, .panel-heading, .section-heading) h2,
+app-beneficiary-desk .head h2 {
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+// --- Avvisi ---
+app-shell .page > :is(.alert, .info) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 10px 10px 10px 16px;
+  font-weight: 500;
+  border: 1px solid;
+  border-left-width: 4px;
+  border-radius: $radius;
+}
+
+app-shell .page > .alert {
+  color: var(--red-ink);
+  background: var(--red-bg);
+  border-color: alpha(var(--red), 0.3);
+  border-left-color: var(--red);
+  animation: ui-rise-in $motion-base $ease-out backwards;
+}
+
+app-shell .page > .info {
+  min-height: 48px;
+  color: var(--blue-ink);
+  background: var(--blue-bg);
+  border-color: alpha(var(--blue), 0.25);
+  border-left-color: var(--blue);
+}
+
+// --- Tabelle ---
+// Le intestazioni prendono il carattere del logo; la riga sotto il mouse si accende
+// con un filo azzurro sul bordo sinistro.
+app-shell th {
+  font-family: $font-display;
+  letter-spacing: 0.08em;
+}
+
+@media (hover: hover) and (min-width: #{$bp-phone + 1}) {
+  app-shell tbody tr:hover > td:first-child {
+    box-shadow: inset 3px 0 0 $color-accent;
+  }
+}
+
+// --- Tablet e telefono ---
+@include tablet {
+  app-shell :is(.page-head, .page-heading, .orders-heading) {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  app-shell :is(.stats, .summary) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+
+  app-shell :is(.stat, .summary > div) {
+    &:nth-child(odd) {
+      border-left: 0;
+    }
+
+    &:nth-child(n + 3) {
+      border-top: 1px solid $line-soft;
+    }
+
+    // Numero dispari di celle: l'ultima occupa tutta la riga.
+    &:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  app-shell .summary--single {
+    max-width: none;
+  }
+}
+
+@include phone {
+  app-shell :is(.page-head, .page-heading, .orders-heading) {
+    padding-bottom: 18px;
+
+    .actions,
+    .page-actions {
+      width: 100%;
+    }
+
+    :is(.actions, .page-actions) :is(.btn, .button) {
+      flex: 1 1 140px;
+    }
+  }
+
+  app-shell :is(.stats, .summary) {
+    margin-top: 18px;
+    border-radius: $radius;
+  }
+
+  app-shell :is(.stat, .summary > div) {
+    padding: 16px 14px 14px;
+  }
+
+  app-shell .stat-icon {
+    width: 30px;
+    height: 30px;
+
+    svg {
+      width: 17px;
+      height: 17px;
+    }
+  }
+
+  app-shell .stat .value {
+    margin-top: 8px;
+    font-size: 2.25rem;
+  }
+
+  app-shell .summary > div strong {
+    margin-top: 8px;
+    font-size: 2rem;
+  }
+
+  app-shell .stat .hint {
+    font-size: 0.75rem;
+  }
+
+  app-shell .card {
+    border-radius: $radius;
+  }
+
+  app-shell .card-head {
+    min-height: 52px;
+    padding: 14px 14px 10px;
+  }
+}

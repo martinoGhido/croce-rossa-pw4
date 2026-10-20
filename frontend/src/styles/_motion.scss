@@ -9,7 +9,7 @@ $motion-enter: 460ms;
 $ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 $ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
 
-$lift-shadow: 0 12px 26px rgba(17, 24, 39, 0.1);
+$lift-shadow: var(--shadow-lg);
 
 // Fa entrare in sequenza gli elementi fratelli: ognuno parte $step dopo il precedente.
 // Oltre $count elementi il ritardo non cresce più, così le liste lunghe non fanno aspettare.

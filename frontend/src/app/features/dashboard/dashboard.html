@@ -119,7 +119,7 @@
       <h2 id="places-title">Sedi</h2>
       <span class="muted">Ritiri e persone servite negli ultimi 30 giorni</span>
     </div>
-    <div class="table-wrap">
+    <div class="table-wrap table-cards">
       <table aria-labelledby="places-title">
         <thead>
           <tr>
@@ -134,23 +134,23 @@
         <tbody>
           @for (place of places(); track place.documentId) {
             <tr>
-              <td>
+              <td data-label="Sede">
                 <span class="name">{{ place.name }}</span>
                 @if (place.metro) {
                   <span class="tag">Magazzino centrale</span>
                 }
                 <small>{{ place.address || 'Indirizzo non indicato' }}</small>
               </td>
-              <td>{{ place.admins.join(', ') || '—' }}</td>
-              <td>{{ place.staff }}</td>
-              <td>{{ place.windowDays }}</td>
-              <td>
+              <td data-label="Amministratori">{{ place.admins.join(', ') || '—' }}</td>
+              <td data-label="Personale">{{ place.staff }}</td>
+              <td data-label="Giorni tra i ritiri">{{ place.windowDays }}</td>
+              <td data-label="Ritiri">
                 <span class="inline-bar">
                   <span class="meter" aria-hidden="true"><span [style.width.%]="place.share"></span></span>
                   <strong>{{ place.pickups }}</strong>
                 </span>
               </td>
-              <td>{{ place.people }}</td>
+              <td data-label="Persone servite">{{ place.people }}</td>
             </tr>
           } @empty {
             <tr class="empty">

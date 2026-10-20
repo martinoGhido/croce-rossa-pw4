@@ -51,7 +51,7 @@
   }
 </div>
 
-<div class="table-wrap">
+<div class="table-wrap table-cards">
   <table aria-labelledby="request-list-title">
     <thead>
       <tr>
@@ -68,15 +68,15 @@
           [class.selected]="row.documentId === store.selectedId()"
           (click)="store.selectedId.set(row.documentId)"
         >
-          <td>
+          <td data-label="Richiesta">
             <strong>{{ row.code }}</strong>
             <small>{{ formatDate(row.createdDate) }}</small>
           </td>
-          <td>
+          <td data-label="Negozio">
             <span>{{ row.shop?.name ?? 'Negozio non indicato' }}</span>
             <small>{{ store.peopleOf(row) }} persone assistite</small>
           </td>
-          <td>
+          <td data-label="Prodotto">
             <span class="product">
               {{ row.products[0]?.name ?? 'Nessun prodotto' }}
               @if (row.products.length > 1) {
@@ -85,10 +85,10 @@
             </span>
             <small>{{ totalPieces(row) }} pezzi</small>
           </td>
-          <td>
+          <td data-label="Stato">
             <span class="pill" [class]="'pill--' + statuses[row.status].tone">{{ statuses[row.status].label }}</span>
           </td>
-          <td>
+          <td data-label="">
             <button type="button" class="icon-btn go" [attr.aria-label]="'Apri la richiesta ' + row.code">
               <svg viewBox="0 0 6 10" aria-hidden="true">
                 <path d="M1 9l4-4-4-4" />

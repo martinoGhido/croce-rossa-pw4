@@ -92,6 +92,36 @@
   }
 }
 
+// Titoli delle pagine: il testo sale da sotto una linea, come da una fessura.
+@keyframes ui-title-in {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(0.45em);
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 -20% 0);
+    transform: none;
+  }
+}
+
+// Icona che entra ruotando (selettore del tema).
+@keyframes ui-spin-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+}
+
+// Rotazione lentissima del nodo FNAP nelle decorazioni.
+@keyframes ui-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 // Oscillazione della campanella.
 @keyframes ui-ring {
   20% {
@@ -143,15 +173,48 @@ dialog[open] {
   }
 }
 
+// Cambio pagina (View Transitions del router): la linguetta del menu scivola sulla voce
+// nuova mentre il foglio sfuma; le sezioni della pagina hanno poi le loro entrate.
+::view-transition-group(nav-tab) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1);
+}
+
+// La linguetta viaggia già con l'etichetta della pagina nuova: niente dissolvenza
+// tra le due scritte, che sovrapposte non si leggerebbero.
+::view-transition-old(nav-tab) {
+  display: none;
+}
+
+::view-transition-new(nav-tab) {
+  height: 100%;
+  animation: none;
+}
+
+// Durante il sipario dell'accesso la transizione del router non deve finirgli sopra.
+:root:has(app-page-transition .overlay)::view-transition {
+  display: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
 // Con "riduci movimento" attivo i cambi di stato restano, ma senza animazione.
 @media (prefers-reduced-motion: reduce) {
-  app-shell *,
-  app-shell *::before,
-  app-shell *::after,
-  dialog::backdrop {
+  *,
+  *::before,
+  *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

@@ -4,7 +4,7 @@
 
 :host {
   display: block;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   line-height: 1.4;
   color: $ink;
 }
@@ -17,7 +17,7 @@
 .edit-action {
   padding: 0;
   border: 0;
-  color: $color-accent;
+  color: $accent-text;
   background: transparent;
   font: inherit;
   font-weight: 600;
@@ -25,5 +25,5 @@
 }
 
 .edit-action:hover { text-decoration: underline; }
-.delete-action { margin-left: 8px; color: #b91c1c; }
-.password-hint { margin: -5px 0 0; color: $ink-muted; font-size: 0.7rem; }
+.delete-action { margin-left: 8px; color: var(--red-ink); }
+.password-hint { margin: -5px 0 0; color: $ink-muted; font-size: 0.75rem; }

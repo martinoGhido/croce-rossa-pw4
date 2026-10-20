@@ -26,7 +26,7 @@
       <h2 id="staff-title">Account</h2>
       <span class="muted">{{ staff().length }} in elenco</span>
     </div>
-    <div class="table-wrap">
+    <div class="table-wrap table-cards">
       <table aria-labelledby="staff-title">
         <thead>
           <tr>
@@ -41,14 +41,14 @@
         <tbody>
           @for (member of staff(); track member.documentId) {
             <tr>
-              <td class="name">{{ member.name }}</td>
-              <td>{{ member.username }}</td>
-              <td>{{ member.email }}</td>
-              <td>
+              <td data-label="Nome" class="name">{{ member.name }}</td>
+              <td data-label="Nome utente">{{ member.username }}</td>
+              <td data-label="Email">{{ member.email }}</td>
+              <td data-label="Ruolo">
                 <span class="pill" [class]="'pill--' + tones[member.role]">{{ roles[member.role] }}</span>
               </td>
-              <td>{{ member.place ?? '—' }}</td>
-              <td>
+              <td data-label="Sede">{{ member.place ?? '—' }}</td>
+              <td data-label="Azioni">
                 @if (member.editable) {
                   <button type="button" class="edit-action" [attr.aria-label]="'Modifica account di ' + member.name" (click)="edit(member)">Modifica</button>
                   <button type="button" class="edit-action delete-action" [attr.aria-label]="'Elimina account di ' + member.name" (click)="remove(member)">Elimina</button>

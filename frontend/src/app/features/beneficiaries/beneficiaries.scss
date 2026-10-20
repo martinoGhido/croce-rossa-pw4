@@ -3,17 +3,13 @@
 @use 'motion' as *;
 @use 'variables' as *;
 
-$bar: #f4b3b9;
+$bar: alpha($color-accent, 0.35);
 
 :host {
   display: block;
-  font-size: 0.8125rem;
-  line-height: 1.4;
+  font-size: 0.9375rem;
+  line-height: 1.45;
   color: $ink;
-}
-
-.page {
-  padding: 64px 21px 76px 24px;
 }
 
 h1,
@@ -30,7 +26,7 @@ dd {
 svg {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.4;
+  stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
   flex-shrink: 0;
@@ -53,132 +49,39 @@ svg {
 
   &:hover,
   &:focus-visible {
-    color: $color-accent;
+    color: $accent-text;
     text-decoration: underline;
     outline: none;
   }
 }
 
-// Motivo della segnalazione: va sempre a capo, così si legge per intero.
+// Motivo della segnalazione: in tabella al massimo tre righe (il testo completo è
+// nel pannello delle segnalazioni e nella scheda del beneficiario).
 .alert-reason {
-  display: block;
-  max-width: 280px;
-  margin: 4px auto 0;
-  font-size: 0.6875rem;
+  display: -webkit-box;
+  max-width: 260px;
+  margin: 6px 0 0;
+  overflow: hidden;
+  font-size: 0.8125rem;
   line-height: 1.35;
-  color: #b91c1c !important;
+  color: var(--red-ink) !important;
   white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 
 .person .alert-reason {
+  display: block;
   max-width: none;
   margin: 10px 0 0;
   text-align: left;
 }
 
 .pending .alert-reason {
+  display: block;
   max-width: none;
   margin: 2px 0 0;
-}
-
-.page-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-
-  h1 {
-    font-size: 1.75rem;
-    line-height: 34px;
-  }
-
-  p {
-    margin-top: 3px;
-    font-size: 0.875rem;
-    color: $ink-3;
-  }
-}
-
-.actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 6px;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 262px));
-  gap: 16px;
-  margin-top: 12px;
-}
-
-.stat {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 91px;
-  padding: 0 16px;
-  background: $color-background;
-  border: 1px solid $line;
-  border-radius: 8px;
-
-  h2 {
-    font-size: 0.8125rem;
-    font-weight: 400;
-    color: $ink-2;
-  }
-}
-
-.stat-icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  flex-shrink: 0;
-
-  svg {
-    width: 20px;
-    height: 20px;
-    stroke-width: 2;
-  }
-}
-
-@each $name, $tone in $tones {
-  .stat-icon.#{$name} {
-    color: list.nth($tone, 2);
-    background: list.nth($tone, 1);
-  }
-}
-
-.value {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 30px;
-}
-
-.hint {
-  margin-top: 2px;
-  font-size: 0.75rem;
-  color: $ink-muted;
-
-  &.up {
-    color: #16a34a;
-  }
-}
-
-.alert {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 16px;
-  padding: 8px 8px 8px 14px;
-  color: #991b1b;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 8px;
-  animation: ui-rise-in $motion-base $ease-out backwards;
 }
 
 .toolbar {
@@ -190,7 +93,7 @@ svg {
   padding: 10px 18px;
   background: $color-background;
   border: 1px solid $line;
-  border-radius: 8px;
+  border-radius: $radius;
 }
 
 .field-filter input,
@@ -202,7 +105,7 @@ svg {
   color: $ink;
   background: $color-background;
   border: 1px solid $line-strong;
-  border-radius: 6px;
+  border-radius: $radius-sm;
   transition:
     border-color $motion-fast $ease-standard,
     box-shadow $motion-fast $ease-standard;
@@ -210,7 +113,7 @@ svg {
   &:focus {
     border-color: $color-accent;
     outline: none;
-    box-shadow: 0 0 0 3px rgba($color-accent, 0.12);
+    box-shadow: 0 0 0 3px alpha($color-accent, 0.12);
   }
 }
 
@@ -252,7 +155,7 @@ svg {
   display: grid;
   gap: 4px;
   min-width: 0;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: $ink-2;
 }
@@ -305,25 +208,6 @@ svg {
   margin-top: 16px;
 }
 
-.card {
-  min-width: 0;
-  background: $color-background;
-  border: 1px solid $line;
-  border-radius: 8px;
-}
-
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 14px 18px 12px;
-
-  h2 {
-    font-size: 0.9375rem;
-  }
-}
-
 // Passando da elenco a schede il contenuto sfuma invece di scattare.
 .table-wrap,
 .cards {
@@ -341,21 +225,22 @@ table {
 }
 
 th {
-  height: 34px;
-  padding: 0 8px;
-  font-size: 0.6875rem;
+  height: 40px;
+  padding: 0 12px;
+  font-size: 0.75rem;
   font-weight: 600;
-  color: $ink-3;
+  color: $ink-muted;
+  text-align: left;
   text-transform: uppercase;
-  letter-spacing: 0.3px;
-  background: #f9fafb;
+  letter-spacing: 0.04em;
+  background: $surface-2;
   border-bottom: 1px solid $line;
 }
 
 td {
-  height: 46px;
-  padding: 0 8px;
-  text-align: center;
+  height: 52px;
+  padding: 8px 12px;
+  text-align: left;
   white-space: nowrap;
   border-bottom: 1px solid $line-soft;
   transition: background-color $motion-fast $ease-standard;
@@ -378,19 +263,25 @@ td {
   white-space: nowrap;
 
   button {
-    min-height: 28px;
-    padding: 0 8px;
+    min-height: 34px;
+    padding: 0 12px;
     font: inherit;
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     color: $ink-2;
     cursor: pointer;
     background: $color-background;
     border: 1px solid $line-strong;
-    border-radius: 5px;
+    border-radius: $radius-sm;
 
     &:hover:not(:disabled) {
-      border-color: $color-accent;
+      background: $surface-sunken;
+      border-color: $ink-faint;
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: $focus-ring;
     }
 
     &:disabled {
@@ -400,13 +291,20 @@ td {
   }
 
   .delete-action {
-    margin-left: 5px;
-    color: #a11b1b;
+    margin-left: 6px;
+    color: var(--red-ink);
+    border-color: alpha(var(--red), 0.4);
+
+    &:hover:not(:disabled) {
+      color: #ffffff;
+      background: var(--red);
+      border-color: var(--red);
+    }
   }
 }
 
 tbody tr:hover td {
-  background: #fafafa;
+  background: $surface-2;
 }
 
 tbody tr:not(.empty) {
@@ -419,7 +317,7 @@ tbody tr:not(.empty) {
 }
 
 tr.selected td {
-  background: #fef2f2;
+  background: $accent-soft;
 }
 
 .empty {
@@ -434,8 +332,8 @@ tr.selected td {
 
 input[type='checkbox'] {
   display: block;
-  width: 15px;
-  height: 15px;
+  width: 18px;
+  height: 18px;
   margin: 0;
   cursor: pointer;
   accent-color: $color-accent;
@@ -458,7 +356,7 @@ input[type='checkbox'] {
   padding: 12px 14px;
   cursor: pointer;
   border: 1px solid $line;
-  border-radius: 8px;
+  border-radius: $radius;
   transition:
     background-color $motion-fast $ease-standard,
     border-color $motion-fast $ease-standard;
@@ -469,8 +367,8 @@ input[type='checkbox'] {
   }
 
   &.selected {
-    background: #fef2f2;
-    border-color: #fecaca;
+    background: $accent-soft;
+    border-color: alpha($color-accent, 0.35);
   }
 
   dl {
@@ -481,7 +379,7 @@ input[type='checkbox'] {
   }
 
   dt {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     color: $ink-muted;
   }
 
@@ -513,13 +411,13 @@ input[type='checkbox'] {
     min-height: 28px;
     padding: 0 8px;
     font: inherit;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: $ink-2;
     cursor: pointer;
     background: $color-background;
     border: 1px solid $line-strong;
-    border-radius: 5px;
+    border-radius: $radius-sm;
 
     &:hover:not(:disabled) {
       border-color: $color-accent;
@@ -532,7 +430,7 @@ input[type='checkbox'] {
   }
 
   .delete-action {
-    color: #a11b1b;
+    color: var(--red-ink);
   }
 }
 
@@ -562,7 +460,7 @@ input[type='checkbox'] {
     cursor: pointer;
     background: $color-background;
     border: 1px solid $line-strong;
-    border-radius: 6px;
+    border-radius: $radius-sm;
     transition:
       color $motion-fast $ease-standard,
       background-color $motion-fast $ease-standard,
@@ -595,17 +493,17 @@ input[type='checkbox'] {
   height: 20px;
   margin-left: 6px;
   padding: 0 5px;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: list.nth(map.get($tones, 'amber'), 3);
   background: list.nth(map.get($tones, 'amber'), 1);
-  border-radius: 10px;
+  border-radius: $radius;
 }
 
 .link {
   padding: 0;
   font: inherit;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   color: $color-brand;
   white-space: nowrap;
@@ -631,8 +529,8 @@ input[type='checkbox'] {
     justify-content: space-between;
     gap: 8px;
     padding: 6px 8px 6px 10px;
-    background: #f8f9fb;
-    border-radius: 6px;
+    background: $surface-2;
+    border-radius: $radius-sm;
     @include stagger-rows(4);
   }
 
@@ -642,7 +540,7 @@ input[type='checkbox'] {
   }
 
   small {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     color: $ink-muted;
   }
 
@@ -657,19 +555,19 @@ input[type='checkbox'] {
   height: 24px;
   padding: 0 12px;
   font: inherit;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  color: $color-accent;
+  color: $accent-text;
   cursor: pointer;
   background: $color-background;
   border: 1px solid $color-accent;
-  border-radius: 12px;
+  border-radius: $radius;
   transition:
     background-color $motion-fast $ease-standard,
     opacity $motion-fast $ease-standard;
 
   &:hover:not(:disabled) {
-    background: #fef2f2;
+    background: $accent-soft;
   }
 }
 
@@ -698,11 +596,11 @@ input[type='checkbox'] {
   }
 
   b {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
   }
 
   small {
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     color: $ink-muted;
   }
 }
@@ -723,53 +621,31 @@ input[type='checkbox'] {
   }
 }
 
-@media (max-width: 1240px) {
+@media (max-width: 1480px) {
   .workspace {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (max-width: 960px) {
-  .page {
-    padding: 28px 16px 40px;
-  }
-
-  .page-head {
-    flex-direction: column;
-  }
-
-  .actions {
-    margin-top: 0;
-  }
-
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 520px) {
-  .page {
-    padding: 20px 12px 28px;
-  }
-
-  .page-head h1 {
-    font-size: 1.5rem;
-    line-height: 1.2;
-  }
-
-  .actions {
+@include phone {
+  td.check {
     width: 100%;
-    flex-wrap: wrap;
+    padding-left: 0;
   }
 
-  .actions .btn {
-    flex: 1 1 140px;
-    padding: 0 10px;
+  .alert-reason {
+    max-width: 60%;
+    text-align: right;
   }
 
-  .stats {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+  tbody tr.selected td,
+  tbody tr:hover td {
+    background: none;
+  }
+
+  tbody tr.selected {
+    background: $accent-soft;
+    border-color: alpha($color-accent, 0.4);
   }
 
   .toolbar {
@@ -785,7 +661,6 @@ input[type='checkbox'] {
     flex: 1;
   }
 
-  .card-head,
   .foot {
     padding-right: 12px;
     padding-left: 12px;
@@ -806,19 +681,6 @@ input[type='checkbox'] {
 }
 
 // ---------- Animazioni ----------
-
-// Le sezioni della pagina entrano una dopo l'altra.
-.page > * {
-  @include stagger(5, 90ms);
-}
-
-.stat {
-  @include lift;
-}
-
-.stat-icon {
-  animation: ui-scale-in $motion-enter $ease-out 220ms backwards;
-}
 
 tbody tr {
   @include stagger-rows;

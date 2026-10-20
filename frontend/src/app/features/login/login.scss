@@ -1,330 +1,487 @@
+@use 'motion' as *;
 @use 'variables' as *;
 
-$login-red: #b82020;
-$login-muted: #616161;
-$login-placeholder: #c2c2c2;
-$corner-light: #ff0d0d;
-$corner-dark: #8b0000;
+// Pannello di marca: resta blu notte FNAP in entrambi i temi.
+$panel-ink: #ffffff;
+$panel-muted: #b9d1ea;
 
 :host {
   display: block;
 }
 
+// Due colonne: a sinistra il pannello di marca staccato dai bordi, come il foglio
+// di lavoro dell'area operativa; a destra il modulo di accesso.
 .login-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(460px, 1fr);
+  min-height: 100dvh;
+  background: $page-bg;
+}
+
+// ---------- Pannello di marca ----------
+
+.brand-panel {
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
-  padding: $space-lg $space-md;
+  justify-content: space-between;
+  gap: 40px;
+  margin: 12px 0 12px 12px;
+  padding: 44px 56px 48px;
   overflow: hidden;
-  background: linear-gradient(135deg, #fcfcfc 0%, #f2f4f7 100%);
+  color: $panel-ink;
+  isolation: isolate;
+  background:
+    radial-gradient(110% 70% at 0% 100%, rgb(4 102 178 / 0.85) 0%, transparent 62%),
+    linear-gradient(160deg, #04386b 0%, #032c55 52%, #021f3d 100%);
+  border-radius: 26px;
 }
 
-.background {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
+// La foto degli sportelli diventa una trama blu: dà contesto senza distrarre.
 .photo {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 53%;
-  overflow: hidden;
-  clip-path: polygon(0 0, 100% 0, 73% 100%, 0 100%);
+  z-index: -1;
+  inset: 0;
+  background: url('/images/login-sportelli-sociali.jpg') 30% center / cover no-repeat;
+  opacity: 0.2;
+  filter: grayscale(1) contrast(1.15);
+  mix-blend-mode: luminosity;
+  mask-image: linear-gradient(200deg, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 85%);
+}
 
+// Il nodo FNAP fuori scala, appena visibile, gira lentissimo.
+.knot {
+  position: absolute;
+  z-index: -1;
+  top: -14%;
+  right: -18%;
+  width: min(780px, 62vw);
+  height: auto;
+  opacity: 0.08;
+  animation:
+    knot-in 1.6s $ease-out backwards,
+    ui-turn 180s linear infinite;
+}
+
+.cri {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  .emblem {
+    width: 46px;
+    height: 46px;
+    filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.35));
+  }
+
+  .wordmark {
+    width: 196px;
+    height: auto;
+  }
+}
+
+.pitch {
+  max-width: 620px;
+
+  p {
+    margin: 0;
+  }
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: $font-display;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: $panel-muted;
+
+  // Trattino azzurro che si allunga prima della scritta.
   &::before {
-    position: absolute;
-    inset: -24px;
+    width: 36px;
+    height: 2px;
     content: '';
-    background: url('/images/login-sportelli-sociali.jpg') 18% center / cover no-repeat;
-    filter: blur(3px);
-  }
-
-  &::after {
-    position: absolute;
-    inset: 0;
-    content: '';
-    background: rgba(246, 247, 250, 0.6);
+    background: #4aa3ec;
+    transform-origin: left;
+    animation: ui-grow-right 900ms $ease-out 300ms backwards;
   }
 }
 
-.corner {
-  position: absolute;
-  left: 0;
-  background: linear-gradient(135deg, $corner-light 0%, $corner-dark 100%);
+.headline {
+  margin-top: 18px !important;
+  font-family: $font-display;
+  font-size: clamp(3rem, 1.6rem + 3.6vw, 5.5rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: 0.002em;
+  text-transform: uppercase;
 }
 
-.corner-top {
-  top: 0;
-  width: clamp(60px, 7.5vw, 120px);
-  aspect-ratio: 1;
-  clip-path: polygon(0 0, 100% 0, 0 100%);
+.lede {
+  max-width: 36ch;
+  margin-top: 22px !important;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: $panel-muted;
 }
 
-.corner-bottom {
-  bottom: 0;
-  width: clamp(160px, 20vw, 320px);
-  height: clamp(120px, 21vh, 230px);
-  clip-path: polygon(0 0, 100% 100%, 0 100%);
+.fnap {
+  align-self: flex-start;
+  width: 176px;
+  height: auto;
 }
 
-.watermark {
-  position: absolute;
-  top: 55%;
-  right: 0;
-  height: 62vh;
-  transform: translate(48%, -50%);
-
-  circle {
-    fill: none;
-    stroke: #9a1e1e;
-    stroke-width: 6;
-    opacity: 0.08;
-  }
-
-  path {
-    fill: #5a1a1a;
-    opacity: 0.05;
-  }
-}
-
-.brand-line {
-  position: relative;
-  align-self: flex-end;
-  margin: 0 $space-lg 0 0;
-  font-size: 0.875rem;
-  color: #999999;
-
-  strong {
-    color: #666666;
-  }
-
-  .divider {
-    margin: 0 0.75rem;
-    color: #b3b3b3;
-  }
-}
+// ---------- Modulo ----------
 
 .login-area {
-  position: relative;
   display: flex;
-  flex: 1;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 54%;
-  margin-left: auto;
-  padding: $space-lg 0;
+  padding: 48px 56px;
 }
 
 .card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   width: 100%;
-  max-width: 500px;
-  padding: $space-lg 50px 50px;
-  text-align: center;
-  background: $color-background;
-  border-radius: 12px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  max-width: 400px;
 }
 
+// Il logo CRI ha il fondo bianco: nel tema scuro sta su una targhetta chiara.
 .logo {
-  width: 149px;
-  height: 149px;
+  display: block;
+  width: 64px;
+  height: 64px;
+  padding: 4px;
   object-fit: contain;
+  background: #ffffff;
+  border: 1px solid $line;
+  border-radius: $radius + 4px;
+  box-shadow: $shadow-sm;
 }
 
 h1 {
-  margin: $space-md 0 0;
-  font-size: 1.5rem;
-  color: #000000;
-}
-
-.subtitle {
-  margin: 0.25rem 0 0;
-  color: $login-muted;
+  margin: 28px 0 0;
+  font-size: 2.625rem;
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: $ink;
 }
 
 .intro {
-  margin: $space-lg 0;
-  color: $login-muted;
+  margin: 12px 0 32px;
+  font-size: 1rem;
+  color: $ink-muted;
 }
 
 form {
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  width: 100%;
+  gap: 18px;
+}
+
+.label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: $ink-2;
 }
 
 .field {
   position: relative;
   display: flex;
   align-items: center;
-  height: 50px;
-  padding: 0 $space-md 0 13px;
-  background: $color-background;
-  border: 1px solid $color-border;
-  border-radius: 8px;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  height: 54px;
+  padding: 0 14px;
+  background: $surface;
+  border: 1px solid $line-strong;
+  border-radius: $radius;
+  box-shadow: $shadow-sm;
+  transition:
+    border-color $motion-fast $ease-standard,
+    box-shadow $motion-fast $ease-standard;
+
+  &:hover {
+    border-color: $ink-faint;
+  }
 
   &:focus-within {
-    border-color: $login-red;
-    box-shadow: 0 0 0 3px rgba($login-red, 0.15);
+    border-color: $color-accent;
+    box-shadow: $focus-ring;
   }
 
   &.invalid {
-    border-color: $login-red;
+    border-color: var(--red);
   }
 
   input {
     flex: 1;
     min-width: 0;
     height: 100%;
-    margin-left: $space-md;
+    margin-left: 12px;
     font: inherit;
-    color: $color-text;
+    font-size: 1rem;
+    color: $ink;
     background: transparent;
     border: none;
     outline: none;
 
     &::placeholder {
-      color: $login-placeholder;
+      color: $ink-faint;
     }
   }
 }
 
 .field-icon,
 .toggle-password svg {
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   fill: none;
-  stroke: $login-placeholder;
-  stroke-width: 1.6;
+  stroke: $ink-muted;
+  stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
   flex-shrink: 0;
+  transition: stroke $motion-fast $ease-standard;
+}
+
+.field:focus-within .field-icon {
+  stroke: $accent-text;
 }
 
 .toggle-password {
-  display: flex;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-right: -8px;
   padding: 0;
   cursor: pointer;
   background: none;
   border: none;
+  border-radius: $radius-sm;
 
-  svg {
-    width: 22px;
-    height: 22px;
-  }
+  &:hover,
+  &:focus-visible {
+    background: $surface-sunken;
+    outline: none;
 
-  &:hover svg,
-  &:focus-visible svg {
-    stroke: $login-muted;
+    svg {
+      stroke: $ink;
+    }
   }
 }
 
 .error {
-  margin: -12px 0;
-  font-size: 0.875rem;
-  color: $login-red;
+  margin: 0;
+  padding: 11px 14px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--red-ink);
+  background: var(--red-bg);
+  border-left: 4px solid var(--red);
+  border-radius: $radius-sm;
+  animation: ui-pop-in $motion-slow $ease-out;
 }
 
 .submit {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: $space-sm;
-  height: 60px;
-  margin-top: 2px;
+  justify-content: space-between;
+  height: 56px;
+  margin-top: 8px;
+  padding: 0 20px 0 24px;
   font: inherit;
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: $color-on-primary;
+  font-family: $font-display;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffffff;
   cursor: pointer;
-  background: $login-red;
+  background: $color-accent;
   border: none;
-  border-radius: 8px;
-  transition: background-color 0.2s, transform 0.1s;
+  border-radius: $radius;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 10px 24px -10px alpha($color-accent, 0.7);
+  transition:
+    background-color $motion-fast $ease-standard,
+    box-shadow $motion-base $ease-out,
+    transform $motion-fast $ease-standard;
 
-  &:hover {
-    background: #a01b1b;
+  &:hover:not(:disabled) {
+    background: $color-accent-hover;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 16px 30px -10px alpha($color-accent, 0.75);
+    transform: translateY(-1px);
   }
 
-  &:active {
+  &:active:not(:disabled) {
+    box-shadow: none;
     transform: scale(0.98);
   }
 
   &:disabled {
     cursor: wait;
-    opacity: 0.7;
+    opacity: 0.75;
   }
 
   &:focus-visible {
-    outline: 3px solid rgba($login-red, 0.4);
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: $focus-ring;
   }
 
   svg {
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+    transition: transform $motion-base $ease-out;
+  }
+
+  &:hover:not(:disabled) svg {
+    transform: translateX(4px);
   }
 }
 
 .notice {
   display: flex;
   align-items: center;
-  gap: $space-sm;
-  margin: $space-lg 0 0;
+  gap: 10px;
+  margin: 28px 0 0;
+  padding-top: 20px;
   font-size: 0.875rem;
-  color: $login-muted;
+  color: $ink-muted;
+  border-top: 1px solid $line;
 
   svg {
-    width: 28px;
-    height: 28px;
+    width: 20px;
+    height: 20px;
     fill: none;
-    stroke: $login-muted;
-    stroke-width: 1.6;
+    stroke: currentColor;
+    stroke-width: 1.7;
     stroke-linecap: round;
     stroke-linejoin: round;
+    flex-shrink: 0;
   }
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
+// ---------- Ingresso ----------
+
+.cri,
+.pitch > *,
+.fnap {
+  animation: ui-rise-in 800ms $ease-out backwards;
 }
 
-@media (max-width: 960px) {
-  .photo {
+.cri {
+  animation-delay: 80ms;
+}
+
+.kicker {
+  animation-delay: 200ms;
+}
+
+.headline {
+  animation: ui-title-in 900ms $ease-out 260ms backwards;
+}
+
+.lede {
+  animation-delay: 380ms;
+}
+
+.fnap {
+  animation-delay: 480ms;
+}
+
+.card > * {
+  @include stagger(8, 60ms, 700ms, ui-slide-in-right);
+}
+
+@keyframes knot-in {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+// ---------- Tablet e telefono ----------
+// Il pannello diventa la testata della pagina, il modulo sta sotto.
+
+@include tablet {
+  .login-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .brand-panel {
+    gap: 28px;
+    margin: 0;
+    padding: max(24px, env(safe-area-inset-top)) 28px 34px;
+    border-radius: 0 0 28px 28px;
+  }
+
+  .knot {
+    top: -30%;
+    right: -30%;
+    width: 520px;
+  }
+
+  .headline {
+    font-size: clamp(2.5rem, 1.6rem + 3vw, 3.5rem);
+  }
+
+  .lede {
+    margin-top: 14px !important;
+    font-size: 1rem;
+  }
+
+  .fnap {
     display: none;
   }
 
   .login-area {
-    width: 100%;
+    align-items: flex-start;
+    padding: 36px 24px 40px;
+  }
+
+  .logo {
+    display: none;
+  }
+
+  h1 {
+    margin-top: 0;
   }
 }
 
-@media (max-width: 560px) {
-  .brand-line {
-    align-self: center;
-    margin-right: 0;
-    text-align: center;
+@include phone {
+  .brand-panel {
+    padding: max(20px, env(safe-area-inset-top)) 20px 26px;
   }
 
-  .card {
-    padding: $space-lg $space-md;
+  .cri .wordmark {
+    width: 160px;
+  }
+
+  .headline {
+    font-size: 2.375rem;
+  }
+
+  .login-area {
+    padding: 28px 18px 32px;
+  }
+
+  h1 {
+    font-size: 2.125rem;
+  }
+
+  .intro {
+    margin-bottom: 24px;
   }
 }

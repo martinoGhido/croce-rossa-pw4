@@ -1,30 +1,68 @@
-$color-primary: #cc0000;
-$color-brand: #9a1e1e;
-$color-on-primary: #ffffff;
-$color-accent: #d7191f;
-$color-accent-hover: #be141a;
-$color-text: #1f1f1f;
-$color-text-muted: #666666;
-$color-background: #ffffff;
-$color-border: #e0e0e0;
+// Design system. I valori veri stanno nelle variabili CSS di _tokens.scss (tema chiaro e scuro);
+// qui ci sono solo i nomi Sass che i componenti usano, così cambiare tema non richiede ricompilare.
 
-$ink: #111827;
-$ink-2: #374151;
-$ink-3: #4b5563;
-$ink-muted: #6b7280;
-$ink-faint: #9ca3af;
-$line: #e5e7eb;
-$line-soft: #f0f1f3;
-$line-strong: #d1d5db;
+// --- Colori di marca e superfici ---
+$color-primary: var(--accent-text);
+$color-brand: var(--accent-strong);
+$color-on-primary: #ffffff;
+$color-accent: var(--accent);
+$color-accent-hover: var(--accent-hover);
+$accent-text: var(--accent-text);
+$accent-soft: var(--accent-soft);
+$color-text: var(--ink);
+$color-text-muted: var(--ink-muted);
+$color-background: var(--surface);
+$color-border: var(--line);
+
+$surface: var(--surface);
+$surface-2: var(--surface-2);
+$surface-sunken: var(--surface-sunken);
+$page-bg: var(--page-bg);
+
+// --- Testo e linee ---
+$ink: var(--ink);
+$ink-2: var(--ink-2);
+$ink-3: var(--ink-3);
+$ink-muted: var(--ink-muted);
+$ink-faint: var(--ink-faint);
+$line: var(--line);
+$line-soft: var(--line-soft);
+$line-strong: var(--line-strong);
+
+// --- Cornice e navigazione (sempre blu notte) ---
+$frame: var(--frame);
+$frame-2: var(--frame-2);
+$nav-bg: var(--nav-bg);
+$nav-ink: var(--nav-ink);
+$nav-muted: var(--nav-muted);
+$nav-hover: var(--nav-hover);
+$nav-line: var(--nav-line);
+$band: var(--band);
+$band-ink: var(--band-ink);
+$band-muted: var(--band-muted);
+$cri-red: var(--cri-red);
 
 // Toni di stato: sfondo, colore pieno, testo.
 $tones: (
-  'amber': (#fef3c7, #d97706, #92400e),
-  'green': (#dcfce7, #16a34a, #166534),
-  'blue': (#dbeafe, #2563eb, #1e40af),
-  'slate': (#f1f5f9, #64748b, #334155),
-  'red': (#fee2e2, #dc2626, #991b1b),
+  'amber': (var(--amber-bg), var(--amber), var(--amber-ink)),
+  'green': (var(--green-bg), var(--green), var(--green-ink)),
+  'blue': (var(--blue-bg), var(--blue), var(--blue-ink)),
+  'slate': (var(--slate-bg), var(--slate), var(--slate-ink)),
+  'red': (var(--red-bg), var(--red), var(--red-ink)),
 );
+
+// --- Forme, ombre, misure ---
+$radius-sm: 8px;
+$radius: 12px;
+$radius-lg: 18px;
+// Raggio del foglio di lavoro e della linguetta del menu che vi si innesta.
+$radius-sheet: 22px;
+$radius-pill: 999px;
+$shadow-sm: var(--shadow-sm);
+$shadow: var(--shadow);
+$shadow-lg: var(--shadow-lg);
+$focus-ring: 0 0 0 3px var(--focus);
+$control-height: var(--control-h);
 
 $space-sm: 0.5rem;
 $space-md: 1rem;
@@ -32,4 +70,34 @@ $space-lg: 2rem;
 
 $content-max-width: 1100px;
 
-$font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+$font-family: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+// Titoli, numeri e etichette: lo stesso taglio stretto delle scritte del logo FNAP.
+$font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+
+// --- Punti di rottura (gli unici da usare) ---
+$bp-phone: 600px;
+$bp-tablet: 960px;
+$bp-desktop: 1280px;
+
+@mixin phone {
+  @media (max-width: $bp-phone) {
+    @content;
+  }
+}
+
+@mixin tablet {
+  @media (max-width: $bp-tablet) {
+    @content;
+  }
+}
+
+@mixin below-desktop {
+  @media (max-width: $bp-desktop) {
+    @content;
+  }
+}
+
+// Trasparenza su un colore che può essere una variabile CSS.
+@function alpha($color, $amount) {
+  @return color-mix(in srgb, #{$color} #{$amount * 100%}, transparent);
+}

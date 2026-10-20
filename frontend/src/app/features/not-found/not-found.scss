@@ -1,36 +1,55 @@
+@use 'motion' as *;
+@use 'variables' as *;
+
 :host {
-	display: block;
-	max-width: 680px;
-	margin: 0 auto;
-	padding: 64px 24px;
+  display: grid;
+  place-items: center;
+  min-height: 60dvh;
+  padding: 48px 20px;
+}
+
+.card {
+  width: 100%;
+  max-width: 520px;
+  padding: 40px 32px;
+  text-align: center;
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $radius-lg;
+  box-shadow: $shadow;
+  animation: ui-rise-in $motion-enter $ease-out backwards;
+}
+
+.code {
+  margin: 0;
+  font-size: 4.5rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: $accent-text;
 }
 
 h1 {
-	margin: 0;
-	font-size: 1.75rem;
-	line-height: 1.2;
+  margin: 12px 0 0;
+  font-size: 1.5rem;
+  color: $ink;
 }
 
 p {
-	margin: 12px 0 20px;
+  margin: 10px 0 28px;
+  color: $ink-muted;
 }
 
-a {
-	display: inline-block;
-}
+@include phone {
+  :host {
+    padding: 24px 14px;
+  }
 
-@media (max-width: 640px) {
-	:host {
-		padding: 32px 16px;
-	}
+  .card {
+    padding: 32px 20px;
+  }
 
-	h1 {
-		font-size: 1.5rem;
-	}
-}
-
-@media (max-width: 380px) {
-	:host {
-		padding: 24px 12px;
-	}
+  .btn {
+    width: 100%;
+  }
 }

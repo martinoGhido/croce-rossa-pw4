@@ -1,0 +1,141 @@
+// Identità visiva FNAP (Food Network Aid Project): azzurro del logo, bianco e blu notte.
+// Struttura a cornice: la navigazione sta sulla cornice blu, il lavoro su un foglio chiaro.
+// Il rosso CRI resta solo per l'emblema, gli errori e le azioni irreversibili.
+// Il tema chiaro è quello predefinito; lo scuro si attiva dal selettore in alto
+// e la scelta finisce in <html data-theme="dark">.
+
+@mixin light-theme {
+  color-scheme: light;
+
+  // Cornice blu notte FNAP attorno al foglio di lavoro chiaro.
+  --frame: #032c55;
+  --frame-2: #04386b;
+  --page-bg: #f2f5f9;
+  --surface: #ffffff;
+  --surface-2: #f7f9fc;
+  --surface-sunken: #eaeff5;
+
+  --ink: #0a1d31;
+  --ink-2: #1c3149;
+  --ink-3: #3a4e66;
+  --ink-muted: #5a6b80;
+  --ink-faint: #8a98aa;
+  --line: #dde4ec;
+  --line-soft: #eaeef3;
+  --line-strong: #c5d0dc;
+
+  // Azzurro FNAP (#0466b2, campionato dal logo): pieno per superfici, più scuro per il testo.
+  --accent: #0466b2;
+  --accent-hover: #03579a;
+  --accent-strong: #034a87;
+  --accent-text: #0457a0;
+  --accent-soft: #e4f0fa;
+  --focus: rgb(4 102 178 / 0.3);
+
+  // Navigazione e barra mobile stanno sulla cornice.
+  --band: #032c55;
+  --band-ink: #ffffff;
+  --band-muted: #a9c4df;
+  --nav-bg: #032c55;
+  --nav-ink: #ffffff;
+  --nav-muted: #a9c4df;
+  --nav-hover: rgb(255 255 255 / 0.07);
+  --nav-line: rgb(255 255 255 / 0.12);
+
+  --cri-red: #cc0000;
+
+  --amber-bg: #fff4d6;
+  --amber: #d97706;
+  --amber-ink: #8a3c0c;
+  --green-bg: #dcf5e6;
+  --green: #16a34a;
+  --green-ink: #14603a;
+  --blue-bg: #e3f0fb;
+  --blue: #0466b2;
+  --blue-ink: #0457a0;
+  --slate-bg: #e9eef4;
+  --slate: #64748b;
+  --slate-ink: #33445a;
+  --red-bg: #fde4e4;
+  --red: #cc0000;
+  --red-ink: #9b0a0a;
+
+  --shadow-sm: 0 1px 2px rgb(10 29 49 / 0.05);
+  --shadow: 0 1px 2px rgb(10 29 49 / 0.05), 0 8px 24px -12px rgb(3 44 85 / 0.18);
+  --shadow-lg: 0 2px 4px rgb(10 29 49 / 0.06), 0 24px 56px -16px rgb(3 44 85 / 0.32);
+  --backdrop: rgb(6 30 56 / 0.55);
+}
+
+@mixin dark-theme {
+  color-scheme: dark;
+
+  --frame: #040b16;
+  --frame-2: #07152a;
+  --page-bg: #0b1524;
+  --surface: #111d30;
+  --surface-2: #152338;
+  --surface-sunken: #0d1828;
+
+  --ink: #eef4fb;
+  --ink-2: #d2deeb;
+  --ink-3: #aebfd2;
+  --ink-muted: #8fa3ba;
+  --ink-faint: #62758c;
+  --line: #22324a;
+  --line-soft: #1a283d;
+  --line-strong: #2f4361;
+
+  --accent: #1670c4;
+  --accent-hover: #2a82d6;
+  --accent-strong: #8cc4f5;
+  --accent-text: #6cb2f2;
+  --accent-soft: #12305a;
+  --focus: rgb(108 178 242 / 0.35);
+
+  --band: #040b16;
+  --band-ink: #ffffff;
+  --band-muted: #9fb6cf;
+  --nav-bg: #040b16;
+  --nav-ink: #ffffff;
+  --nav-muted: #9fb6cf;
+  --nav-hover: rgb(255 255 255 / 0.06);
+  --nav-line: rgb(255 255 255 / 0.1);
+
+  --cri-red: #e0262b;
+
+  --amber-bg: #3a2a0a;
+  --amber: #f59e0b;
+  --amber-ink: #fcd34d;
+  --green-bg: #0f2e1f;
+  --green: #22c55e;
+  --green-ink: #86efac;
+  --blue-bg: #12305a;
+  --blue: #3d93e0;
+  --blue-ink: #9ccbf5;
+  --slate-bg: #1e2b3e;
+  --slate: #8fa3ba;
+  --slate-ink: #cbd8e6;
+  --red-bg: #3b1416;
+  --red: #ef4444;
+  --red-ink: #fca5a5;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow: 0 6px 18px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 22px 48px rgb(0 0 0 / 0.6), 0 4px 12px rgb(0 0 0 / 0.4);
+  --backdrop: rgb(2 8 18 / 0.7);
+}
+
+:root {
+  @include light-theme;
+
+  // Aree toccabili: 40px col mouse, 44px con le dita.
+  --control-h: 40px;
+
+  @media (pointer: coarse) {
+    --control-h: 44px;
+  }
+}
+
+:root[data-theme='dark'] {
+  @include dark-theme;
+}

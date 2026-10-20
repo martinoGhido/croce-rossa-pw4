@@ -140,7 +140,7 @@
       </div>
 
       @if (view() === 'list') {
-        <div class="table-wrap">
+        <div class="table-wrap table-cards">
           <table aria-labelledby="beneficiary-list-title">
             <thead>
               <tr>
@@ -173,7 +173,7 @@
                   (click)="openBeneficiary(row)"
                   (keydown.enter)="openBeneficiary(row)"
                 >
-                  <td class="check">
+                  <td class="check" data-label="Seleziona">
                     <input
                       type="checkbox"
                       [attr.aria-label]="'Seleziona ' + row.code"
@@ -183,19 +183,19 @@
                       (change)="toggle(row)"
                     />
                   </td>
-                  <td class="code"><a class="beneficiary-link" [routerLink]="['/beneficiari', row.documentId]" (click)="$event.stopPropagation()">{{ row.code }}</a></td>
-                  <td>{{ row.shop ?? '—' }}</td>
-                  <td>{{ familyOf(row) }}</td>
-                  <td>{{ formatDate(row.lastDelivery) }}</td>
-                  <td class="num">{{ row.deliveries }}</td>
-                  <td>
+                  <td class="code" data-label="Codice"><a class="beneficiary-link" [routerLink]="['/beneficiari', row.documentId]" (click)="$event.stopPropagation()">{{ row.code }}</a></td>
+                  <td data-label="Sede affiliata">{{ row.shop ?? '—' }}</td>
+                  <td data-label="Nucleo">{{ familyOf(row) }}</td>
+                  <td data-label="Ultimo ritiro">{{ formatDate(row.lastDelivery) }}</td>
+                  <td class="num" data-label="Ritiri">{{ row.deliveries }}</td>
+                  <td class="status-cell" data-label="Stato">
                     <span class="pill" [class]="'pill--' + statuses[row.status].tone">{{ statuses[row.status].label }}</span>
                     @if (row.lastAlert; as alert) {
                       <small class="alert-reason">{{ formatDate(alert.date) }}: {{ alert.motivation }}</small>
                     }
                   </td>
                   @if (canManageBeneficiaries()) {
-                    <td class="row-actions">
+                    <td class="row-actions" data-label="Azioni">
                       <button type="button" (click)="$event.stopPropagation(); openForm(row)" (keydown.enter)="$event.stopPropagation()">Modifica</button>
                       <button type="button" class="delete-action" [disabled]="saving()" (click)="$event.stopPropagation(); deleteBeneficiary(row)" (keydown.enter)="$event.stopPropagation()">Elimina</button>
                     </td>

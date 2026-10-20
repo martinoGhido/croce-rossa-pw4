@@ -2,40 +2,114 @@
 @use 'variables' as *;
 
 :host { display: block; }
-.orders-page { display: grid; gap: 18px; padding: 28px 32px 40px; color: #202124; }
-.orders-heading h1 { margin: 7px 0 0; font-size: 1.65rem; line-height: 1.2; }
-.orders-heading p { margin: 5px 0 0; color: #70757a; font-size: 0.85rem; }
-.back-link { color: #8f2024; font-size: 0.77rem; text-decoration: none; }
-.back-link:hover { text-decoration: underline; }
-.orders-layout { display: grid; grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.4fr); align-items: start; gap: 16px; }
-.reservation-panel, .history-panel { min-width: 0; border: 1px solid #e2e5e9; border-radius: 6px; background: #fff; }
-.panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 17px; border-bottom: 1px solid #e8eaed; }
-.eyebrow { color: #777d84; font-size: 0.67rem; font-weight: 700; text-transform: uppercase; }
-h2 { margin: 4px 0 0; font-size: 1rem; }
-.stock-count { flex: none; color: #70757a; font-size: 0.72rem; }
-form { display: grid; gap: 9px; padding: 17px; }
-form label { display: grid; gap: 6px; color: #40444a; font-size: 0.75rem; font-weight: 600; }
-form input, form select { width: 100%; height: 38px; min-width: 0; padding: 0 10px; border: 1px solid #d8dce1; border-radius: 4px; background: #fff; color: inherit; font: inherit; font-weight: 400; }
-form input:focus, form select:focus { outline: 2px solid rgb(182 32 38 / 18%); border-color: #b62026; }
-.product-meta { display: flex; justify-content: space-between; gap: 10px; margin: 0; color: #73777d; font-size: 0.72rem; }
-.product-meta strong { color: #202124; }
-.form-row { display: grid; grid-template-columns: minmax(80px, 0.6fr) minmax(0, 1fr); gap: 10px; margin-top: 5px; }
-.reserve-button { min-height: 40px; margin-top: 7px; border: 0; border-radius: 4px; background: #bd2026; color: #fff; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-.reserve-button:hover:not(:disabled) { background: #a5191e; }
-.reserve-button:disabled { cursor: not-allowed; opacity: 0.55; }
-.form-error { margin: 0; color: #a1262b; font-size: 0.75rem; }
-.order-list { padding: 0 16px; }
-.order-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 68px; border-bottom: 1px solid #eceef0; }
+
+.orders-page { display: grid; gap: 20px; padding: var(--page-pad); color: $ink; }
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-left: -8px;
+  padding: 0 8px;
+  color: $accent-text;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: $radius-sm;
+}
+.back-link:hover { background: $accent-soft; }
+.back-link:focus-visible { outline: none; box-shadow: $focus-ring; }
+
+.orders-layout { display: grid; grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.4fr); align-items: start; gap: 20px; }
+
+.reservation-panel,
+.history-panel {
+  min-width: 0;
+  overflow: hidden;
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $radius;
+  box-shadow: $shadow-sm;
+}
+
+.panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid $line; }
+.eyebrow { color: $accent-text; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+h2 { margin: 4px 0 0; font-size: 1.125rem; font-weight: 700; }
+.stock-count { flex: none; padding: 2px 10px; color: $ink-muted; background: $surface-sunken; border-radius: 999px; font-size: 0.8125rem; font-weight: 600; }
+
+// Modulo di prenotazione: campi grandi e azione principale a tutta larghezza.
+form { display: grid; gap: 14px; padding: 20px; }
+form label { display: grid; gap: 6px; color: $ink-2; font-size: 0.875rem; font-weight: 600; }
+form input,
+form select {
+  width: 100%;
+  min-width: 0;
+  min-height: calc(#{$control-height} + 4px);
+  padding: 0 12px;
+  color: $ink;
+  background: $surface-2;
+  border: 1px solid $line-strong;
+  border-radius: $radius-sm + 2px;
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+form input:hover, form select:hover { border-color: $ink-faint; }
+form input:focus, form select:focus { outline: none; background: $surface; border-color: $color-accent; box-shadow: $focus-ring; }
+
+.product-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 10px; margin: -4px 0 0; color: $ink-muted; font-size: 0.8125rem; }
+.product-meta strong { color: $ink; }
+.form-row { display: grid; grid-template-columns: minmax(90px, 0.6fr) minmax(0, 1fr); gap: 12px; }
+
+.reserve-button {
+  min-height: 50px;
+  margin-top: 4px;
+  color: #ffffff;
+  background: $color-accent;
+  border: 0;
+  border-radius: $radius;
+  box-shadow: 0 4px 14px alpha($color-accent, 0.28);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.reserve-button:hover:not(:disabled) { background: $color-accent-hover; }
+.reserve-button:disabled { cursor: not-allowed; opacity: 0.55; box-shadow: none; }
+.reserve-button:focus-visible { outline: none; box-shadow: $focus-ring; }
+
+.form-error { margin: 0; padding: 10px 12px; color: var(--red-ink); background: var(--red-bg); border-radius: $radius-sm; font-size: 0.875rem; font-weight: 500; }
+
+.order-list { padding: 0 20px; }
+.order-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 72px; padding: 10px 0; border-bottom: 1px solid $line-soft; }
 .order-row:last-child { border-bottom: 0; }
-.order-main { display: grid; gap: 5px; min-width: 0; }
-.order-main strong { overflow: hidden; font-size: 0.8rem; text-overflow: ellipsis; white-space: nowrap; }
-.order-main span, .order-meta { color: #777d84; font-size: 0.7rem; }
+.order-main { display: grid; gap: 4px; min-width: 0; }
+.order-main strong { overflow: hidden; font-size: 0.9375rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.order-main span, .order-meta { color: $ink-muted; font-size: 0.8125rem; }
 .order-meta { display: grid; justify-items: end; gap: 6px; flex: none; }
-.order-status { padding: 4px 8px; border-radius: 999px; background: #fff2d7; color: #98600c; font-weight: 600; }
-.state-message, .empty-products { margin: 0; padding: 22px 17px; color: #70757a; font-size: 0.8rem; }
-.state-message--error { color: #a1262b; }
-@media (max-width: 850px) { .orders-layout { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 640px) { .orders-page { gap: 13px; padding: 18px 12px 28px; } .order-row { align-items: flex-start; padding: 12px 0; } .order-main strong { white-space: normal; } }
+.order-meta > span:first-child { color: $ink; font-weight: 600; }
+
+// Stato dell'ordine con gli stessi colori della pagina Richieste.
+.order-status { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 10px; border-radius: 999px; color: var(--slate-ink); background: var(--slate-bg); font-size: 0.75rem; font-weight: 600; }
+.order-status::before { width: 7px; height: 7px; border-radius: 50%; background: currentColor; content: ''; }
+.order-status[data-status='pending'] { color: var(--amber-ink); background: var(--amber-bg); }
+.order-status[data-status='approved'] { color: var(--green-ink); background: var(--green-bg); }
+.order-status[data-status='preparing'] { color: var(--blue-ink); background: var(--blue-bg); }
+.order-status[data-status='rejected'] { color: var(--red-ink); background: var(--red-bg); }
+
+.state-message, .empty-products { margin: 0; padding: 28px 20px; color: $ink-muted; font-size: 0.9375rem; text-align: center; }
+.state-message--error { color: var(--red-ink); background: var(--red-bg); border-radius: $radius-sm; text-align: left; }
+
+@include tablet {
+  .orders-page { padding: var(--page-pad); }
+  .orders-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@include phone {
+  .orders-page { gap: 14px; padding: var(--page-pad); }
+  form, .panel-heading { padding: 16px; }
+  .order-list { padding: 0 16px; }
+  .order-row { align-items: flex-start; }
+  .order-main strong { white-space: normal; }
+}
 
 // ---------- Animazioni ----------
 
@@ -61,7 +135,7 @@ form select {
   @include press;
 
   &:hover:not(:disabled) {
-    box-shadow: 0 6px 16px rgb(189 32 38 / 30%);
+    box-shadow: 0 8px 20px alpha($color-accent, 0.34);
     transform: translateY(-1px);
   }
 }

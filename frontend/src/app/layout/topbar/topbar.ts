@@ -2,7 +2,9 @@ import { Component, DestroyRef, ElementRef, inject, signal } from '@angular/core
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { roleLabel } from '@core/models/permissions';
 import { Auth } from '@core/services/auth';
+import { NavDrawer } from '@core/services/nav-drawer';
 import { NotificationCenter } from '@core/services/notification-center';
+import { Theme } from '@core/services/theme';
 
 // Ogni quanto si controlla se sono arrivate notifiche, anche restando sulla stessa pagina.
 const UNREAD_REFRESH_MS = 60_000;
@@ -26,6 +28,9 @@ export class Topbar {
   protected readonly roleLabel = roleLabel;
   protected readonly menuOpen = signal(false);
   protected readonly unread = inject(NotificationCenter).unread;
+  /** Solo interfaccia: tema chiaro/scuro e menu a scomparsa su tablet e telefono. */
+  protected readonly theme = inject(Theme);
+  protected readonly drawer = inject(NavDrawer);
 
   constructor() {
     const center = inject(NotificationCenter);

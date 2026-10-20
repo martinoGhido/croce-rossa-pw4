@@ -9,7 +9,7 @@
   padding: 0 18px 18px;
   background: $color-background;
   border: 1px solid $line;
-  border-radius: 8px;
+  border-radius: $radius;
 }
 
 h2,
@@ -74,12 +74,12 @@ svg {
   padding: 0 16px;
   color: $ink-faint;
   border: 1px solid $line-strong;
-  border-radius: 8px;
+  border-radius: $radius;
   @include field;
 
   &:focus-within {
     border-color: $color-accent;
-    box-shadow: 0 0 0 3px rgba($color-accent, 0.12);
+    box-shadow: 0 0 0 3px alpha($color-accent, 0.12);
   }
 
   svg {
@@ -130,15 +130,15 @@ svg {
     color: $ink;
     text-align: left;
     cursor: pointer;
-    background: #f8f9fb;
+    background: $surface-2;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: $radius;
     @include press;
 
     &:hover,
     &:focus-visible {
-      background: #fef2f2;
-      border-color: #fecaca;
+      background: $accent-soft;
+      border-color: alpha($color-accent, 0.35);
       outline: none;
     }
 
@@ -186,12 +186,12 @@ svg {
 
   div {
     padding: 8px 12px;
-    background: #f8f9fb;
-    border-radius: 8px;
+    background: $surface-2;
+    border-radius: $radius;
   }
 
   dt {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     color: $ink-muted;
   }
 
@@ -205,7 +205,7 @@ svg {
   margin-top: 14px;
   padding: 10px 14px;
   border: 1px solid;
-  border-radius: 8px;
+  border-radius: $radius;
 
   strong {
     display: block;
@@ -224,7 +224,7 @@ svg {
 
   .banner--#{$name} {
     color: list.nth($tone, 3);
-    background: color-mix(in srgb, list.nth($tone, 1) 55%, white);
+    background: color-mix(in srgb, list.nth($tone, 1) 55%, $surface);
     border-color: list.nth($tone, 1);
   }
 }
@@ -256,7 +256,7 @@ h3 {
     padding: 3px 10px;
     font-size: 0.75rem;
     color: $ink-2;
-    background: #f3f4f6;
+    background: $surface-sunken;
     border-radius: 999px;
   }
 }
@@ -297,13 +297,13 @@ h3 {
   font-weight: 600;
   color: list.nth(map.get($tones, 'green'), 3);
   background: list.nth(map.get($tones, 'green'), 1);
-  border-radius: 8px;
+  border-radius: $radius;
   animation: ui-rise-in $motion-slow $ease-out backwards;
 }
 
 .error {
   margin-top: 12px;
-  color: #b91c1c;
+  color: var(--red-ink);
 }
 
 // ---------- Ritiro ----------
@@ -340,7 +340,7 @@ h3 {
 
   span {
     margin-left: 6px;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     color: $ink-muted;
   }
 }
@@ -350,9 +350,9 @@ h3 {
 .suggested {
   margin-top: 12px;
   padding: 4px 12px 6px;
-  background: color-mix(in srgb, list.nth(map.get($tones, 'blue'), 1) 40%, white);
+  background: color-mix(in srgb, list.nth(map.get($tones, 'blue'), 1) 40%, $surface);
   border: 1px solid list.nth(map.get($tones, 'blue'), 1);
-  border-radius: 8px;
+  border-radius: $radius;
   animation: ui-rise-in $motion-slow $ease-out backwards;
 
   li {
@@ -372,7 +372,7 @@ h3 {
   }
 
   small {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     color: $ink-3;
   }
 }
@@ -429,13 +429,13 @@ textarea {
   color: $ink;
   background: $color-background;
   border: 1px solid $line-strong;
-  border-radius: 6px;
+  border-radius: $radius-sm;
   @include field;
 
   &:focus {
     border-color: $color-accent;
     outline: none;
-    box-shadow: 0 0 0 3px rgba($color-accent, 0.12);
+    box-shadow: 0 0 0 3px alpha($color-accent, 0.12);
   }
 }
 
@@ -451,7 +451,7 @@ textarea {
   margin-top: 10px;
   overflow-y: auto;
   border: 1px solid $line;
-  border-radius: 8px;
+  border-radius: $radius;
 
   li {
     display: flex;
@@ -468,7 +468,7 @@ textarea {
     }
 
     &.chosen {
-      background: #fef2f2;
+      background: $accent-soft;
     }
   }
 
@@ -478,7 +478,7 @@ textarea {
   }
 
   small {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     color: $ink-muted;
   }
 
@@ -507,11 +507,11 @@ textarea {
     cursor: pointer;
     background: $color-background;
     border: 1px solid $line-strong;
-    border-radius: 6px;
+    border-radius: $radius-sm;
     @include press;
 
     &:hover:not(:disabled) {
-      color: $color-accent;
+      color: $accent-text;
       border-color: $color-accent;
     }
 
@@ -530,7 +530,7 @@ textarea {
     color: $ink;
     text-align: center;
     border: 1px solid $line-strong;
-    border-radius: 6px;
+    border-radius: $radius-sm;
     appearance: textfield;
     @include field;
 
@@ -543,7 +543,7 @@ textarea {
     &:focus {
       border-color: $color-accent;
       outline: none;
-      box-shadow: 0 0 0 3px rgba($color-accent, 0.12);
+      box-shadow: 0 0 0 3px alpha($color-accent, 0.12);
     }
   }
 }

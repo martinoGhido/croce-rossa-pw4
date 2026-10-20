@@ -24,11 +24,11 @@ $ease-in: cubic-bezier(0.7, 0, 0.84, 0);
 }
 
 .back {
-  background: #5e1010;
+  background: #021f3d;
 }
 
 .front {
-  background: radial-gradient(circle at 50% 45%, #b82424 0%, $color-brand 55%, #7d1616 100%);
+  background: radial-gradient(circle at 50% 45%, #0a6fbf 0%, #04508f 50%, #032c55 100%);
   animation-delay: 0.12s;
 }
 
@@ -39,7 +39,15 @@ $ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: clamp(18px, 3vh, 30px);
+}
+
+// CRI e FNAP affiancati, separati da un filo bianco che cresce tra i due.
+.marks {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 40px);
+  --mark: clamp(92px, 17vw, 150px);
 }
 
 .emblem,
@@ -53,12 +61,31 @@ $ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   animation-delay: 0.32s;
 
   img {
+    width: var(--mark);
+    height: var(--mark);
     filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.28));
   }
 }
 
+.divider {
+  width: 2px;
+  height: calc(var(--mark) * 0.8);
+  background: rgba(255, 255, 255, 0.6);
+  transform-origin: center;
+  animation: divider-in 0.5s $ease-out 0.42s both;
+}
+
+// Il logo FNAP si svela da sinistra a destra, come tracciato.
+.fnap {
+  width: auto;
+  height: calc(var(--mark) * 0.86);
+  animation: reveal 0.7s $ease-out 0.48s both;
+}
+
 .wordmark {
-  animation-delay: 0.4s;
+  width: clamp(200px, 30vw, 300px);
+  height: auto;
+  animation-delay: 0.58s;
 }
 
 // Il disco occupa circa il 78% dell'immagine: l'anello parte dal suo bordo.
@@ -84,12 +111,21 @@ $ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   }
 
   .emblem,
+  .fnap,
   .wordmark {
     animation: logo-out 0.35s $ease-in both;
   }
 
+  .fnap {
+    animation-delay: 0.03s;
+  }
+
   .wordmark {
-    animation-delay: 0.04s;
+    animation-delay: 0.06s;
+  }
+
+  .divider {
+    animation: divider-in 0.3s $ease-in reverse both;
   }
 
   .ring {
@@ -142,6 +178,32 @@ $ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   }
 }
 
+@keyframes divider-in {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-24px);
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+
 @keyframes ring {
   from {
     opacity: 1;
@@ -166,9 +228,13 @@ $ease-in: cubic-bezier(0.7, 0, 0.84, 0);
 
   .layer,
   .emblem,
+  .divider,
+  .fnap,
   .wordmark,
   .leave .layer,
   .leave .emblem,
+  .leave .divider,
+  .leave .fnap,
   .leave .wordmark {
     animation: none;
   }

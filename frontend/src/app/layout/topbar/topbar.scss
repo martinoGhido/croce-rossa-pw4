@@ -2,61 +2,141 @@
 @use 'variables' as *;
 
 :host {
+  position: sticky;
+  z-index: 40;
+  top: 0;
   display: block;
 }
 
+// Sul computer la barra fa parte del foglio: velata e sfocata, lascia intravedere la pagina
+// che le scorre sotto. Su tablet e telefono diventa la testata blu con il logo FNAP.
 .topbar {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   gap: 14px;
-  height: 54px;
-  padding: 0 43px;
-  background: $color-background;
+  height: 72px;
+  padding: 0 44px;
+  color: $ink;
+  background: alpha($page-bg, 0.82);
+  border-bottom: 1px solid $line-soft;
+  border-radius: $radius-sheet $radius-sheet 0 0;
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+
+.spacer {
+  flex: 1;
 }
 
 svg {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.6;
+  stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
+// Ente di appartenenza, sempre visibile in testa al foglio.
+.context {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.875rem;
+  color: $ink-muted;
+
+  img {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  strong {
+    margin-right: 6px;
+    padding-right: 10px;
+    font-weight: 600;
+    color: $ink;
+    border-right: 1px solid $line-strong;
+  }
+}
+
+.mobile-brand {
+  display: none;
+}
+
+// Gruppo di comandi rapidi: tema, notifiche, impostazioni.
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $radius + 2px;
+}
+
 .icon-link {
   position: relative;
-  display: flex;
-  padding: 4px;
-  color: #454545;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font: inherit;
+  color: $ink-muted;
   cursor: pointer;
   background: none;
   border: none;
-  border-radius: 50%;
+  border-radius: $radius;
 
   &:hover {
-    background: #f0f0f0;
+    color: $ink;
+    background: $surface-sunken;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: $focus-ring;
   }
 
   // Pagina aperta in questo momento.
   &.active {
-    color: $color-brand;
-    background: #fef2f2;
+    color: $accent-text;
+    background: $accent-soft;
   }
 
   svg {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
   }
+}
+
+// Il pulsante del menu esiste solo quando la barra laterale è nascosta.
+.menu-toggle {
+  display: none;
+}
+
+.menu-toggle-label {
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 
 .dot {
   position: absolute;
-  top: 2px;
-  right: 3px;
-  width: 10px;
-  height: 10px;
-  background: #ff1d1d;
+  top: 8px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  background: $cri-red;
+  border: 2px solid $surface;
   border-radius: 50%;
+  box-sizing: content-box;
 }
 
 .account {
@@ -66,18 +146,26 @@ svg {
 .account-button {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 4px 8px 4px 4px;
+  gap: 12px;
+  min-height: 48px;
+  padding: 4px 12px 4px 4px;
   font: inherit;
+  color: inherit;
   text-align: left;
   cursor: pointer;
   background: none;
-  border: none;
-  border-radius: 8px;
+  border: 1px solid transparent;
+  border-radius: $radius + 2px;
 
   &:hover,
   &[aria-expanded='true'] {
-    background: #f6f6f6;
+    background: $surface;
+    border-color: $line;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: $focus-ring;
   }
 
   &[aria-expanded='true'] .chevron {
@@ -88,41 +176,44 @@ svg {
 .chevron {
   width: 12px;
   height: 7px;
-  color: #888888;
+  color: $ink-faint;
   stroke-width: 2;
-  transition: transform 0.2s;
+  transition: transform $motion-base $ease-out;
 }
 
 .menu {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   right: 0;
   z-index: 10;
-  min-width: 180px;
+  min-width: 200px;
   padding: 6px;
-  background: $color-background;
+  background: $surface;
   border: 1px solid $line;
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  border-radius: $radius;
+  box-shadow: $shadow-lg;
 
   button {
     display: flex;
     align-items: center;
     gap: 10px;
     width: 100%;
-    padding: 9px 10px;
+    min-height: 44px;
+    padding: 0 12px;
     font: inherit;
-    font-size: 0.875rem;
-    color: $color-brand;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: $ink-2;
     text-align: left;
     cursor: pointer;
     background: none;
     border: none;
-    border-radius: 6px;
+    border-radius: $radius-sm;
 
     &:hover,
     &:focus-visible {
-      background: #fef2f2;
+      color: var(--red-ink);
+      background: var(--red-bg);
       outline: none;
     }
   }
@@ -133,32 +224,34 @@ svg {
   }
 }
 
+// Iniziali dell'operatore su un disco azzurro.
 .avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   width: 40px;
   height: 40px;
-  color: $color-brand;
-  background: #f0f0f0;
-  border-radius: 50%;
-
-  svg {
-    width: 24px;
-    height: 24px;
-  }
+  font-family: $font-display;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  text-transform: uppercase;
+  background: linear-gradient(140deg, #1a86dc, #034a87);
+  border-radius: $radius;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
 }
 
 .user {
   display: flex;
   flex-direction: column;
-  font-size: 0.75rem;
-  line-height: 1.25;
-  color: #6b6b6b;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: $ink-muted;
 
   strong {
-    font-size: 0.875rem;
-    color: #000000;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: $ink;
   }
 }
 
@@ -167,7 +260,13 @@ svg {
 .icon-link {
   transition:
     color $motion-base $ease-standard,
-    background-color $motion-base $ease-standard;
+    background-color $motion-base $ease-standard,
+    box-shadow $motion-fast $ease-standard,
+    transform $motion-fast $ease-standard;
+
+  &:active {
+    transform: scale(0.92);
+  }
 }
 
 .bell {
@@ -190,18 +289,25 @@ svg {
   }
 }
 
+// Cambiando tema l'icona entra ruotando.
+.theme-toggle svg {
+  animation: ui-spin-in $motion-enter $ease-out;
+}
+
 // Un alone lento attorno al punto segnala che ci sono notifiche.
 .dot::after {
   position: absolute;
-  inset: 0;
+  inset: -2px;
   content: '';
-  background: inherit;
+  background: $cri-red;
   border-radius: 50%;
   animation: ui-pulse 2.4s $ease-out infinite;
 }
 
 .account-button {
-  transition: background-color $motion-base $ease-standard;
+  transition:
+    background-color $motion-base $ease-standard,
+    border-color $motion-base $ease-standard;
 }
 
 .avatar {
@@ -209,37 +315,148 @@ svg {
 }
 
 .account-button:hover .avatar {
-  transform: scale(1.06);
+  transform: rotate(-4deg) scale(1.04);
 }
 
 .menu button {
-  transition: background-color $motion-fast $ease-standard;
+  transition:
+    color $motion-fast $ease-standard,
+    background-color $motion-fast $ease-standard;
 }
 
-@media (max-width: 960px) {
+@include below-desktop {
   .topbar {
-    height: 48px;
-    padding: 0 20px;
+    padding: 0 28px;
+  }
+
+  .context span {
+    display: none;
   }
 }
 
-@media (max-width: 520px) {
+// Tablet e telefono: testata blu notte con il logo FNAP e il pulsante del menu.
+@include tablet {
   .topbar {
+    gap: 8px;
+    height: 64px;
+    padding: 0 14px;
+    padding-top: env(safe-area-inset-top);
+    color: $band-ink;
+    background: $frame;
+    border-bottom: none;
+    border-radius: 0;
+    backdrop-filter: none;
+  }
+
+  .context {
+    display: none;
+  }
+
+  .mobile-brand {
+    display: flex;
+    align-items: center;
     height: 44px;
-    padding: 0 12px;
+    padding: 0 6px;
+    border-radius: $radius-sm;
+
+    img {
+      width: auto;
+      height: 34px;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #ffffff;
+    }
+  }
+
+  .menu-toggle {
+    display: flex;
+    gap: 8px;
+    width: auto;
+    padding: 0 14px 0 10px;
+    color: #ffffff;
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  .tools {
+    background: none;
+    border: none;
+  }
+
+  .icon-link {
+    color: $band-muted;
+
+    &:hover {
+      color: #ffffff;
+      background: rgb(255 255 255 / 0.12);
+    }
+
+    &.active {
+      color: $frame;
+      background: #ffffff;
+    }
+
+    &:focus-visible {
+      box-shadow: 0 0 0 3px rgb(255 255 255 / 0.5);
+    }
+  }
+
+  .menu-toggle:hover {
+    color: #ffffff;
+  }
+
+  .dot {
+    border-color: $frame;
   }
 
   .account-button {
-    gap: 8px;
-    padding-right: 4px;
-  }
-
-  .avatar {
-    width: 34px;
-    height: 34px;
+    &:hover,
+    &[aria-expanded='true'] {
+      background: rgb(255 255 255 / 0.1);
+      border-color: transparent;
+    }
   }
 
   .user {
+    color: $band-muted;
+
+    strong {
+      color: #ffffff;
+    }
+  }
+
+  .chevron {
+    color: $band-muted;
+  }
+}
+
+@include phone {
+  .topbar {
+    gap: 2px;
+    padding: 0 8px;
+  }
+
+  .menu-toggle-label,
+  .user,
+  .chevron {
     display: none;
+  }
+
+  .menu-toggle {
+    width: 44px;
+    padding: 0;
+  }
+
+  .mobile-brand img {
+    height: 30px;
+  }
+
+  .account-button {
+    padding: 4px;
+  }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
   }
 }

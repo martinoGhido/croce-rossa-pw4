@@ -48,7 +48,7 @@
             @for (order of orders(); track order.documentId) {
               <article class="order-row">
                 <div class="order-main"><strong>{{ productNames(order) }}</strong><span>{{ formatDate(order.createdAt) }} · {{ modeLabel(order.mode) }}</span></div>
-                <div class="order-meta"><span>{{ order.quantity }} unità</span><span class="order-status">{{ statusLabel(order.status) }}</span></div>
+                <div class="order-meta"><span>{{ order.quantity }} unità</span><span class="order-status" [attr.data-status]="order.status">{{ statusLabel(order.status) }}</span></div>
               </article>
             }
           </div>

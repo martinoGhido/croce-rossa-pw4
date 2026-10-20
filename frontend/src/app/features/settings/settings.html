@@ -118,13 +118,13 @@
           @case ('users') {
             <section class="panel" aria-labelledby="users-title">
               <div class="panel-heading"><div><h2 id="users-title">{{ isShopAdmin() ? 'Utenti del negozio' : 'Utenti e ruoli' }}</h2><p>{{ settings.operators.length }} account operatore {{ isShopAdmin() ? 'associati al negozio' : 'visibili per il tuo ruolo' }}.</p></div><a class="button button--primary" href="/personale">Gestisci utenti</a></div>
-              <div class="table-scroll"><table><thead><tr><th>Utente</th><th>Ruolo</th><th>Sede</th><th>Password</th></tr></thead><tbody>
+              <div class="table-scroll table-cards"><table><thead><tr><th>Utente</th><th>Ruolo</th><th>Sede</th><th>Password</th></tr></thead><tbody>
                 @for (item of settings.operators; track item.documentId) {
                   <tr>
-                    <td><strong>{{ item.name }} {{ item.surname }}</strong><span>{{ item.email }}</span></td>
-                    <td><span class="role-badge">{{ roleLabel(item.role) }}</span></td>
-                    <td>{{ item.place?.name || 'Non assegnata' }}</td>
-                    <td>
+                    <td data-label="Utente"><strong>{{ item.name }} {{ item.surname }}</strong><span>{{ item.email }}</span></td>
+                    <td data-label="Ruolo"><span class="role-badge">{{ roleLabel(item.role) }}</span></td>
+                    <td data-label="Sede">{{ item.place?.name || 'Non assegnata' }}</td>
+                    <td data-label="Password">
                       @if (canResetOperatorPassword(item)) {
                         <button class="table-action" type="button" (click)="togglePasswordReset(item.documentId)">{{ resettingPasswordFor() === item.documentId ? 'Annulla' : 'Reimposta' }}</button>
                       }
@@ -152,9 +152,9 @@
             <section class="panel" aria-labelledby="warehouse-title">
               <div class="panel-heading"><div><h2 id="warehouse-title">Magazzino</h2><p>Catalogo, categorie e limiti di trasferimento.</p></div><a class="button button--quiet" href="/magazzino">Apri magazzino</a></div>
               <div class="warehouse-summary"><span>{{ settings.products.length }} prodotti</span><span>{{ settings.categories.length }} categorie</span><span>{{ summary().transferLimits }} limiti</span></div>
-              <div class="table-scroll"><table><thead><tr><th>Prodotto</th><th>Categoria</th><th>Unità</th><th>Limite</th></tr></thead><tbody>
+              <div class="table-scroll table-cards"><table><thead><tr><th>Prodotto</th><th>Categoria</th><th>Unità</th><th>Limite</th></tr></thead><tbody>
                 @for (product of settings.products; track product.documentId) {
-                  <tr><td><strong>{{ product.name }}</strong></td><td>{{ product.category }}</td><td>{{ product.unit }}</td><td>{{ product.maxQuantity ?? 'Non impostato' }}</td></tr>
+                  <tr><td data-label="Prodotto"><strong>{{ product.name }}</strong></td><td data-label="Categoria">{{ product.category }}</td><td data-label="Unità">{{ product.unit }}</td><td data-label="Limite">{{ product.maxQuantity ?? 'Non impostato' }}</td></tr>
                 } @empty { <tr><td colspan="4" class="empty-cell">Nessun prodotto a catalogo.</td></tr> }
               </tbody></table></div>
               <div class="category-list"><h3>Categorie</h3>@for (category of settings.categories; track category.documentId) { <span>{{ category.name }}</span> } @empty { <span>Nessuna categoria configurata</span> }</div>
