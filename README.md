@@ -9,6 +9,7 @@ Web app per la Croce Rossa che gestisce la distribuzione di generi di prima nece
 
 ## Indice
 
+- [Il mio contributo](#il-mio-contributo)
 - [Funzionalità](#funzionalità)
 - [Ruoli](#ruoli)
 - [Requisiti](#requisiti)
@@ -18,6 +19,14 @@ Web app per la Croce Rossa che gestisce la distribuzione di generi di prima nece
 - [Architettura](#architettura)
 - [API](#api)
 - [Problemi comuni](#problemi-comuni)
+
+## Il mio contributo
+
+Progetto realizzato in un team di cinque persone. Io (Martino Ghidini) mi sono occupato della **logica e del funzionamento dei dati**, cioè del **backend in Strapi**:
+
+- **Modello dei dati**: ho progettato i content type e le loro relazioni. Le **sedi** hanno le proprie **giacenze**; i **prodotti** sono divisi in **categorie**; i **carichi** di merce arrivano nel magazzino di Metro; le **richieste** delle sedi hanno uno **stato**. Ho collegato tutto agli operatori che svolgono le azioni.
+- **Flusso della merce**: ho definito come i dati si muovono da un'entità all'altra. La merce viene caricata in Metro, una sede la richiede, la richiesta viene approvata e consegnata, la merce passa dalla giacenza di Metro a quella della sede e infine viene distribuita ai beneficiari allo sportello.
+- **Ruoli**: ho impostato la struttura degli utenti per sede e il ruolo di **super admin**, la base su cui poggiano i permessi di ogni ruolo.
 
 ## Funzionalità
 
